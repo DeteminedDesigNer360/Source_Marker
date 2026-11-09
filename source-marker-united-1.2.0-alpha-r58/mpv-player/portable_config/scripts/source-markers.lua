@@ -3573,6 +3573,11 @@ TL.drop = function(why)                                  -- 放下：保留当�
     if not TL.grab then return end
     TL.grab = nil
     tl_grab_sections(false)
+    -- 分段取证：一次拖动 = 一行 BEGIN + N 行逐帧 + 一行 END（只在 tl_dbg=file 时写）
+    if TL.dbg_file then
+        TL.dbg_file:write(string.format('tlgrab END   %s  reason=%s\n', os.date('%H:%M:%S'), tostring(why or '点击')))
+        TL.dbg_file:flush()
+    end
     msg.verbose('时间轴·放下（' .. tostring(why or '点击') .. '）')
     render_timeline()
 end
@@ -3582,6 +3587,10 @@ TL.abort = function(why)                                 -- 放弃：回到抓�
     local gr = TL.grab
     TL.grab = nil
     tl_grab_sections(false)
+    if TL.dbg_file then
+        TL.dbg_file:write(string.format('tlgrab END   %s  reason=ESC\n', os.date('%H:%M:%S')))
+        TL.dbg_file:flush()
+    end
     tl_set_range(gr.t0, gr.t1, '放弃抓取（' .. tostring(why or 'ESC') .. '）')
 end
 
@@ -3608,6 +3617,11 @@ local function tl_grab_start(g, mx)
     TL.grab = { kind = kind, t0 = g.t0, t1 = g.t1, base = tl_ov_time(g, mx, kind, gl0, gr0), mx0 = mx,
                 l0 = gl0, r0 = gr0, tph = tph0, p0 = p00 }
     tl_grab_sections(true)
+    if TL.dbg_file then
+        TL.dbg_file:write(string.format('tlgrab BEGIN %s  k=%s dur=%.3f t0=%.3f t1=%.3f mx=%.1f\n',
+            os.date('%H:%M:%S'), kind, g.dur, g.t0, g.t1, mx))
+        TL.dbg_file:flush()
+    end
     msg.verbose(string.format('时间轴·抓起 %s（%.3f ~ %.3f，鼠标处 %.3f）：移动鼠标改范围，点任意处/按任意键放下，ESC 放弃',
         kind == 'left' and '左端' or (kind == 'right' and '右端' or '整段'), g.t0, g.t1, TL.grab.base))
     render_timeline()
@@ -4004,6 +4018,11 @@ mp.register_script_message('tl-grab', function(kind, u0)
     TL.grab = { kind = kind, t0 = g.t0, t1 = g.t1, base = tl_ov_time(g, mx0, kind, gl0, gr0), mx0 = mx0,
                 l0 = gl0, r0 = gr0, tph = tph0, p0 = p00 }
     tl_grab_sections(true)
+    if TL.dbg_file then
+        TL.dbg_file:write(string.format('tlgrab BEGIN %s  k=%s dur=%.3f t0=%.3f t1=%.3f mx=%.1f script=1\n',
+            os.date('%H:%M:%S'), kind, g.dur, g.t0, g.t1, mx0))
+        TL.dbg_file:flush()
+    end
     -- 抓起后立刻重绘：真机上鼠标按下必然伴随 mouse-pos 事件所以看不出来，
     -- 但在没有新输入时（取证钩子、暂停且鼠标不动）OSD 不会自己刷新，画面要等到下一次事件才变。
     if redraw_ui then redraw_ui() end
@@ -4020,6 +4039,8 @@ mp.register_script_message('tl-dbg', function(v)
     end
     if mode ~= 'file' and TL.dbg_file then TL.dbg_file:close(); TL.dbg_file = nil end
     msg.info('调试输出：' .. mode)
+    -- 上机时没有终端可看，用 OSD 回显一下，不然按了键也不知道开没开
+    mp.osd_message(mode == 'file' and '取证日志：开（拖动时逐帧记录）' or '取证日志：关', 2)
 end)
 -- 在日志里打一条分隔标记（分段跑探针时用）
 mp.register_script_message('tl-dbg-mark', function(tag)
@@ -4027,6 +4048,12 @@ mp.register_script_message('tl-dbg-mark', function(tag)
     if o.tl_dbg == 'file' and TL.dbg_file then TL.dbg_file:write(s .. '\n'); TL.dbg_file:flush()
     else mp.msg.info(s) end
 end)
+-- 运行时开关：Ctrl+Alt+D 切换「逐帧取证日志」开关（写 ~~home/source-markers-dbg.log）。
+-- 有了它就不必为了取证去改 mpv.conf —— 那个文件在 SHA256SUMS 里，改了就过不了校验。
+mp.add_key_binding('ctrl+alt+d', 'sm-dbg-toggle', function()
+    mp.commandv('script-message', 'tl-dbg', (tostring(o.tl_dbg or 'off') == 'file') and 'off' or 'file')
+end)
+
 mp.register_script_message('tl-drag-n', function(u)
     local g = TL.geo
     if TL.grab and g then tl_grab_move(g, g.x0 + math.max(0, math.min(1, tonumber(u) or 0.5)) * g.rw) end
