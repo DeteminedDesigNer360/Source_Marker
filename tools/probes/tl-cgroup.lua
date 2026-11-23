@@ -52,12 +52,23 @@ local S = {
     ['25'] = { t0 = 0, t1 = 3610.023, ph = 1805, kind = 'left', u0 = 0.0, abs = true, xa = 112, dx = 8, n = 30 },
     -- 同上但播放头不居中（pn=0.25）：不进同动，走单动 bar_solve_px
     ['26'] = { t0 = 0, t1 = 3610.023, ph = 900, kind = 'left', u0 = 0.0, abs = true, xa = 112, dx = 8, n = 30 },
+    -- 用户 r58 自述 一:1 的期望核对：全片、播放头 @5min、抓**左环**向右缩
+    -- 期望（用户）：单动应表现为「左环钉在轨道左端、右环移动」
+    ['28'] = { t0 = 0, t1 = 1800, ph = 300, kind = 'left', u0 = 0.0, abs = true, xa = 112, dx = 8, n = 30 },
+    -- 同上但播放头 @25min（对称性参考）
+    ['29'] = { t0 = 0, t1 = 1800, ph = 1500, kind = 'left', u0 = 0.0, abs = true, xa = 112, dx = 8, n = 30 },
     -- P10 侦察：贴片头抓右端缩小（不该冻）
     ['20'] = { t0 = 0, t1 = 1000, ph = 3000, kind = 'right', u0 = 0.277, abs = true, xa = 404, dx = -8, n = 20 },
     -- P17 侦察：30 min 素材、播放头 5 min、只抓右环不松手，四段往复
     -- 全长 → 最小 → 接近全长 → 最小；用户报第三次「单动切同动」时可见范围跳变
     ['27'] = { t0 = 0, t1 = 1800, ph = 300, kind = 'right', u0 = 1.0, abs = true, xa = 1167,
                phases = { { dx = -8, n = 90 }, { dx = 8, n = 75 }, { dx = -8, n = 95 } } },
+    -- 用户 r58 自述 三:1（播放头 @0min，全片起手）：抓左环向右缩 / 抓右环向左缩
+    ['30'] = { t0 = 0, t1 = 1800, ph = 0, kind = 'left',  u0 = 0.0, abs = true, xa = 112,  dx = 8,  n = 30 },
+    ['31'] = { t0 = 0, t1 = 1800, ph = 0, kind = 'right', u0 = 1.0, abs = true, xa = 1167, dx = -8, n = 30 },
+    -- 用户 r58 自述 四:1（播放头 @30min，全片起手）：对称性参考
+    ['32'] = { t0 = 0, t1 = 1800, ph = 1800, kind = 'right', u0 = 1.0, abs = true, xa = 1167, dx = -8, n = 30 },
+    ['33'] = { t0 = 0, t1 = 1800, ph = 1800, kind = 'left',  u0 = 0.0, abs = true, xa = 112,  dx = 8,  n = 30 },
 }
 local sc = S[o.scene]
 if not sc then mp.msg.error('tl-cgroup: unknown scene ' .. tostring(o.scene)) return end
