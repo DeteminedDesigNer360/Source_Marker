@@ -4,6 +4,7 @@
 --     --script=<本文件绝对路径> ..\reference\ref-CFR-23976-60min.mp4
 -- 60 min 素材 = 3610.023 s；--vo=null 下 OSD 1280x720 ⇒ x0=112 rw=1055 p=0.5040 最窄环心距 22 px
 -- abs=true 的场景用 tl-drag（绝对像素），可以拖出条外 —— 真机就是这样，tl-drag-n 会钳在 0..1
+-- 场景不给 u0 时脚本按抓取端自己取环心（和真机压在圆上一致），geo 场景 34~37 就是这样读环心像素的
 local opts = require 'mp.options'
 local o = { scene = '1' }
 opts.read_options(o, 'tl-cgroup')
@@ -69,6 +70,23 @@ local S = {
     -- 用户 r58 自述 四:1（播放头 @30min，全片起手）：对称性参考
     ['32'] = { t0 = 0, t1 = 1800, ph = 1800, kind = 'right', u0 = 1.0, abs = true, xa = 1167, dx = -8, n = 30 },
     ['33'] = { t0 = 0, t1 = 1800, ph = 1800, kind = 'left',  u0 = 0.0, abs = true, xa = 112,  dx = 8,  n = 30 },
+    -- geo：不带 u0（脚本按抓取端取环心），只为读日志里的 mx / l0 / r0，用来给正式场景填 u0 与 xa
+    ['34'] = { t0 = 299.3333, t1 = 300.6667, ph = 300, kind = 'right', du = 0, n = 1 },
+    ['35'] = { t0 = 1499.3333, t1 = 1500.6667, ph = 1500, kind = 'right', du = 0, n = 1 },
+    ['36'] = { t0 = 0, t1 = 1.3333, ph = 0, kind = 'right', du = 0, n = 1 },
+    ['37'] = { t0 = 1798.6667, t1 = 1800, ph = 1800, kind = 'right', du = 0, n = 1 },
+    -- r58 清单 A 组：最窄→全片（一-2 / 二-2 / 三-2 / 四-2），环心与像素取自 geo 场景 34~37
+    ['38'] = { t0 = 299.3333, t1 = 300.6667, ph = 300, kind = 'right', u0 = 0.1838, abs = true, xa = 306, dx = 8, n = 120 },
+    ['39'] = { t0 = 299.3333, t1 = 300.6667, ph = 300, kind = 'left',  u0 = 0.1629, abs = true, xa = 284, dx = -8, n = 120 },
+    ['40'] = { t0 = 0, t1 = 1800, ph = 1500, kind = 'right', u0 = 1.0, abs = true, xa = 1167, dx = -8, n = 140 },
+    ['41'] = { t0 = 1499.3333, t1 = 1500.6667, ph = 1500, kind = 'left',  u0 = 0.8162, abs = true, xa = 973, dx = -8, n = 120 },
+    ['42'] = { t0 = 1499.3333, t1 = 1500.6667, ph = 1500, kind = 'right', u0 = 0.8371, abs = true, xa = 995, dx = 8, n = 120 },
+    ['43'] = { t0 = 0, t1 = 1.3333, ph = 0, kind = 'right', u0 = 0.0209, abs = true, xa = 134, dx = 8, n = 140 },
+    ['44'] = { t0 = 0, t1 = 1.3333, ph = 0, kind = 'left',  u0 = 0.0, abs = true, xa = 112, dx = -8, n = 20 },
+    ['45'] = { t0 = 1798.6667, t1 = 1800, ph = 1800, kind = 'left',  u0 = 0.9791, abs = true, xa = 1145, dx = -8, n = 140 },
+    ['46'] = { t0 = 1798.6667, t1 = 1800, ph = 1800, kind = 'right', u0 = 1.0, abs = true, xa = 1167, dx = 8, n = 20 },
+    -- E2：抓起后零位移直接松手
+    ['47'] = { t0 = 0, t1 = 1800, ph = 300, kind = 'right', u0 = 1.0, abs = true, xa = 1167, dx = 0, n = 0 },
 }
 local sc = S[o.scene]
 if not sc then mp.msg.error('tl-cgroup: unknown scene ' .. tostring(o.scene)) return end
@@ -81,12 +99,16 @@ local function run()
     mp.add_timeout(0.90, function()
         mp.commandv('script-message', 'tl-dbg-mark',
             string.format('SCENE %s t0=%.4f t1=%.4f ph=%.4f kind=%s', o.scene, sc.t0, sc.t1, sc.ph, sc.kind))
-        mp.commandv('script-message', 'tl-grab', sc.kind, string.format('%.5f', sc.u0))
+        if sc.u0 then
+            mp.commandv('script-message', 'tl-grab', sc.kind, string.format('%.5f', sc.u0))
+        else
+            mp.commandv('script-message', 'tl-grab', sc.kind)
+        end
         -- phases 里每段自己的 dx 与步数，用来模拟「同一次抓取内多次改变方向」
         local phases = sc.phases or { { dx = sc.dx, n = sc.n } }
         local pi, used = 1, 0
-        local u = sc.u0
-        local x = sc.xa
+        local u = sc.u0 or 0.5
+        local x = sc.xa or 0
         local function nxt()
             local ph = phases[pi]
             if not ph then
