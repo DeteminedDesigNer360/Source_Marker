@@ -3704,17 +3704,37 @@ local function tl_grab_move(g, mx)
         -- 同动之后端点被摆到别处，回拖（放大）也会被判成“在缩小”，于是误触发转嫁、区间乱跳。
         local prev_mx = gr.mx_prev or gr.mx0 or mx
         local dpx = mx - prev_mx
-        local shrinking = (gr.kind == 'left') and (dpx > 0.5) or (gr.kind == 'right' and dpx < -0.5)
+        -- P22（2026-12-26 修）：转嫁的入场判据加死区 —— 位移要「同向连续 2 帧、累计 ≥ 1.5 px」
+        -- 才承认是「缩小」。旧写法 dpx 超出 0.5 px 就翻面：快拖时一帧回弹 1~2 px 被当成缩小
+        -- ⇒ 误转嫁（B1 二-2右 146 帧里 112 帧转嫁）；双击回全片后 ±1 px 也决定 tr 真/假。
+        -- 1.5 px 必须小于最慢拖步长（B2 一-1左 dpx = 1,3,6,4,9… ⇒ 两帧累计 4 px 已过线）；
+        -- 退场（growing）不加死区，保持退出转嫁只滞后 0 帧。
+        local dsign = (dpx > 0.5) and 1 or ((dpx < -0.5) and -1 or 0)
+        if dsign ~= 0 and dsign == (gr.dsign or 0) then
+            gr.dpx_acc = (gr.dpx_acc or 0) + dpx
+            gr.dpx_n = (gr.dpx_n or 1) + 1
+        elseif dsign ~= 0 then
+            gr.dpx_acc, gr.dpx_n = dpx, 1
+        else
+            gr.dpx_acc, gr.dpx_n = 0, 0
+        end
+        gr.dsign = dsign
+        local confirmed = (gr.dpx_n or 0) >= 2 and math.abs(gr.dpx_acc or 0) >= 1.5
+        local shrinking = confirmed and (((gr.kind == 'left') and (dpx > 0)) or ((gr.kind == 'right') and (dpx < 0)))
         local growing = (gr.kind == 'left' and dpx < -0.5) or (gr.kind == 'right' and dpx > 0.5)
         -- 转嫁一旦生效就**粘滞**到用户反向拖（放大）为止，不再依赖 pn 是否有效：
         -- 转嫁通常会把被抓端推过播放头，pn 随即变 nil，以前那种写法下一帧就撤销转嫁，
         -- target_eff 从“镜像值”跳回“鼠标绝对位置”，区间整体瞬移
         -- （实测 10~30@11 抓左圆：11.018~18.705 一步跳到 22.961~29.943，左圆像被甩到别处）。
         local illegal = gr.trans and not growing
-        if inr and pn and (gr.kind == 'left' or gr.kind == 'right') and TL.bar_geom then
-            if shrinking and ((pn < 0.5 and gr.kind == 'left') or (pn > 0.5 and gr.kind == 'right')) then
-                illegal = true
-            end
+        -- P22 附：pn 条件**锁存**（gr.pn_arm）。死区让入场晚一帧，而那一帧的单动可能已经把
+        -- 播放头挤出区间（四-1右：pn 1.0000 → nil）⇒ 不再满足「inr and pn」⇒ 永远进不了转嫁
+        -- （30 min @30min 抓右环会退化成三-1右的 0,1113.038）。pn 有效时每帧刷新，pn 为 nil 时沿用上一次。
+        if inr and pn and (gr.kind == 'left' or gr.kind == 'right') then
+            gr.pn_arm = (pn < 0.5 and gr.kind == 'left') or (pn > 0.5 and gr.kind == 'right')
+        end
+        if shrinking and gr.pn_arm and TL.bar_geom then
+            illegal = true
         end
         -- 转嫁刚生效的那一帧：把**当前**两端像素与**当前**鼠标位置记成基准。
         -- 不能拿抓起时的 gr.l0/gr.r0 + gr.mx0 当基准：从抓起走到触发转转可能已经

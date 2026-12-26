@@ -93,6 +93,15 @@ local S = {
     -- 真机复现的「想跟手又钉回」：抓点略在轨道右端内侧（target<1），首帧不动（不转嫁，右端微减一帧）后左拖触发转嫁
     ['49'] = { t0 = 0, t1 = 30, ph = 25, kind = 'right', u0 = 0.9994, abs = true, xa = 1166,
                phases = { { dx = 0, n = 1 }, { dx = -8, n = 8 } } },
+
+    -- P17 复核（2026-12-26）：30 min @15 min、区间 300~1200（右环像素在条中间 0.7929）、抓右环左拖缩窄
+    -- pn=0.6667>0.5、kind=right、shrinking ⇒ 转嫁；此时 anchor(gr.r0) 不贴边，走 bar_solve_px 中心式
+    ['50'] = { t0 = 300, t1 = 1200, ph = 900, kind = 'right', u0 = 0.79287, abs = true, xa = 949, dx = -8, n = 25 },
+    -- P22 死区：同一场景但每帧 1 px 慢拖（小步长，累计应能过 1.5 px 门限）
+    ['51'] = { t0 = 300, t1 = 1200, ph = 900, kind = 'right', u0 = 0.79287, abs = true, xa = 949, dx = -1, n = 40 },
+    -- P22 死区：1~2 px 往返抖动（不该转嫁），然后真正的左拖
+    ['52'] = { t0 = 300, t1 = 1200, ph = 900, kind = 'right', u0 = 0.79287, abs = true, xa = 949,
+               phases = { { dx = -2, n = 1 }, { dx = 2, n = 1 }, { dx = -1, n = 1 }, { dx = 1, n = 1 }, { dx = -8, n = 15 } } },
 }
 local sc = S[o.scene]
 if not sc then mp.msg.error('tl-cgroup: unknown scene ' .. tostring(o.scene)) return end
