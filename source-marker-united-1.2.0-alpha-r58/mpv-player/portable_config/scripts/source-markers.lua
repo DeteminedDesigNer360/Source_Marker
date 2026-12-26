@@ -3739,8 +3739,13 @@ local function tl_grab_move(g, mx)
         local in_win = pn ~= nil and (math.abs(pn - 0.5) <= lim or crossed_half)
         -- P13：同动段一旦进入就由 gr.sym_ready 保持，不再要求 pn 落回窗口。
         -- 像素中心固定之后，区间中心 ≠ 播放头，pn 必然偏离 0.5 ⇒ 若还按 pn 判，第二帧就掉回单动。
-        if gr.kind ~= 'mid' and (in_win or gr.sym_ready) and not gr.sym_block and TL.bar_solve_center then
-            local hi = math.min(2 * tph, 2 * (g.dur - tph))
+        -- P23（2026-12-26 修）：撞 hi_eff 之后的 sym_block 不再锁死到松手 ——
+        -- 只要用户回头拖（反方向位移超过 1.5 px 死区）就放开；仍沿原方向往外拖时保持锁定
+        -- （否则 at_top 的下一帧又会进同动再撞，进出抖动 = P15 原病）。
+        if gr.sym_block and ((gr.kind == 'right' and dpx < -1.5) or (gr.kind == 'left' and dpx > 1.5)) then
+            gr.sym_block = nil
+        end
+        if gr.kind ~= 'mid' and (in_win or gr.sym_ready) and not gr.sym_block and TL.bar_solve_center then            local hi = math.min(2 * tph, 2 * (g.dur - tph))
             -- 同动段：**区间中心（时间）固定 + 宽度线性**（P13 修正，2026-11-08）。
             -- Pr 实测：宽度变化恒 2 × 鼠标位移、区间中心不动（q/w/v/u/x 五组零例外）。
             -- 但 Pr 的时间轴是线性映射，那里「两端像素对称」与「时间中心不动」是同一件事；
