@@ -3797,25 +3797,36 @@ local function tl_grab_move(g, mx)
                 -- 或者区间真的越界了。两种都算撞上限。
                 local at_top = want_w >= wmax - 1e-12
                 if at_top or mid - sp / 2 < -1e-9 or mid + sp / 2 > g.dur + 1e-9 then
-                    -- 撞到对称上限（= 一端贴住轨道端点）：不是终点，转回单动继续跟手（P15 口径）。
-                    -- P20（2026-12-26 修）：切单动之前本帧**先落到最大对称跨度 hi_eff**（一端恰好
-                    -- 贴住轨道端点）。旧写法本帧不落位、沿用上一帧「离上限差一步」的区间，
-                    -- 锚点 l0/r0 就停在那差一步的像素上（A 0.0018 / B1 0.0142 / D 0.0007 /
-                    -- B1 二-2左 r0 0.9707 / D 0.9989）⇒ 单动沿它走，到全片永远差一截
-                    -- （5.916 / 46.191 / 4.553 / 88.2 / 7.06 s）。落到 hi_eff 之后 l0=0 或 r0=1 精确，
-                    -- 单动走 :3518/:3520 快捷分支 ⇒ 残差 0。
-                    local sp_top = math.max(minspan, math.min(gr.sym_hi or hi, g.dur))
-                    local top0 = math.max(0, mid - sp_top / 2)
-                    local top1 = math.min(g.dur, mid + sp_top / 2)
-                    gr.sym_ready, gr.sym_prev = nil, nil
-                    gr.sym_block = true            -- 本次拖动不再进同动（P23：反向拖即放开）
-                    gr.l0, gr.r0 = TL.bar_geom(top0, top1, g.dur)
-                    -- 位置连续靠一个**常量偏移**，用**像素域**的端点位置（同动与反解同一套映射）。
-                    gr.mx_off = ((gr.kind == 'right') and gr.r0 or gr.l0) - target
-                    gr.mx_off_decay = false
-                    gr.sym_fall = true
-                    gr.sym_top0, gr.sym_top1 = top0, top1
-                    sym = nil
+                    -- P21③（2026-12-26，用户拍板）：撞 hi_eff 时**先贴住轨道端点的那一端**（pin_side）
+                    -- 如果正是「被抓的那一端」⇒ 按 P16 口径：贴住 + 6 px 取消，**不转单动**；
+                    -- 否则才转单动继续放大（P15）。pin_side 由 tph 的左右半决定（同动轴心 = tph）：
+                    -- tph < dur/2 ⇒ 左端先贴 0；tph > dur/2 ⇒ 右端先贴 dur；正中 ⇒ 两端同时到（nil ⇒ 转单动）。
+                    local pin_side = (tph < g.dur - tph) and 'left' or ((tph > g.dur - tph) and 'right' or nil)
+                    if pin_side == gr.kind then
+                        -- 留在同动（不切单动、不设 sym_block）：本帧仍按 clamped 的 hi_eff 落位 [top0,top1]，
+                        -- 之后每帧同样落在这；at_end 会看到被抓端贴边 ⇒ edge_pin ⇒ 再外推 6 px ⇒ TL.drop。
+                        sym = math.max(minspan, math.min(gr.sym_hi or hi, g.dur))
+                    else
+                        -- 撞到对称上限（= 一端贴住轨道端点）：不是终点，转回单动继续跟手（P15 口径）。
+                        -- P20（2026-12-26 修）：切单动之前本帧**先落到最大对称跨度 hi_eff**（一端恰好
+                        -- 贴住轨道端点）。旧写法本帧不落位、沿用上一帧「离上限差一步」的区间，
+                        -- 锚点 l0/r0 就停在那差一步的像素上（A 0.0018 / B1 0.0142 / D 0.0007 /
+                        -- B1 二-2左 r0 0.9707 / D 0.9989）⇒ 单动沿它走，到全片永远差一截
+                        -- （5.916 / 46.191 / 4.553 / 88.2 / 7.06 s）。落到 hi_eff 之后 l0=0 或 r0=1 精确，
+                        -- 单动走 :3518/:3520 快捷分支 ⇒ 残差 0。
+                        local sp_top = math.max(minspan, math.min(gr.sym_hi or hi, g.dur))
+                        local top0 = math.max(0, mid - sp_top / 2)
+                        local top1 = math.min(g.dur, mid + sp_top / 2)
+                        gr.sym_ready, gr.sym_prev = nil, nil
+                        gr.sym_block = true            -- 本次拖动不再进同动（P23：反向拖即放开）
+                        gr.l0, gr.r0 = TL.bar_geom(top0, top1, g.dur)
+                        -- 位置连续靠一个**常量偏移**，用**像素域**的端点位置（同动与反解同一套映射）。
+                        gr.mx_off = ((gr.kind == 'right') and gr.r0 or gr.l0) - target
+                        gr.mx_off_decay = false
+                        gr.sym_fall = true
+                        gr.sym_top0, gr.sym_top1 = top0, top1
+                        sym = nil
+                    end
                 else
                     sym = sp
                 end
