@@ -3736,6 +3736,13 @@ local function tl_grab_move(g, mx)
         if shrinking and gr.pn_arm and TL.bar_geom then
             illegal = true
         end
+        -- P26（2026-12-26 修）：死区还没确认的「缩小」方向，本帧先**不动区间**（只累计 dpx）。
+        -- 确认要 2 帧，若首帧照旧走单动，就会把区间改一点（A 二-1右 0,1786.676 / 一-1左
+        -- 9.521,1800），下一帧转嫁生效后又弹回原位（anchor 是抓取时的 1/0、target_eff=lref ⇒ w=1）
+        -- ⇒ 用户看到的「刚开始动一点点又瞬间钉回」。只冻「将要转嫁」的那 1~2 帧
+        -- （pn_arm 且方向 = 缩小），不触发转嫁的单动/同动/平移照旧跟手。
+        local shrink_dir = ((gr.kind == 'left') and (dpx > 0)) or ((gr.kind == 'right') and (dpx < 0))
+        local trans_pending = (not gr.trans) and (not confirmed) and gr.pn_arm and (dsign ~= 0) and shrink_dir
         -- 转嫁刚生效的那一帧：把**当前**两端像素与**当前**鼠标位置记成基准。
         -- 不能拿抓起时的 gr.l0/gr.r0 + gr.mx0 当基准：从抓起走到触发转转可能已经
         -- 滑过大半条轨道，一转嫁就把区间整体甩走十几秒
@@ -3936,7 +3943,7 @@ local function tl_grab_move(g, mx)
             -- 就是区间中心，像素对称只是它线性映射的副产品。撞边时 sym 沿用上一帧 ⇒ 整段停住。
             local mid = gr.sym_mid or tph
             n0, n1 = mid - sym / 2, mid + sym / 2
-        elseif hold_frame then
+        elseif hold_frame or trans_pending then
             n0, n1 = g.t0, g.t1
         elseif pa then
             n0, n1 = math.max(0, pa), math.min(g.dur, pb)
