@@ -87,6 +87,12 @@ local S = {
     ['46'] = { t0 = 1798.6667, t1 = 1800, ph = 1800, kind = 'right', u0 = 1.0, abs = true, xa = 1167, dx = 8, n = 20 },
     -- E2：抓起后零位移直接松手
     ['47'] = { t0 = 0, t1 = 1800, ph = 300, kind = 'right', u0 = 1.0, abs = true, xa = 1167, dx = 0, n = 0 },
+    -- C-二-1 右环复现：30 s 素材、播放头 25 s、全片起手，抓右环首帧不动再向左拖
+    ['48'] = { t0 = 0, t1 = 30, ph = 25, kind = 'right', u0 = 1.0, abs = true, xa = 1167,
+               phases = { { dx = 0, n = 1 }, { dx = -8, n = 30 } } },
+    -- 真机复现的「想跟手又钉回」：抓点略在轨道右端内侧（target<1），首帧不动（不转嫁，右端微减一帧）后左拖触发转嫁
+    ['49'] = { t0 = 0, t1 = 30, ph = 25, kind = 'right', u0 = 0.9994, abs = true, xa = 1166,
+               phases = { { dx = 0, n = 1 }, { dx = -8, n = 8 } } },
 }
 local sc = S[o.scene]
 if not sc then mp.msg.error('tl-cgroup: unknown scene ' .. tostring(o.scene)) return end
