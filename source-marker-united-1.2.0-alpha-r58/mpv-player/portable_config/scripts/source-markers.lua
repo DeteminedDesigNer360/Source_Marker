@@ -3916,23 +3916,29 @@ local function tl_grab_move(g, mx)
         -- w = anchor − target 反而变大 ⇒ pa 迅速变负，于是左端还剩 179 s 就被当成「顶到端点」并 TL.drop
         -- （用户复测：鼠标 x=108 已出轨道左端，pa=-8.03，真实左端 179.74 s）。
         -- 判据只用**被抓的那一端**：同动撞上限时贴边的是另一端，那种情况走「转单动」，不能取消。
-        local at_end = (gr.kind == 'right' and n1 >= g.dur - 1e-9)
-            or (gr.kind == 'left' and n0 <= 1e-9)
+        -- P18（2026-12-26 修）：判据用**这一帧实际按哪一端解算**（kind_eff）。转嫁后被抓的
+        -- 是另一端，用原始 gr.kind 会让全片起手的第一帧就 at_end 成立 ⇒ edge_pin 冻结，
+        -- 且 out_px 方向反了 ⇒ 恒为负 ⇒ 永不取消（五组 15 条冻结）。
+        local at_end = (kind_eff == 'right' and n1 >= g.dur - 1e-9)
+            or (kind_eff == 'left' and n0 <= 1e-9)
         if at_end then
-            if gr.edge_pin then
+            -- P18 附：贴住的是哪一端也要记（kind_eff 会在转嫁进出时翻面）。翻面后旧 pin 的
+            -- edge_mx 方向是反的，拿它算外推会把「刚往内拖的 8 px」当成外推 ⇒ 误取消
+            -- （探针场景 48：首帧 ke=right 钉住，第二帧 ke=left 且 n0=0 ⇒ out_px=8 ⇒ 立刻 drop）。
+            if gr.edge_pin and gr.edge_side == kind_eff then
                 -- 触边后整段冻结：鼠标继续外推不再改可见范围（与同动撞上限「整段停住」同构），
                 -- 否则触边那一帧还会因为反解换分支而回缩几秒（实测右端从 597.266 退回 592.111）。
                 n0, n1 = gr.edge_n0, gr.edge_n1
                 -- 容差按**位移**算，而不是「比上一帧更往外」：后者的容差恰好一帧，鼠标快拖时
                 -- 一帧 8~20 px 会直接跳过「顶住」这段手感（用户上机就是这个观感）。
-                local out_px = ((gr.kind == 'right') and (mx - (gr.edge_mx or mx)))
+                local out_px = ((kind_eff == 'right') and (mx - (gr.edge_mx or mx)))
                     or ((gr.edge_mx or mx) - mx)
                 if out_px >= (tonumber(o.tl_edge_tol) or 6) then edge_out = true end
             else
-                gr.edge_pin, gr.edge_n0, gr.edge_n1, gr.edge_mx = true, n0, n1, mx
+                gr.edge_pin, gr.edge_n0, gr.edge_n1, gr.edge_mx, gr.edge_side = true, n0, n1, mx, kind_eff
             end
         elseif gr.edge_pin then
-            gr.edge_pin, gr.edge_n0, gr.edge_n1, gr.edge_mx = nil, nil, nil, nil
+            gr.edge_pin, gr.edge_n0, gr.edge_n1, gr.edge_mx, gr.edge_side = nil, nil, nil, nil, nil
         end
         if edge_out then
             -- 取证：取消那一帧把鼠标位置与落位都打出来（正常帧的日志不会走到这里）
