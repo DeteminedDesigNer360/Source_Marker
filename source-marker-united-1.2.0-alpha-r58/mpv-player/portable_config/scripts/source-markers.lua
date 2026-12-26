@@ -4122,6 +4122,13 @@ local function tl_click(fx, fy, forced_dbl)
     local function seek_frame(tt, why)
         local fr = math.floor(tt * g.fps + 1e-6)         -- 与"吸帧"同一口径：跳到帧起点
         if fr < 0 then fr = 0 end
+        -- P25（2026-12-26 修）：钳到**最后一帧的帧号**（floor(dur·fps)，且其帧起点 ≤ dur），不是 dur。
+        -- 钳到 dur（60 min 素材 3610.023，不是帧长的整数倍）会落不到任何一帧上 ⇒ mpv
+        -- 停在末帧、time-pos 观察者回读 ⇒ 时间戳从 01:00:10 退回 01:00:09（D plus）。
+        local fmax = math.floor(g.dur * g.fps + 1e-6)      -- 最后一帧的帧号（st 不得超过 dur）
+        if fmax / g.fps > g.dur then fmax = fmax - 1 end
+        if fmax < 0 then fmax = 0 end
+        if fr > fmax then fr = fmax end
         local st = fr / g.fps
         if st > g.dur then st = g.dur end
         mp.set_property_number('time-pos', st)
