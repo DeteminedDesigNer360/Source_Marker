@@ -3857,10 +3857,11 @@ local function tl_grab_move(g, mx)
             local wmin = math.max(TL.ov_min_px() / math.max(1, g.rw),
                 (minspan / math.max(1e-6, g.dur)) ^ TL.bar_pow(g.dur))
             local anchor = kind_eff == 'right' and gr.l0 or gr.r0
-            -- 抓取时区间贴片头/片尾 ⇒ 绘制那边是钉死那一端，反解也必须钉死，
-            -- 否则中心公式会把"贴头"解成别处的等宽区间（1 h 素材上偏到 48 s，用户报的漂移）。
-            local eps_edge = g.dur * 1e-4
-            local edge = (gr.t0 <= eps_edge) and 'head' or ((gr.t1 >= g.dur - eps_edge) and 'tail' or nil)
+            -- P24（2026-12-26 修）：edge 必须由**当前锚点** anchor 决定，不能用抓起那一刻的
+            -- gr.t0 / gr.t1 快照。anchor 在转模式时会重取当期像素（:3730、:3804），快照不会，
+            -- 于是「快照贴边、anchor 已在中间」的帧仍走 :3518 的贴头快捷分支 ⇒ 左端一帧
+            -- 从 382.8 / 327.0 / 1204.9 s 掉到 0（E1-2 #594/#882、E1-4 #339）。
+            local edge = (anchor <= 1e-9) and 'head' or ((anchor >= 1 - 1e-9) and 'tail' or nil)
             pa, pb = TL.bar_solve_px(g.dur, anchor, target_eff, kind_eff, wmin, edge)
             -- 越界不再重解成贴边宽度：以前这里用抓起那一刻的 anchor 快照算跨度，
             -- 于是一碰到片头/片尾就冻在那个值上（1 h 素材实测左端倒退 703 s、之后鼠标怎么动都不变）。
