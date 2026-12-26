@@ -2987,7 +2987,7 @@ local function tl_init()      -- 整块塞进一个函数：Lua 5.1 主块最多
 -- 步长（用户实测反馈：原来 ×1.5/×1.12/×2.5 整体偏粗，Ctrl 的手感已经像 Pr 的 Shift ⇒ 全部调细）；
 -- 可用 tl_zoom_steps = '普通,细,粗' 自己调（重启生效）
 local TL_STEP = { plain = 1.10, ctrl = 1.03, shift = 1.35, key = 2.0 }
-local TL_PAN  = { plain = 0.10, shift = 0.25 }
+local TL_PAN  = { plain = 1, shift = 5 }   -- 每格平移的像素数（Pr 实测 2026-12-26：Alt=±1 px、Shift+Alt=±5 px；时域换算见 tl_pan）
 -- 概览条最小环心距要按系统 dpi 放大：mpv 的 OSD 坐标是**窗口物理像素**
 -- （display-width 报 2560 而屏幕物理宽就是 2560），而 Pr 的 22 px 是**逻辑像素**。
 -- display-hidpi-scale 只在有窗口时才有值，用 observe 跟着走（全屏 / 换显示器会变）；
@@ -3099,7 +3099,11 @@ local function tl_zoom(factor, why)
     tl_set_range(n0, n0 + newspan, string.format('%s ×%.3f', why or '缩放', factor))
 end
 
-local function tl_pan(frac, why)
+-- 概览条平移（2026-12-26 改，照 Pr 实测 30 s / 30 min / 1h，见 docs\测量方案-Pr Alt平移-2026-12-26.md）：
+--   固定像素 —— 每格让概览条的两个环一起移 px 像素（Alt=1、Shift+Alt=5），与片长/缩放档无关；
+--   换到时间：滑块位置 xc = 0.5 + (c−0.5)·k、k = (1−w)/(1−u)（TL.bar_k）⇒ 每 px 时域位移 = dur/(rw·k) 秒
+--   （rw = TL.rw 轨道宽，u = span/dur）。旧版是跨度比例（±10% / ±25% span），已废弃。
+local function tl_pan(px, why)
     if TL.grab then TL.drop('平移') end
     local t0c, t1c = tl_span()
     local dur = mp.get_property_number('duration')
@@ -3109,8 +3113,13 @@ local function tl_pan(frac, why)
         notify('时间轴已经是整片（缩放之后才能平移）')
         return
     end
-    local n0 = t0c + span * frac
-    tl_set_range(n0, n0 + span, string.format('%s %+.0f%%', why or '平移', frac * 100))
+    local rw = tonumber(TL.rw) or 0
+    if rw <= 1 then return end
+    local k = (TL.bar_k and TL.bar_k(span / dur, dur)) or 1
+    if not k or k ~= k or k <= 0 then k = 1 end
+    local dt = (tonumber(px) or 0) * dur / (rw * k)
+    local n0 = t0c + dt
+    tl_set_range(n0, n0 + span, string.format('%s %+.0f px', why or '平移', px))
 end
 
 local function tl_reset(why)
@@ -3267,10 +3276,11 @@ tl_bind_wheel('Ctrl+wheel_up',   function() tl_wheel_mod(1, 'ctrl') end)
 tl_bind_wheel('Ctrl+wheel_down', function() tl_wheel_mod(-1, 'ctrl') end)
 tl_bind_wheel('Shift+wheel_up',   function() tl_wheel_mod(1, 'shift') end)
 tl_bind_wheel('Shift+wheel_down', function() tl_wheel_mod(-1, 'shift') end)
-tl_bind_wheel('Alt+wheel_up',   function() tl_pan(-TL_PAN.plain, 'Alt+滚轮上') end)
-tl_bind_wheel('Alt+wheel_down', function() tl_pan(TL_PAN.plain, 'Alt+滚轮下') end)
-tl_bind_wheel('Shift+Alt+wheel_up',   function() tl_pan(-TL_PAN.shift, 'Shift+Alt+滚轮上') end)
-tl_bind_wheel('Shift+Alt+wheel_down', function() tl_pan(TL_PAN.shift, 'Shift+Alt+滚轮下') end)
+-- 方向照 Pr 实测：Alt+滚上 → L,R 增（向片尾）、Alt+滚下 → L,R 减（向片头）；Shift+Alt 5 px/格。
+tl_bind_wheel('Alt+wheel_up',   function() tl_pan(TL_PAN.plain, 'Alt+滚轮上') end)
+tl_bind_wheel('Alt+wheel_down', function() tl_pan(-TL_PAN.plain, 'Alt+滚轮下') end)
+tl_bind_wheel('Shift+Alt+wheel_up',   function() tl_pan(TL_PAN.shift, 'Shift+Alt+滚轮上') end)
+tl_bind_wheel('Shift+Alt+wheel_down', function() tl_pan(-TL_PAN.shift, 'Shift+Alt+滚轮下') end)
 
 ----------------------------------------------------------------------
 -- r46 step2：鼠标交互 —— 刻度带单击跳转、双击回整片、点两端时间码输入跳转
