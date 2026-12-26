@@ -4160,12 +4160,15 @@ local function tl_click(fx, fy, forced_dbl)
     local function seek_frame(tt, why)
         local fr = math.floor(tt * g.fps + 1e-6)         -- 与"吸帧"同一口径：跳到帧起点
         if fr < 0 then fr = 0 end
-        -- P25（2026-12-26 修）：钳到**最后一帧的帧号**（floor(dur·fps)，且其帧起点 ≤ dur），不是 dur。
-        -- 钳到 dur（60 min 素材 3610.023，不是帧长的整数倍）会落不到任何一帧上 ⇒ mpv
-        -- 停在末帧、time-pos 观察者回读 ⇒ 时间戳从 01:00:10 退回 01:00:09（D plus）。
-        local fmax = math.floor(g.dur * g.fps + 1e-6)      -- 最后一帧的帧号（st 不得超过 dur）
-        if fmax / g.fps > g.dur then fmax = fmax - 1 end
+        -- P25（2026-12-26 修 + 同日补）：末帧帧号 = **总帧数 − 1**（容器时长 = 总帧数 / fps）。
+        -- 原写法 floor(dur·fps) 在 dur 恰为整帧数时拿到的是「总帧数」而不是「末帧帧号」：
+        --   30 s @30fps      dur·fps = 900.000   → fmax 900（实际末帧 899，st=30.000 落不到帧）
+        --   60 min @23.976025 dur·fps = 86554.002 → fmax 86554（实际末帧 86553，st=3610.023 落不到帧）
+        -- ⇒ mpv 回落到末帧（29.9667 / 3609.9814），左上角自带时间从 00:00:30 跳到 00:00:29、
+        --   01:00:10 跳到 01:00:09（用户 2026-12-26 复测：只点刻度条最右端才见，30 s 素材更明显）。
+        local fmax = math.floor(g.dur * g.fps + 0.5) - 1   -- 末帧帧号 = round(dur·fps) − 1
         if fmax < 0 then fmax = 0 end
+        if fmax / g.fps >= g.dur - 1e-9 then fmax = fmax - 1 end   -- 保险：帧起点必须 < dur
         if fr > fmax then fr = fmax end
         local st = fr / g.fps
         if st > g.dur then st = g.dur end
