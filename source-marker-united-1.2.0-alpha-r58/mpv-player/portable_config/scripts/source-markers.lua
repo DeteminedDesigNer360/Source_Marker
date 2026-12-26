@@ -3797,23 +3797,24 @@ local function tl_grab_move(g, mx)
                 -- 或者区间真的越界了。两种都算撞上限。
                 local at_top = want_w >= wmax - 1e-12
                 if at_top or mid - sp / 2 < -1e-9 or mid + sp / 2 > g.dur + 1e-9 then
-                    -- 撞到对称上限（= 一端贴住轨道端点）：**不是终点**，转回单动继续跟手。
-                    -- 以前这里是「沿用上一帧跨度」—— 同动只能居中放大，撞上去就等于到顶，
-                    -- 于是区间被按在原地（30 min 素材、播放头 @5:00，只能放大到 600 s，
-                    -- 想回全片必须双击横轴）。用户 2026-11-08 定的口径是：
-                    -- 撞上限 ⇒ 转单动（另一端继续往外扩）；只有「被抓那端自己贴边 + 继续外推」才取消激活。
-                    -- 本帧先不动区间（单动的 anchor 要用转模式那一刻的新像素，下一帧才准），只切模式。
+                    -- 撞到对称上限（= 一端贴住轨道端点）：不是终点，转回单动继续跟手（P15 口径）。
+                    -- P20（2026-12-26 修）：切单动之前本帧**先落到最大对称跨度 hi_eff**（一端恰好
+                    -- 贴住轨道端点）。旧写法本帧不落位、沿用上一帧「离上限差一步」的区间，
+                    -- 锚点 l0/r0 就停在那差一步的像素上（A 0.0018 / B1 0.0142 / D 0.0007 /
+                    -- B1 二-2左 r0 0.9707 / D 0.9989）⇒ 单动沿它走，到全片永远差一截
+                    -- （5.916 / 46.191 / 4.553 / 88.2 / 7.06 s）。落到 hi_eff 之后 l0=0 或 r0=1 精确，
+                    -- 单动走 :3518/:3520 快捷分支 ⇒ 残差 0。
+                    local sp_top = math.max(minspan, math.min(gr.sym_hi or hi, g.dur))
+                    local top0 = math.max(0, mid - sp_top / 2)
+                    local top1 = math.min(g.dur, mid + sp_top / 2)
                     gr.sym_ready, gr.sym_prev = nil, nil
-                    gr.sym_block = true            -- 本次拖动不再进同动，直到松手
-                    -- 以转模式那一刻的像素当单动锚点（而不是抓起时的 l0/r0）。
-                    gr.l0, gr.r0 = TL.bar_geom(g.t0, g.t1, g.dur)
-                    -- 位置连续靠一个**常量偏移**，而且必须用**像素域**的端点位置：
-                    -- 单动解走的是条宽 w = u^p（u 是时间归一化），把「时间比」当 target_eff 是错的
-                    -- —— 拿 (mid + sp/2)/dur 当 target_eff 会解出 243 s 而不是 597 s（跨度砍到 41%）。
-                    -- 用 bar_geom 刚算出的 r0/l0 当 target_eff，与反解是同一套映射 ⇒ 切换帧同值。
+                    gr.sym_block = true            -- 本次拖动不再进同动（P23：反向拖即放开）
+                    gr.l0, gr.r0 = TL.bar_geom(top0, top1, g.dur)
+                    -- 位置连续靠一个**常量偏移**，用**像素域**的端点位置（同动与反解同一套映射）。
                     gr.mx_off = ((gr.kind == 'right') and gr.r0 or gr.l0) - target
                     gr.mx_off_decay = false
                     gr.sym_fall = true
+                    gr.sym_top0, gr.sym_top1 = top0, top1
                     sym = nil
                 else
                     sym = sp
@@ -3856,6 +3857,7 @@ local function tl_grab_move(g, mx)
             end
         end
         local pa, pb
+        local hold_frame = false
         if pinpx and (kind_eff == 'left' or kind_eff == 'right') then
             -- P4：反解的宽度下限必须与绘制侧**同源**（都走 w = u^p 与最小环心距）。
             -- 幂律下 u_min 恰好映射到 W_min，两个下限理论相等，取 max 只为数值兜底。
@@ -3867,7 +3869,19 @@ local function tl_grab_move(g, mx)
             -- 于是「快照贴边、anchor 已在中间」的帧仍走 :3518 的贴头快捷分支 ⇒ 左端一帧
             -- 从 382.8 / 327.0 / 1204.9 s 掉到 0（E1-2 #594/#882、E1-4 #339）。
             local edge = (anchor <= 1e-9) and 'head' or ((anchor >= 1 - 1e-9) and 'tail' or nil)
-            pa, pb = TL.bar_solve_px(g.dur, anchor, target_eff, kind_eff, wmin, edge)
+            -- P19（2026-12-26 修）：**被拖端本来就贴在边界上、鼠标还往轨道外拖** ⇒ 不解算，本帧
+            -- 保持当前区间不动（交给 at_end → edge_pin → 6 px 取消）。以前越界的 target 会把
+            -- w = b − a 拉大（:3499 只管 w>1 那一侧），再由 :3528 把 c 钳到 0/1 ⇒ 区间被截半/放大
+            -- ⇒ 一帧瞬动（三-2左 0→0.698/0.941/1.409/0.975，四-2右 1799.059/1799.282/28.616/3608.974）。
+            -- 只冻这一种；「拖到条外 = 要全片」的越界放大（锚点在 0/1、另一端还在条内）照旧。
+            local eps_b = g.dur * 1e-4
+            local drag_out = (kind_eff == 'left' and g.t0 <= eps_b and target_eff < 0)
+                or (kind_eff == 'right' and g.t1 >= g.dur - eps_b and target_eff > 1)
+            if drag_out then
+                hold_frame = true
+            else
+                pa, pb = TL.bar_solve_px(g.dur, anchor, target_eff, kind_eff, wmin, edge)
+            end
             -- 越界不再重解成贴边宽度：以前这里用抓起那一刻的 anchor 快照算跨度，
             -- 于是一碰到片头/片尾就冻在那个值上（1 h 素材实测左端倒退 703 s、之后鼠标怎么动都不变）。
             -- 现在原样交给 downstream 的 max(0,·)/min(dur,·) 钳制 —— 贴边后另一端继续跟手。
@@ -3875,19 +3889,24 @@ local function tl_grab_move(g, mx)
             if pa and not (pb - pa >= minspan - 1e-9) then pa = nil end
             -- 触边取消见下方「实际落位」处（2026-11-08 重做：不能用 pa/pb，见那里的注释）
         end
+        local placed_top = false
         if gr.sym_fall then
-            -- 刚撞到对称上限、切成单动：本帧保持不动（单动的 anchor 要用转模式那一刻的像素，
-            -- 下一帧才准），只把方向和 pn 交给下一帧。
+            -- P20：撞对称上限切单动的那一帧，落位到 hi_eff 对称极值（见 at_top 处的说明）。
             gr.sym_fall = nil
             gr.mx_prev, gr.pn_prev = mx, pn
-            return
+            n0, n1 = gr.sym_top0 or n0, gr.sym_top1 or n1
+            placed_top = true
         end
-        if sym then
+        if placed_top then
+            -- 本帧已落位到 hi_eff
+        elseif sym then
             -- 同动只有一个落位：以**时间中心** gr.sym_mid 对称（P13 修正，2026-11-08）。
             -- 幂律下「两端像素对称」与「区间中心不动」不能兼得，这里取后者 —— Pr 的轴心语义
             -- 就是区间中心，像素对称只是它线性映射的副产品。撞边时 sym 沿用上一帧 ⇒ 整段停住。
             local mid = gr.sym_mid or tph
             n0, n1 = mid - sym / 2, mid + sym / 2
+        elseif hold_frame then
+            n0, n1 = g.t0, g.t1
         elseif pa then
             n0, n1 = math.max(0, pa), math.min(g.dur, pb)
         elseif gr.kind == 'left' then
