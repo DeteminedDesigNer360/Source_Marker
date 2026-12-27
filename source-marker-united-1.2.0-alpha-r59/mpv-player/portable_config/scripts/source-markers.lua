@@ -1848,81 +1848,173 @@ local function wrap_visual(s, max_units)
     if #out == 0 then out[1] = '' end
     return out
 end
+-- P28 样例（2026-12-27）：F1 帮助改为「6 组分栏折叠」——
+--   标记 / 文件 / 时间轴 / 标记模式·编辑态 / 界面·OSD / 调试
+-- 组标题行可点击展开 / 收起（手风琴：一次只展开一组，保证窗口放得下）；默认全部折叠。
+-- 组内键位串用 ACTIONS[].key（已按 keys.conf 生效）与 eff_key 现场拼，不写死键名；
+-- 鼠标动作 / 模式键 / 编辑键不在 ACTIONS 里，是文字常量。
+UI.help_build = function()
+    local by = {}
+    for _, a in ipairs(ACTIONS) do by[a.name] = a end
+    local function r(name)
+        local a = by[name]
+        if not a then return nil end
+        return { key = a.key, help = a.help }
+    end
+    local function k(key, help) return { key = key, help = help } end
+    local function s(text) return { sub = text } end
+    local ck = 'Ctrl+1..8'
+    if by['color-0'] and by['color-7'] then ck = by['color-0'].key .. ' … ' .. by['color-7'].key end
+    local G = {}
+    G[#G + 1] = { title = '标记', rows = {
+        r('add'), r('add-prompt'), r('toggle-list'), r('next'), r('prev'), r('goto-prompt'),
+        r('edit-nearest'), r('delete-nearest'),
+        k(ck, string.format('选择标记颜色（当前 %d %s）；0 绿 1 红 2 紫 3 橙 4 黄 5 白 6 蓝 7 青', S.color, color_name(S.color))),
+    } }
+    G[#G + 1] = { title = '文件（导出 / 导入）', rows = {
+        r('export-prompt'), r('export-stamped'), r('export-as'), r('import-prompt'),
+    } }
+    G[#G + 1] = { title = '时间轴（键盘 + 鼠标）', rows = {
+        k(eff_key('tl-zoom-in', 'Alt+=') or '（已禁用）', '时间轴放大（每按一次 ×2）'),
+        k(eff_key('tl-zoom-out', 'Alt+-') or '（已禁用）', '时间轴缩小（每按一次 ÷2）'),
+        k(eff_key('tl-reset', 'Alt+0') or '（已禁用）', '回到整片（也可双击概览条）'),
+        k('滚轮·刻度带', '播放头 ±1 帧（向上 = 后退）｜ Shift 滚轮 ±5 帧 ｜ Ctrl 滚轮 ±1 帧'),
+        k('滚轮·控制条', '缩放：裸 ×1.10 / Ctrl ×1.03 / Shift ×1.35 每格（缩后播放头居中）'),
+        k('滚轮·画面区', '裸滚轮忽略；Ctrl / Shift 滚轮仍缩放'),
+        k('Alt+滚轮', '左右平移 1 px（Shift+Alt+滚轮 5 px）'),
+        k('单击刻度带', '跳到该处（吸到帧头）'),
+        k('双击概览条', '回到整片'),
+        k('点时间码框', '点左 / 右时间码框 → 输入时间码跳转（2200 = 22s0f；也认 00:00:22:00）'),
+        k('拖概览条', '点一下抓起 → 移动鼠标 → 再点一下放下；左环 = 起点，右环 = 终点，中段 = 平移'),
+        k('抓取中', '任意点击 / 任意插件键 / ESC 放下（SPACE / ENTER / 方向键 / PgUp / PgDn 亦同）'),
+    } }
+    G[#G + 1] = { title = '标记模式 / 编辑态', rows = {
+        k(key_of('marker-mode'), '开关标记模式（开启后接管下面的键；右下角有小标）'),
+        k('M', '打标记（播放头处）'),
+        k('Shift+M', '下一个标记（Ctrl+Shift+M = 上一个）'),
+        k('Del', '删除标记（离播放头最近）'),
+        k('Enter', '从入点播放（区间播放）'),
+        k('Shift+I / Shift+O', '设入点 / 设出点'),
+        k('Ctrl+Shift+X', '清除入出点（别名 Shift+Del）'),
+        k('←/→', '模式态 = mpv 默认跳转 ±5 秒；Shift = ±1 帧精确'),
+        s('编辑态（Shift+Enter 进入；同帧已有标记时按 M / Ctrl+m 直接进入）'),
+        k(', . 或 ← →', '编辑态：挪这条标记 ±1 帧'),
+        k('[ ] 或 Shift+←→', '编辑态：挪 ±10 帧'),
+        k('0 – 7', '编辑态：改【这条】的颜色（0 绿 … 7 青）'),
+        k('T / Shift+Enter', '编辑态：改正文'),
+        k('Del', '编辑态：删除这条'),
+        k('ESC', '编辑态：完成（退出编辑态）'),
+    } }
+    G[#G + 1] = { title = '界面 / OSD', rows = {
+        r('help'), r('toggle-panel'), r('switch-osd'), r('panel-min'), r('panel-grab'),
+        k('F11', '全屏（双击不再切全屏；mpv 自带 f 仍在）'),
+        k('控制栏按钮', '左→右：上一个标记 · 打标记 · 下一个标记 · 标记入点 · 标记出点 · 转到入点 · 后退一帧 · 播放/暂停 · 向前一帧 · 转到出点 · 截取当前帧'),
+    } }
+    G[#G + 1] = { title = '调试', rows = {
+        k('Ctrl+Alt+D', '逐帧取证日志开关（写 ~~home/source-markers-dbg.log）'),
+        k('keys 消息', 'script-message keys 查看键位表 / 冲突（有错或警告时底线显示）'),
+    } }
+    return G
+end
+
 local function show_help(state)
     UI.help = (state == nil) and (not UI.help) or (state == true)
+    local w, h = osd_size()
     if not UI.help then
-        local w, h = osd_size()
+        mp.set_mouse_area(0, 0, 0, 0, 'sm_help_hit')
+        mp.commandv('disable-section', 'sm_help_hit')
+        UI.help_hits = nil
         set_overlay(overlay_help, nil, w, h)
         return
     end
-    local w, h = osd_size()
-    local size = ui_font()
-    local lh = math.floor(size * 1.5)
+    if not UI.help_open then UI.help_open = 0 end
+    local G = UI.help_build()
+    local base_size = ui_font()
     local x = math.max(SIDE_PADDING, math.floor(w * 0.16))
     local y = math.max(SIDE_PADDING, math.floor(h * 0.08))
-    local box_w = math.min(w - 2 * x, math.floor(size * 34))
-    local col_x = x + math.floor(size * 8.2)
-    -- 文本列能用的"视觉宽度单位"（1 单位≈size/2 像素；中文字算 2 单位）
-    local text_units = math.max(8, math.floor(2 * (x - 12 + box_w - col_x) / size))
-    local rows = {}
-    for _, a in ipairs(ACTIONS) do
-        if not a.compact then rows[#rows + 1] = a end     -- 颜色单独用一行汇总，列出 8 条太占地方
-    end
-    -- 第 9 条 r46：时间轴三个键也进帮助（不进 ACTIONS —— ACTIONS 同时驱动按钮面板，塞进去会多出按钮）
-    for _, s in ipairs(TL_KEYS) do
-        rows[#rows + 1] = { key = eff_key(s.name, s.key) or '（已禁用）', help = '时间轴：' .. s.label }
-    end
-    local wrapped, row_lines = {}, 0
-    for ri, a in ipairs(rows) do
-        wrapped[ri] = wrap_visual(a.help, text_units)
-        row_lines = row_lines + #wrapped[ri]
-    end
-    -- 顶部两条静态说明也必须折行 —— 否则会顶出框宽被裁掉（用户上机实测反馈：这两行超出边界）
-    local hints = {
-        '鼠标党按 ' .. key_of('toggle-panel') .. ' 开 / 关 OSD，' .. key_of('switch-osd')
-            .. ' 换样式（Pr 风格 = 控制栏 + 时间轴；老样式 = 按钮面板 + mpv 自带播放条）；两种都能点。',
-        'Pr 风格控制栏按钮（左→右）：上一个标记 · 打标记 · 下一个标记 · 标记入点 · 标记出点 · 转到入点 · 后退一帧 · 播放/暂停 · 向前一帧 · 转到出点 · 截取当前帧',
-        '时间轴：滚轮以播放头为轴缩放（Ctrl 更细、Shift 更粗），Alt+滚轮左右平移，Alt+0 回到整片。',
-    }
-    local hint_lines = {}
-    for _, s in ipairs(hints) do
-        for _, part in ipairs(wrap_visual(s, text_units)) do hint_lines[#hint_lines + 1] = part end
-    end
-    local conflict_note = (#KEY_CHECK.errors > 0 or #KEY_CHECK.warns > 0)
-    local box_h = lh * (row_lines + #hint_lines + 3 + (conflict_note and 1 or 0)) + 16
-    msg.verbose(string.format('帮助折行：文本列 %d 单位，共 %d 行（原先 %d 行）', text_units, row_lines, #rows))
-    local lines = {
-        rect_line(x - 12, y - 12, box_w, box_h, '&H1C1C1C&', '20'),
-        text_line(x, y, size + 2, '&H4DE0FF&', 'Source Markers — 快捷键帮助', true),
-    }
-    local cy = y + lh
-    for _, part in ipairs(hint_lines) do
-        lines[#lines + 1] = text_line(x, cy, size, '&HB0B0B0&', part)
+    local box_w = math.min(w - 2 * x, math.floor(base_size * 56))
+    local fit_bottom = h - 6
+    local function layout(scale)
+        local size = math.max(11, math.floor(base_size * scale))
+        local lh = math.max(1, math.floor(size * 1.5))
+        local col_x = x + math.floor(size * 9.6)
+        local text_units = math.max(8, math.floor(2 * (x - 12 + box_w - col_x) / size))
+        local lines, hits = {}, {}
+        local cy = y
+        lines[#lines + 1] = text_line(x, cy, size + 2, '&H4DE0FF&', 'Source Markers — 快捷键帮助', true)
         cy = cy + lh
-    end
-    for ri, a in ipairs(rows) do
-        lines[#lines + 1] = text_line(x, cy, size, '&H4DE0FF&', string.format('%-10s', a.key))
-        local parts = wrapped[ri] or { a.help }
-        for pi, part in ipairs(parts) do
-            lines[#lines + 1] = text_line(col_x, cy, size, '&HFFFFFF&', part)
-            msg.verbose(string.format('帮助行 %s[%d/%d] 宽=%d：%s', a.key, pi, #parts, visual_width(part), part))
-            if pi < #parts then cy = cy + lh end
+        local sub = '点分组标题展开 / 收起（一次一组） · ' .. key_of('help') .. ' 关闭'
+        for _, part in ipairs(wrap_visual(sub, text_units)) do
+            lines[#lines + 1] = text_line(x, cy, size, '&HB0B0B0&', part)
+            cy = cy + lh
         end
-        cy = cy + lh
+        for gi, g in ipairs(G) do
+            local opened = (UI.help_open == gi)
+            local head = (opened and '▾ ' or '▸ ') .. tostring(gi) .. '. ' .. g.title
+                .. (opened and '' or string.format('（%d 条）', #g.rows))
+            lines[#lines + 1] = text_line(x, cy, size, opened and '&H4DE0FF&' or '&HBFE6FF&', head, opened)
+            hits[#hits + 1] = { y0 = cy - 2, y1 = cy + lh - 4, i = gi }
+            cy = cy + lh
+            if opened then
+                for _, r in ipairs(g.rows) do
+                    if r.sub then
+                        for _, part in ipairs(wrap_visual(r.sub, text_units)) do
+                            lines[#lines + 1] = text_line(x, cy, size, '&H9CD8E8&', part)
+                            cy = cy + lh
+                        end
+                    else
+                        lines[#lines + 1] = text_line(x + math.floor(size * 0.6), cy, size, '&H9CD8E8&',
+                            string.format('%-10s', r.key))
+                        for _, part in ipairs(wrap_visual(r.help or '', text_units)) do
+                            lines[#lines + 1] = text_line(col_x, cy, size, '&HFFFFFF&', part)
+                            cy = cy + lh
+                        end
+                    end
+                end
+            end
+        end
+        local box_h = cy - y + 16
+        return size, lh, lines, hits, box_h
     end
-    if conflict_note then
-        lines[#lines + 1] = text_line(x, cy, size, '&HFF9090&',
-            string.format('⚠ 键位：%d 处错误 / %d 处警告 —— script-message keys 看详情', #KEY_CHECK.errors, #KEY_CHECK.warns))
-        cy = cy + lh
+    local scale = 1.0
+    local size, lh, lines, hits, box_h = layout(scale)
+    for _ = 1, 8 do
+        if y - 12 + box_h <= fit_bottom then break end
+        scale = scale * 0.88
+        size, lh, lines, hits, box_h = layout(scale)
     end
-    lines[#lines + 1] = text_line(x, cy, size, '&H4DE0FF&', string.format('%-10s', 'Ctrl+1..8'))
-    lines[#lines + 1] = text_line(x + math.floor(size * 8.2), cy, size, '&HFFFFFF&',
-        string.format('选择颜色 —— 当前是 %d（%s）', S.color, color_name(S.color)))
-    cy = cy + lh
-    lines[#lines + 1] = text_line(x, cy + 6, size, '&HB0B0B0&',
-        '颜色索引：0 绿  1 红  2 紫  3 橙  4 黄  5 白  6 蓝  7 青（与 Premiere 标记色一致）')
+    table.insert(lines, 1, rect_line(x - 12, y - 12, box_w, box_h, '&H1C1C1C&', '20'))
+    UI.help_hits = hits
+    mp.commandv('define-section', 'sm_help_hit', 'mbtn_left script-binding ' .. BIND_PREFIX .. 'help-click', 'force')
+    mp.commandv('enable-section', 'sm_help_hit')
+    mp.set_mouse_area(x - 12, y - 12, x - 12 + box_w, y - 12 + box_h, 'sm_help_hit')
     set_overlay(overlay_help, lines, w, h)
 end
+
+UI.help_toggle = function(i)
+    UI.help_open = (UI.help_open == i) and 0 or i
+    show_help(true)
+end
+
+-- 折叠标题的点击：整块帮助面板一个 section，按 mouse-pos 的 y 落在哪个组标题行分派。
+mp.add_key_binding(nil, 'help-click', function()
+    if not UI.help or not UI.help_hits then return end
+    local p = mp.get_property_native('mouse-pos')
+    if not p or not p.y then return end
+    msg.verbose(string.format('help-click x=%s y=%s', tostring(p.x), tostring(p.y)))
+    for _, hh in ipairs(UI.help_hits) do
+        if p.y >= hh.y0 and p.y <= hh.y1 then
+            msg.verbose(string.format('help-click → group %d（行 y %s~%s）', hh.i, tostring(hh.y0), tostring(hh.y1)))
+            UI.help_toggle(hh.i)
+            return
+        end
+    end
+end)
+-- 自动化取证钩子：script-message help-open N（0 = 全折叠）
+mp.register_script_message('help-open', function(i)
+    UI.help_open = tonumber(i) or 0
+    if UI.help then show_help(true) end
+end)
 
 ----------------------------------------------------------------------
 -- 按钮面板（鼠标可点的 OSD 浮窗）
