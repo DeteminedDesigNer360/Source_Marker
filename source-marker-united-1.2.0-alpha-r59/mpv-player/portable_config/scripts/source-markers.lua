@@ -2867,7 +2867,7 @@ local function render_timeline()
     -- P29（2026-12-27 修）：起点从 ceil 改成 floor —— 从「≤t0 的最后一个整数倍」起算，
     -- 这样 t0 到首个大刻度之间那一段的小刻度也会画（旧写法从 ≥t0 的首个整数倍起算，
     -- 开头那一整段空白没有刻度；30 s 素材 1.033~3.567 实测 [1.033,1.5) 14 帧无刻度）。
-    -- 落在可见范围之前的那个大刻度由下面 `if x >= x0` 跳过（小刻度本来就按 tx>x0 过）。
+    -- 落在可见范围之前的那个大刻度由下面 `if t_cur >= t0 - 1e-12` 跳过（不能用 x>=x0：t2x 会钳 x）。
     local t_cur = math.floor(t0 / step + 1e-9) * step
     local i_cur = math.floor(t_cur / step + 0.5)          -- 步长序号（= t_cur / step 的整数倍）
     local lab_w = math.floor(visual_width(tl_label(i_cur, t_cur, step)) * lab_sz * 0.55)
