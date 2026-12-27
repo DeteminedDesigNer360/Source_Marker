@@ -6,7 +6,10 @@
 -- abs=true 的场景用 tl-drag（绝对像素），可以拖出条外 —— 真机就是这样，tl-drag-n 会钳在 0..1
 -- 场景不给 u0 时脚本按抓取端自己取环心（和真机压在圆上一致），geo 场景 34~37 就是这样读环心像素的
 local opts = require 'mp.options'
-local o = { scene = '1' }
+-- 2026-12-27 提速：默认改为快速档（step=0.01 / settle=0.05 / pre=0.01 / tail=0.10 / warm=0.05 + 就绪门）。
+-- 旧慢速档可用 --script-opts="tl-cgroup-step=0.12,tl-cgroup-settle=0.9,tl-cgroup-pre=0.35,tl-cgroup-tail=0.4,tl-cgroup-warm=1.2" 还原。
+-- 注意 step 不要低于 0.01（实测 0.001 会丢步：场景 45 只走了 86 步而不是 130 步）。
+local o = { scene = '1', step = 0.01, warm = 0.05, settle = 0.05, pre = 0.01, tail = 0.10 }
 opts.read_options(o, 'tl-cgroup')
 
 local S = {
@@ -108,6 +111,16 @@ local S = {
     -- P27 验证：加长到 200 帧，看左环走转嫁后能否与右环一样收到最小档 (0 ~ 1.333)
     ['55'] = { t0 = 0, t1 = 1800, ph = 0, kind = 'left',  u0 = 0.0, abs = true, xa = 112,  dx = 8,  n = 200 },
     ['56'] = { t0 = 0, t1 = 1800, ph = 0, kind = 'right', u0 = 1.0, abs = true, xa = 1167, dx = -8, n = 200 },
+    -- P33 验证（2026-12-27）：30min@10min 最小区间 + 播放头 −10 帧（pn=0.25），抓右环右拖
+    -- 期望：转嫁（右环像素钉住、左环向左）→ pn 0.5 进同动 → …
+    ['57'] = { t0 = 599.3333, t1 = 600.6667, ph = 599.6667, kind = 'right', abs = true, xa = 478, dx = 8, n = 120 },
+    -- P33 毛毛虫：30min 素材，视野 [141,1059]（eq:1 档），播放头 420（pn=0.304）
+    -- 右拖 → 转嫁；反向 → 单动；再右拖 → 再转嫁 … 每节把 pn 向 0.5 推
+    ['58'] = { t0 = 141, t1 = 1059, ph = 420, kind = 'right', abs = true, xa = 898,
+               phases = { { dx = 8, n = 6 }, { dx = -8, n = 13 }, { dx = 8, n = 4 }, { dx = -8, n = 30 } } },
+    -- P33 中途反向：同 58 起点，+48px 后直接反向 −8×45（退出转嫁 → 单动缩 → pn 0.5 进同动）
+    ['59'] = { t0 = 141, t1 = 1059, ph = 420, kind = 'right', abs = true, xa = 898,
+               phases = { { dx = 8, n = 6 }, { dx = -8, n = 45 } } },
 }
 local sc = S[o.scene]
 if not sc then mp.msg.error('tl-cgroup: unknown scene ' .. tostring(o.scene)) return end
@@ -117,7 +130,7 @@ local function run()
     mp.commandv('script-message', 'tl-dbg', 'file')
     mp.commandv('script-message', 'tl-set', tostring(sc.t0), tostring(sc.t1))
     mp.set_property_number('time-pos', sc.ph)
-    mp.add_timeout(0.90, function()
+    mp.add_timeout(tonumber(o.settle) or 0.05, function()
         mp.commandv('script-message', 'tl-dbg-mark',
             string.format('SCENE %s t0=%.4f t1=%.4f ph=%.4f kind=%s', o.scene, sc.t0, sc.t1, sc.ph, sc.kind))
         if sc.u0 then
@@ -135,7 +148,7 @@ local function run()
             if not ph then
                 mp.commandv('script-message', 'tl-dbg-mark', 'SCENE END')
                 mp.commandv('script-message', 'tl-drop')
-                mp.add_timeout(0.40, function() mp.commandv('quit') end)
+                mp.add_timeout(tonumber(o.tail) or 0.10, function() mp.commandv('quit') end)
                 return
             end
             if sc.abs then
@@ -147,9 +160,27 @@ local function run()
             end
             used = used + 1
             if used >= ph.n then pi, used = pi + 1, 0 end
-            mp.add_timeout(0.12, nxt)
+            mp.add_timeout(tonumber(o.step) or 0.01, nxt)
         end
-        mp.add_timeout(0.35, nxt)
+        mp.add_timeout(tonumber(o.pre) or 0.01, nxt)
     end)
 end
-mp.register_event('file-loaded', function() mp.add_timeout(1.20, run) end)
+-- 就绪门（提速）：慢速模式的 1.20 s 原本兼等 container-fps 等属性就绪；
+-- 实测太快（warm=0.05）时 container-fps 仍为 nil ⇒ tl_min_span() 退回 25 fps ⇒ bar_pow 变了、
+-- 拖动数值与慢速模式不一致。这里先轮询等 container-fps 可读，再进 warm 等待。
+local function wait_ready(t0)
+    -- 与 source-markers 的 get_fps() 同一条备选链：container-fps → estimated-vf-fps → video-params/fps
+    local function fps_ok()
+        for _, k in ipairs({ 'container-fps', 'estimated-vf-fps', 'video-params/fps' }) do
+            local f = mp.get_property_number(k)
+            if f and f > 0 then return true end
+        end
+        return false
+    end
+    if (not fps_ok()) and (mp.get_time() - (t0 or mp.get_time())) < 3.0 then
+        mp.add_timeout(0.02, function() wait_ready(t0 or mp.get_time()) end)
+        return
+    end
+    mp.add_timeout(tonumber(o.warm) or 0.05, run)
+end
+mp.register_event('file-loaded', function() wait_ready(mp.get_time()) end)

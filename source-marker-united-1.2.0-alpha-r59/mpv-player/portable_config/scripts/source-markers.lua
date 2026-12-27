@@ -3554,6 +3554,45 @@ TL.bar_solve_px = function(dur, anchor, target, side, minw, edge)
     return mid - span / 2, mid + span / 2
 end
 
+-- P33-c（2026-12-27）：转嫁「跨过 pn=0.5」时的刹车 —— 求使区间中心 = 播放头（即 pn 恰为 0.5）的宽度 w*。
+-- 前提：钉住端像素 anchor 固定（side = 被移动的那一端：'left' 动左端 ⇒ xc = anchor − w/2；'right' 动右端 ⇒ xc = anchor + w/2）。
+-- u = w^(1/pw)（与 bar_geom 同源）→ span = u·dur，c = 0.5 + (xc−0.5)/k(u) → mid = c·dur。
+-- 在 [wmin, wmax] 上 mid 对 w 单调（left ↓ / right ↑）⇒ 二分；两端不变号（无根）返回 nil（不刹车）。
+TL.bar_w_for_center = function(dur, anchor, side, tph, wmin)
+    if not (dur and dur > 0 and anchor and side and tph and wmin) then return nil end
+    local wmax = (side == 'left') and anchor or (1 - anchor)
+    if wmax <= wmin then return nil end
+    local pw = TL.bar_pow(dur)
+    local function mid_of(w)
+        local u = (pw ~= 1) and (w ^ (1 / pw)) or w
+        local span = u * dur
+        local xc = (side == 'left') and (anchor - w / 2) or (anchor + w / 2)
+        local kc = TL.bar_k(u, dur)
+        local c = (kc and kc > 1e-6) and (0.5 + (xc - 0.5) / kc) or xc
+        if c < 0 then c = 0 elseif c > 1 then c = 1 end
+        return c * dur, span
+    end
+    local m0 = mid_of(wmin)
+    local m1 = mid_of(wmax)
+    if side == 'left' then
+        if not (m0 >= tph and m1 <= tph) then return nil end
+    else
+        if not (m0 <= tph and m1 >= tph) then return nil end
+    end
+    local lo, hi = wmin, wmax
+    for _ = 1, 48 do
+        local m = (lo + hi) / 2
+        local mm = mid_of(m)
+        if side == 'left' then
+            if mm > tph then lo = m else hi = m end
+        else
+            if mm < tph then lo = m else hi = m end
+        end
+    end
+    local w = (lo + hi) / 2
+    local _, span = mid_of(w)
+    return w, span
+end
 -- Pr 式时间码输入：纯数字时**从右往左**两位一组读 = [时][分][秒][帧]，帧数超过 fps 自动进位
 -- 2200 → 22 秒 0 帧；120000 → 12 分 0 秒 0 帧；2245 @30fps → 23 秒 15 帧
 -- 带分隔符的（00:00:22:00 / 22.5 / 1:02:03）仍走导入侧那套 parse_time，两边规则不互相污染。
@@ -3755,50 +3794,64 @@ local function tl_grab_move(g, mx)
         end
         gr.dsign = dsign
         local confirmed = (gr.dpx_n or 0) >= 2 and math.abs(gr.dpx_acc or 0) >= 1.5
-        local shrinking = confirmed and (((gr.kind == 'left') and (dpx > 0)) or ((gr.kind == 'right') and (dpx < 0)))
-        local growing = (gr.kind == 'left' and dpx < -0.5) or (gr.kind == 'right' and dpx > 0.5)
-        -- 转嫁一旦生效就**粘滞**到用户反向拖（放大）为止，不再依赖 pn 是否有效：
-        -- 转嫁通常会把被抓端推过播放头，pn 随即变 nil，以前那种写法下一帧就撤销转嫁，
-        -- target_eff 从“镜像值”跳回“鼠标绝对位置”，区间整体瞬移
-        -- （实测 10~30@11 抓左圆：11.018~18.705 一步跳到 22.961~29.943，左圆像被甩到别处）。
-        local illegal = gr.trans and not growing
-        -- P22 附：pn 条件**锁存**（gr.pn_arm）。死区让入场晚一帧，而那一帧的单动可能已经把
-        -- 播放头挤出区间（四-1右：pn 1.0000 → nil）⇒ 不再满足「inr and pn」⇒ 永远进不了转嫁
-        -- （30 min @30min 抓右环会退化成三-1右的 0,1113.038）。pn 有效时每帧刷新，pn 为 nil 时沿用上一次。
-        if inr and pn and (gr.kind == 'left' or gr.kind == 'right') then
-            gr.pn_arm = (pn < 0.5 and gr.kind == 'left') or (pn > 0.5 and gr.kind == 'right')
-        elseif pn_edge and (pn_edge <= 1e-9 or pn_edge >= 1 - 1e-9)
-            and (gr.kind == 'left' or gr.kind == 'right') then
-            -- P27：播放头压在被抓区间的端点上（pn 的开区间判成 nil）时，用含端点的位置喂 pn_arm。
-            -- 端点 ⇒ pn_edge 只会是 0 或 1 ⇒ 只有「播放头在这一端、抓的也是这一端」才 arm
-            -- （三-1左 arm ✓；三-1右 pn_edge=0 且 kind=right ⇒ false，与修前一致）。
-            gr.pn_arm = (pn_edge < 0.5 and gr.kind == 'left') or (pn_edge > 0.5 and gr.kind == 'right')
+        -- P33（2026-12-27 修）：转嫁判据从「缩小方向」泛化成「拖动方向把 pn 推离 0.5」——
+        -- 与抓哪端无关（Pr 实测：pn<0.5 时抓右环右拖也转嫁：右环钉住、左环向左，pn→0.5 后进同动）。
+        -- ① pn_side：播放头在 0.5 哪一侧（-1 左 / +1 右）。pn 有效时每帧刷新，pn 为 nil 时沿用
+        --    （原 pn_arm 的锁存语义）；|pn-0.5|<=EPS 视为居中 ⇒ 清 nil（同动段的浮点噪声不当 away）。
+        if inr and pn then
+            if pn < 0.5 - EPS then gr.pn_side = -1
+            elseif pn > 0.5 + EPS then gr.pn_side = 1
+            else gr.pn_side = nil end
+        elseif pn_edge and (pn_edge <= 1e-9 or pn_edge >= 1 - 1e-9) then
+            -- P33 修：播放头压在区间**端点**时沿用旧口径（与 kind 绑定）——
+            -- 只有「播放头在这一端、且抓的也是这一端」才 arm（三-1左 ✓ 转嫁；三-2右 不 arm → 单动到全片；
+            -- 否则 pn_edge=0 会让三-2右 也 away → 卡死在 [0,1.333]）。
+            local arm = (pn_edge < 0.5 and gr.kind == 'left') or (pn_edge > 0.5 and gr.kind == 'right')
+            gr.pn_side = arm and (((pn_edge < 0.5) and -1) or 1) or nil
         end
-        if shrinking and gr.pn_arm and TL.bar_geom then
-            illegal = true
+        -- ⑥ 被拖端贴边 + 向外推 ⇒ 仍走 P19 的冻结 / 6 px 触边取消（刻意与 Pr 的转嫁不同，用户 2026-12-27 认）
+        local eps_b = g.dur * 1e-4
+        local out_push = (gr.kind == 'left' and g.t0 <= eps_b and dpx < -0.5)
+            or (gr.kind == 'right' and g.t1 >= g.dur - eps_b and dpx > 0.5)
+        -- ① away：方向把 pn 推离 0.5。② 本次拖动进过同动（gr.had_sym）之后不再转嫁
+        --    （撞 hi_eff 后的单动段 pn 自然掉离 0.5，不能误转嫁 —— 自述 一-2右「同动→单动→全片」）
+        local away_dir = gr.pn_side and ((gr.pn_side < 0 and dpx > 0.5) or (gr.pn_side > 0 and dpx < -0.5))
+        -- ⑥b 余量闸：转嫁要把「另一端」镜像移动（kind left → 动右端；kind right → 动左端）。
+        -- 那一端已在它要去的那侧边界 ⇒ 无路可走 ⇒ 不转嫁（Pr 口径：四-2左 @30min 抓左环向左 = 单动到全片；
+        -- 否则 target_eff 钳到 1 → 区间冻结在 [1798.667,1800]）。
+        local trans_room = true
+        if away_dir then
+            if gr.kind == 'left' then
+                if dpx < 0 then trans_room = (g.t1 < g.dur - eps_b) else trans_room = (g.t1 - g.t0 > minspan + 1e-9) end
+            elseif gr.kind == 'right' then
+                if dpx > 0 then trans_room = (g.t0 > eps_b) else trans_room = (g.t1 - g.t0 > minspan + 1e-9) end
+            end
         end
-        -- P26（2026-12-26 修）：死区还没确认的「缩小」方向，本帧先**不动区间**（只累计 dpx）。
-        -- 确认要 2 帧，若首帧照旧走单动，就会把区间改一点（A 二-1右 0,1786.676 / 一-1左
-        -- 9.521,1800），下一帧转嫁生效后又弹回原位（anchor 是抓取时的 1/0、target_eff=lref ⇒ w=1）
-        -- ⇒ 用户看到的「刚开始动一点点又瞬间钉回」。只冻「将要转嫁」的那 1~2 帧
-        -- （pn_arm 且方向 = 缩小），不触发转嫁的单动/同动/平移照旧跟手。
-        local shrink_dir = ((gr.kind == 'left') and (dpx > 0)) or ((gr.kind == 'right') and (dpx < 0))
-        local trans_pending = (not gr.trans) and (not confirmed) and gr.pn_arm and (dsign ~= 0) and shrink_dir
+        local away = confirmed and away_dir and trans_room and not gr.had_sym and not out_push
+            and (gr.kind == 'left' or gr.kind == 'right')
+        -- ③ 转嫁粘滞到鼠标「相对入场方向」反向为止（不再看 kind 的 growing —— 新方向的转嫁就是旧 growing）
+        local rev = gr.trans and gr.trans_sign and (dpx * gr.trans_sign < -0.5)
+        local illegal = (gr.trans and not rev and not gr.had_sym) or away
+        -- P26：死区还没确认的「将要转嫁」帧先不动区间（只累计 dpx），否则先走一帧单动再弹回。
+        -- P33：方向放宽到 away_dir（含放方向）；同样受 had_sym / out_push 约束。
+        local trans_pending = (not gr.trans) and (not confirmed) and away_dir and trans_room and (dsign ~= 0)
+            and not gr.had_sym and not out_push
         -- 转嫁刚生效的那一帧：把**当前**两端像素与**当前**鼠标位置记成基准。
-        -- 不能拿抓起时的 gr.l0/gr.r0 + gr.mx0 当基准：从抓起走到触发转转可能已经
-        -- 滑过大半条轨道，一转嫁就把区间整体甩走十几秒
-        -- （用户日志实测：0~19.926 一帧变成 10.309~19.102，左圆瞬移到 10.3 s）。
+        -- P33 ⑦：l0/r0 也刷新成当前像素 —— 再入场时 anchor 若是上次退出时的旧像素会跳回旧跨度。
         if illegal and not gr.trans and TL.bar_geom then
             gr.mx_ref = mx
             gr.l_ref, gr.r_ref = TL.bar_geom(g.t0, g.t1, g.dur)
+            gr.l0, gr.r0 = gr.l_ref, gr.r_ref
+            gr.trans_sign = (dpx > 0) and 1 or -1
         end
         -- 真正退出转嫁的那一帧：锚点换成当前像素、并记下“端点 − 鼠标”的偏移，
         -- 单动从当前位置继续跟手，否则切回单动时端点会跳到抓起时的老位置。
-        if gr.trans and growing and TL.bar_geom then
+        if gr.trans and rev and TL.bar_geom then
             gr.l0, gr.r0 = TL.bar_geom(g.t0, g.t1, g.dur)
             gr.mx_off = ((gr.kind == 'right') and gr.r0 or gr.l0) - target
             gr.mx_off_decay = false                            -- 转嫁的偏移要一直带着（位移基准），别衰减
             gr.mx_ref, gr.l_ref, gr.r_ref = nil, nil, nil     -- 下次转嫁重新取基准
+            gr.trans_sign = nil
         end
         -- 抓中段（mid）永远是整体平移：播放头在区间正中时也让 mid 进对称的话，横轴就拖不动了
         -- 除了"落在 0.5 附近"的窗口，**跨过 0.5** 也算进入：鼠标快拖时一帧能跨过整个窗口
@@ -3835,6 +3888,7 @@ local function tl_grab_move(g, mx)
                 local sp_cur = math.min(g.t1 - g.t0, hi_eff)
                 if sp_cur >= minspan - 1e-9 then
                     gr.sym_ready = true
+                    gr.had_sym = true                 -- P33 ②：本次拖动进过同动 ⇒ 之后不再转嫁
                     gr.sym_sp0, gr.sym_mx0 = sp_cur, target
                     gr.sym_w0 = (sp_cur / g.dur) ^ TL.bar_pow(g.dur)
                     gr.sym_c0, gr.sym_hi = tph / g.dur, hi_eff
@@ -3961,7 +4015,18 @@ local function tl_grab_move(g, mx)
             else
                 pa, pb = TL.bar_solve_px(g.dur, anchor, target_eff, kind_eff, wmin, edge)
             end
-            -- 越界不再重解成贴边宽度：以前这里用抓起那一刻的 anchor 快照算跨度，
+
+            -- P33-c（2026-12-27）：转嫁这一步若把 pn 跨过 0.5，就把宽度夹到「区间中心 = 播放头」的那一瞬
+            -- （pn 恰为 0.5）。Pr 实测：极小跨度下一个 8 px 步会整段越过播放头（pn 直接变 nil ⇒ 永远进不了同动，
+            -- 场景 57 卡死在 [0,250.877]）。夹到 w* 后下一帧 in_win 命中、sym_mid = tph ⇒ 无中心平移；
+            -- 只有在 gr.trans 且 (pn−0.5) 与 (pn_after−0.5) 异号的那一帧生效，其余帧完全不变。
+            if gr.trans and pa and pb and pn and tph and pb - pa > 1e-9 then
+                local pn_after = (tph - pa) / (pb - pa)
+                if (pn - 0.5) * (pn_after - 0.5) < 0 then
+                    local ws, sp = TL.bar_w_for_center(g.dur, anchor, kind_eff, tph, wmin)
+                    if ws and sp then pa, pb = tph - sp / 2, tph + sp / 2 end
+                end
+            end            -- 越界不再重解成贴边宽度：以前这里用抓起那一刻的 anchor 快照算跨度，
             -- 于是一碰到片头/片尾就冻在那个值上（1 h 素材实测左端倒退 703 s、之后鼠标怎么动都不变）。
             -- 现在原样交给 downstream 的 max(0,·)/min(dur,·) 钳制 —— 贴边后另一端继续跟手。
             -- 只剩「跨度不足最小跨度」这一种情况退回老分支。
