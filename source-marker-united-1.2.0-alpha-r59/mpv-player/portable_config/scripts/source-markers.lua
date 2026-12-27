@@ -1941,8 +1941,9 @@ local function show_help(state)
         local text_units = math.max(8, math.floor(2 * (x - 12 + box_w - col_x) / size))
         local lines, hits = {}, {}
         local right = x           -- P28：按实际最长行收紧框宽（原先 box_w 固定，右侧大片留白）
+        -- 实测：含「——」的行 UI.label_px 低估 ~5%（L1 估 624 实际 656 px，其余行 ±3%）→ 统一 ×1.07 + 6 px 留保险
         local function note(t, x0, sz)
-            local e = x0 + UI.label_px(t, sz)
+            local e = x0 + UI.label_px(t, sz) * 1.07 + 6
             if e > right then right = e end
         end
         local cy = y
