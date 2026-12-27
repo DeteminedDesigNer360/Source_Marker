@@ -110,6 +110,9 @@
       <div class="row"><label>参考线/尺寸标注</label><input type="checkbox" id="i-guide"></div>
       <div class="row"><label>缩放</label><input type="range" id="i-zoom" min="0.2" max="2" step="0.05"><span class="unit" id="zoomv"></span></div>
       <div class="seg"><button class="btn" id="b-fit">适应窗口</button><button class="btn" id="b-11">1:1</button><button class="btn" id="b-reset">恢复默认</button><button class="btn" id="b-copy">复制参数</button></div>
+      <div class="hint" style="margin-top:6px">把之前「复制参数」的 JSON 贴到下面点「导入参数」，可快速回到某一态（三个态的数值不共享）：</div>
+      <textarea id="inbox" rows="2" placeholder="粘贴 JSON …" style="margin-top:4px"></textarea>
+      <div class="seg" style="margin-top:4px"><button class="btn" id="b-import">导入参数</button><span id="import-msg" class="hint" style="margin:2px 0 0 6px"></span></div>
       <textarea id="outbox" rows="5" style="display:none;margin-top:6px"></textarea>
     </div>
   </aside>
@@ -143,6 +146,19 @@ try {
   if (j && j.K) { for (var k2 in KDEF) if (j.K[k2] !== undefined) K[k2] = j.K[k2]; }
 } catch (e) {}
 
+// 三个态（标记模式 / 标记模式+出入点 / 单标记编辑态）各自的排版与位置参数分开存；
+// 画布尺寸、hidpi、bar_scale/tl_scale、键位 仍然共享。切换状态时自动换回该态上次的值。
+var STATE_KEYS = ['sizeK','sizeMin','lhK','padL','padR','padT','padB','wrapMargin','wrapMin','safeK','safeAdd',
+                  'marginR','marginB','liftGap','sidePad','collide','tplMode','tplEdit1','tplEdit2'];
+var SETS = {};
+function snapSet(){ var o = {}; for (var i = 0; i < STATE_KEYS.length; i++) { var k = STATE_KEYS[i]; o[k] = S[k]; } return o; }
+function loadSet(st){ var o = SETS[st]; if (!o) return; for (var i = 0; i < STATE_KEYS.length; i++) { var k = STATE_KEYS[i]; if (o[k] !== undefined) S[k] = o[k]; } }
+try {
+  var j2 = JSON.parse(localStorage.getItem('sm-badge-tune') || 'null');
+  if (j2 && j2.SETS) SETS = j2.SETS;
+  if (!SETS[S.state]) SETS[S.state] = snapSet();
+} catch (e) {}
+
 function $(s){ return document.querySelector(s); }
 function clamp(v,a,b){ return Math.max(a, Math.min(b, v)); }
 function uiFont(){ return clamp(Math.floor(S.H * 0.026 + 0.5), 14, 34); }
@@ -171,17 +187,24 @@ function badgeTextPx(str, size){
   }
   return px * ((size || 19) / 19);
 }
+// 先按显式换行 \n 拆段（与 source-markers.lua 的 wrap_visual 一致），再按视觉单位折行。
+// 2026-12-27 修：旧版把 \n 当普通 ASCII 字符算宽（9.3 px）且把段落后的空格算进上一行 ——
+// 在文案里用 \n + 空格缩进时，上一行会凭空变宽（编辑态实测 419+空格 被算成 558 → 框多出 96 px 空白）。
 function wrapUnits(t, maxU){
-  var out = [], cur = '', w = 0;
-  for (var i = 0; i < t.length; i++) {
-    var cp = t.codePointAt(i);
-    var ch = String.fromCodePoint(cp);
-    if (cp > 0xFFFF) i++;
-    var cw = cp < 0x80 ? 1 : 2;
-    if (w + cw > maxU && cur !== '') { out.push(cur); cur = ch; w = cw; }
-    else { cur += ch; w += cw; }
+  var out = [];
+  var paras = String(t).split('\n');
+  for (var pi = 0; pi < paras.length; pi++) {
+    var para = paras[pi], cur = '', w = 0;
+    for (var i = 0; i < para.length; i++) {
+      var cp = para.codePointAt(i);
+      var ch = String.fromCodePoint(cp);
+      if (cp > 0xFFFF) i++;
+      var cw = cp < 0x80 ? 1 : 2;
+      if (w + cw > maxU && cur !== '') { out.push(cur); cur = ch; w = cw; }
+      else { cur += ch; w += cw; }
+    }
+    out.push(cur);
   }
-  if (cur !== '') out.push(cur);
   return out.length ? out : [''];
 }
 function prbarMetrics(W, H){
@@ -450,7 +473,7 @@ function buildUI(){
     el.addEventListener('input', function(){ K[el.getAttribute('data-kk')] = el.value; syncUI(); render(); save(); });
   });
   $('#seg-state').querySelectorAll('button').forEach(function(b){
-    b.onclick = function(){ S.state = b.getAttribute('data-state'); syncUI(); render(); save(); };
+    b.onclick = function(){ var ns = b.getAttribute('data-state'); if (ns === S.state) return; SETS[S.state] = snapSet(); S.state = ns; loadSet(ns); syncUI(); render(); save(); };
   });
   $('#seg-size').querySelectorAll('button').forEach(function(b){
     b.onclick = function(){ S.W = +b.getAttribute('data-w'); S.H = +b.getAttribute('data-h'); S.zoom = 0; syncUI(); render(); save(); };
@@ -468,6 +491,14 @@ function buildUI(){
     syncUI(); render(); save();
   };
   $('#b-copy').onclick = copyParams;
+  $('#b-import').onclick = function(){
+    var t = $('#inbox').value.trim();
+    var ok = false;
+    try { ok = applyParams(JSON.parse(t)); } catch (e) { ok = false; }
+    $('#import-msg').textContent = ok ? '已导入' : 'JSON 解析失败';
+    $('#import-msg').style.color = ok ? '#5ee0a8' : '#ffb45a';
+    if (ok) { syncUI(); render(); save(); }
+  };
 }
 function syncUI(){
   document.querySelectorAll('[data-sk]').forEach(function(el){
@@ -486,7 +517,23 @@ function syncUI(){
     b.classList.toggle('on', (+b.getAttribute('data-w') === S.W) && (+b.getAttribute('data-h') === S.H));
   });
 }
-function save(){ try { localStorage.setItem('sm-badge-tune', JSON.stringify({ S:S, K:K })); } catch(e){} }
+function save(){ try { SETS[S.state] = snapSet(); localStorage.setItem('sm-badge-tune', JSON.stringify({ S:S, K:K, SETS:SETS })); } catch(e){} }
+function applyParams(obj){
+  if (!obj) return false;
+  try {
+    if (obj.canvas) { S.W = +obj.canvas.W || S.W; S.H = +obj.canvas.H || S.H; S.hidpi = +obj.canvas.hidpi || S.hidpi; S.bar_scale = +obj.canvas.bar_scale || S.bar_scale; S.tl_scale = +obj.canvas.tl_scale || S.tl_scale; }
+    if (obj.type) { S.sizeK = +obj.type.sizeK; S.sizeMin = +obj.type.sizeMin; S.lhK = +obj.type.lhK; }
+    if (obj.pad) { S.padL = +obj.pad.L; S.padR = +obj.pad.R; S.padT = +obj.pad.T; S.padB = +obj.pad.B; }
+    if (obj.wrap) { S.wrapMargin = +obj.wrap.margin; S.wrapMin = +obj.wrap.minUnits; }
+    if (obj.safe) { S.safeK = +obj.safe.k; S.safeAdd = +obj.safe.add; }
+    if (obj.pos) { S.marginR = +obj.pos.marginR; S.marginB = +obj.pos.marginB; S.liftGap = +obj.pos.liftGap; S.sidePad = +obj.pos.sidePad; S.collide = !!obj.pos.collide; }
+    if (obj.keys) { for (var kk in K) if (obj.keys[kk] !== undefined) K[kk] = obj.keys[kk]; }
+    if (obj.tpl) { S.tplMode = obj.tpl.mode; S.tplEdit1 = obj.tpl.edit1; S.tplEdit2 = obj.tpl.edit2; }
+    if (obj.preview) { S.state = obj.preview.state || S.state; S.time = obj.preview.time || S.time; S.color = obj.preview.color || S.color; S.body = obj.preview.body || S.body; S.ioRow = obj.preview.io || S.ioRow; S.armedOn = !!obj.preview.armedOn; }
+    SETS[S.state] = snapSet();
+    return true;
+  } catch (e) { return false; }
+}
 function copyParams(){
   var c = compute();
   var out = { schema:'sm-badge-tune-v1',
@@ -515,6 +562,7 @@ function copyParams(){
 }
 var qp = new URLSearchParams(location.search);
 if (qp.get('state')) S.state = qp.get('state');
+if (qp.get('cfg')) { try { applyParams(JSON.parse(qp.get('cfg'))); } catch (e) {} }
 if (qp.get('zoom')) S.zoom = parseFloat(qp.get('zoom')) || 0;
 if (qp.get('mock')) S.showMock = (qp.get('mock') !== '0');
 if (qp.get('guide')) S.showGuide = (qp.get('guide') !== '0');
