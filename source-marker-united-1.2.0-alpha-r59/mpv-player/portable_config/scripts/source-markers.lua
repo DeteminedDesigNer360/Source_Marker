@@ -4826,54 +4826,116 @@ local function edit_tc(t)
     if fr >= math.max(1, math.floor(fps)) then fr = 0 whole = whole + 1 end
     return string.format('%s:%02d', os.date('!%H:%M:%S', whole), fr)
 end
+-- ── P35（2026-12-27，用户调参定稿）：徽标「参数表」 ─────────────────────────────
+-- 数值来自调参器 docs\提示框调参-标记模式与编辑态.html 的导出 JSON：
+--   mode    = 1920×1080 那份（标记模式 1 行：贴右下角，tpl = '标记模式'）
+--   mode_io = 1920×1080 那份（标记模式＋出入点行：贴右下角；padR=0 / wrap 64·17 / margin 18·11）
+--   edit    = 1280×720 那份（单标记编辑态：贴左下角 x=sidePad=0，底边贴屏 marginB=0；
+--             模板带行首空格缩进与 \n 换行，宽度 265/293/260 → bw 311 bh 66 @1280×720）
+-- anchor: 'right' ⇒ x = max(sidePad, w−bw−marginR)；'left' ⇒ x = sidePad。
+-- collide: 与时间轴/控制栏重叠时是否抬到控制区上方（定稿三态都 false＝不抬）。
+-- 模板占位符 {time}/{color}/{body}/{mv1}/{mv10}/{col}/{txt}/{del}/{esc} 现场填；
+-- 键名走 eff_key()（keys.conf 覆盖后跟着变），时间/颜色/正文取当前正在编辑的标记。
+UI.badge_profiles = {
+    mode = {
+        sizeK = 0.84, sizeMin = 12, lhK = 1.13,
+        padL = 6, padR = 6, padT = 6, padB = 6,
+        wrapMargin = 60, wrapMin = 16, safeK = 1.03, safeAdd = 0,
+        anchor = 'right', marginR = 31, marginB = 18, sidePad = 47, collide = false,
+        tpl = { '标记模式' },
+    },
+    mode_io = {
+        sizeK = 0.84, sizeMin = 12, lhK = 1.13,
+        padL = 6, padR = 0, padT = 6, padB = 6,
+        wrapMargin = 64, wrapMin = 17, safeK = 1.02, safeAdd = 0,
+        anchor = 'right', marginR = 18, marginB = 11, sidePad = 47, collide = false,
+        tpl = { '标记模式', '{io}' },
+    },
+    edit = {
+        sizeK = 0.74, sizeMin = 12, lhK = 1.31,
+        padL = 6, padR = 6, padT = 6, padB = 6,
+        wrapMargin = 64, wrapMin = 17, safeK = 1.02, safeAdd = 0,
+        anchor = 'left', marginR = 0, marginB = 0, sidePad = 0, collide = false,
+        tpl = {
+            '       编辑标记 {time} · 颜色 {color} · 正文「{body}」',
+            '移动：{mv1} ±1帧 · {mv10} ±10帧 · 改颜色：{col} (0=绿 … 7=青)\n      {txt} 改正文 · {del} 删除 · {esc} 完成',
+        },
+    },
+}
+
+-- 徽标模板里用到的键名（可被 keys.conf 覆盖）：默认 , / . · [ / ] · 0-7 · T / Shift+Enter · DEL · ESC
+UI.badge_key_tokens = function()
+    local function kd(name, def, shown)
+        local v = eff_key(name, def)
+        if v == nil then return '—' end
+        if v == def then return shown or def end
+        return tostring(v)
+    end
+    local mv1 = kd('edit-back1', ',') .. ' / ' .. kd('edit-fwd1', '.')
+    local mv10 = kd('edit-back10', '[') .. ' / ' .. kd('edit-fwd10', ']')
+    local col, same = {}, true
+    for ci = 0, 7 do
+        local v = eff_key('edit-c' .. ci, tostring(ci))
+        col[#col + 1] = kd('edit-c' .. ci, tostring(ci))
+        if v ~= tostring(ci) then same = false end
+    end
+    return {
+        mv1 = mv1, mv10 = mv10,
+        col = same and '0-7' or table.concat(col, '/'),
+        txt = kd('edit-text-t', 't', 'T') .. ' / ' .. kd('edit-text-enter', 'SHIFT+ENTER', 'Shift+Enter'),
+        del = kd('del-current', 'DEL', 'DEL'),
+        esc = kd('edit-exit', 'ESC', 'ESC'),
+    }
+end
+
+UI.badge_fill = function(tpl, map)
+    return (tostring(tpl):gsub('{([%w_]+)}', function(k) return map[k] or ('{' .. k .. '}') end))
+end
+
 local function render_mode_badge()
     local w, h = osd_size()
     if (not UI.mode and not UI.edit) or not w or not h then
         set_overlay(overlay_mode, nil, w, h)
         return
     end
-    local size = math.max(14, math.floor(ui_font() * 0.85))
-    local rows = { '标记模式　F10 退出' }
-    -- 出入点常驻显示（区间"保留"必须看得见；武装中额外标出）
-    if IN_FRAME or OUT_FRAME then
-        rows[#rows + 1] = inout_summary() .. (RANGE_ARMED and '　▶ 区间播放中' or '')
-    end
+    local prof
+    if UI.edit then prof = UI.badge_profiles.edit
+    elseif IN_FRAME or OUT_FRAME then prof = UI.badge_profiles.mode_io
+    else prof = UI.badge_profiles.mode end
+    local size = math.max(prof.sizeMin or 14, math.floor(ui_font() * prof.sizeK))
+    local lh = math.floor(size * prof.lhK)
+    local unit_budget = math.max(prof.wrapMin or 16, math.floor((w - prof.wrapMargin) / size))
     local accent = '&H4DE0FF&'
+    local rows = {}
     if UI.edit then
         local m = UI.edit
-        local body = (m.comment and m.comment ~= '') and m.comment or '（空）'
-        rows = {
-            string.format('编辑标记 %s · 颜色 %s · 正文「%s」', edit_tc(m.t), color_name(m.color or 0), body),
-            '移动：, / . ±1帧 · [ / ] ±10帧 · 颜色：0-7 改【这条】(0=绿 … 7=青) · T/Shift+Enter 改正文 · DEL 删除 · ESC 完成',
-        }
+        local tk = UI.badge_key_tokens()
+        tk.time = edit_tc(m.t)
+        tk.color = color_name(m.color or 0)
+        tk.body = (m.comment and m.comment ~= '') and m.comment or '（空）'
+        for _, t in ipairs(prof.tpl) do rows[#rows + 1] = UI.badge_fill(t, tk) end
         accent = '&H7CFF7C&'
+    else
+        local tk = { io = inout_summary() .. (RANGE_ARMED and '　▶ 区间播放中' or '') }
+        for _, t in ipairs(prof.tpl) do rows[#rows + 1] = UI.badge_fill(t, tk) end
     end
-    local unit_budget = math.max(16, math.floor((w - 90) / size))
-    local rows2 = {}
+    local lines2 = {}
     for _, r in ipairs(rows) do
-        for _, part in ipairs(wrap_visual(r, unit_budget)) do rows2[#rows2 + 1] = part end
+        for _, part in ipairs(wrap_visual(r, unit_budget)) do lines2[#lines2 + 1] = part end
     end
-    local lh = math.floor(size * 1.25)
-    -- P34 修（2026-12-27，用户称 P5）：框宽按**文字实际渲染宽度**收紧 —— 原先 #r 是字节数（汉字 3 字节），
-    -- 「标记模式　F10 退出」文字只有 137 px 宽，框却 362 px；编辑态那条长句更被撑到 1319 px（几乎满屏）。
-    -- 量宽用 UI.badge_text_px（逐字符实测表；UI.label_px 的粗系数对 ASCII 多的行会高估 ~20%）。
     local maxw = 0
-    for _, r in ipairs(rows2) do
-        local e = math.ceil(UI.badge_text_px(r, size) * 1.03 + 4)   -- 逐字符表实测，±2% → 留 3% + 4 px
+    for _, r in ipairs(lines2) do
+        local e = math.ceil(UI.badge_text_px(r, size) * prof.safeK + prof.safeAdd)
         if e > maxw then maxw = e end
     end
-    local bw = math.min(w - 40, maxw + 24)          -- 文字从 x+9 起：左 9 + 右 ~15
-    local bh = lh * #rows2 + 12
-    local x = math.max(SIDE_PADDING, w - bw - 24)
-    local y = math.max(SIDE_PADDING, h - bh - 24)
-    -- P34 修：与 Pr 风格控制区（时间轴条 + 控制栏）重叠时，抬到**整个控制区**上方。
-    -- 原先只抬 bar_h+10（时间轴就贴在控制栏正上方）⇒ 编辑态的 2 行徽标正好压在时间轴上，
-    -- 且 overlay_mode 的 z 与时间轴同为 0、实际被时间轴画在上面（文字被压暗）；另给 overlay_mode.z=100。
-    if UI.bar and UI.style == 'prbar' and not UI_INPUT_HIDDEN then
+    local bw = math.min(w - 40, maxw + prof.padL + prof.padR)
+    local bh = lh * #lines2 + prof.padT + prof.padB
+    local side = prof.sidePad or 0
+    local x = (prof.anchor == 'left') and side or math.max(side, w - bw - prof.marginR)
+    local y = math.max(side, h - bh - prof.marginB)
+    if prof.collide and UI.bar and UI.style == 'prbar' and not UI_INPUT_HIDDEN then
         local bm = prbar_metrics()
         local top = bm.y
-        -- 逐块做真正的 2D 相交判定（不能拿「时间轴∪控制栏」的外接框：整机 1600×900 下
-        -- 时间轴 x 128..1472 y 716..776、控制栏 x 518..1082 y 834..880，外接框会误伤右下角小徽标）
         local hit = (x < bm.x + bm.bar_w) and (x + bw > bm.x) and (y < bm.y + bm.bar_h) and (y + bh > bm.y)
         if o.tl then
             local tm = tl_metrics()
@@ -4881,15 +4943,20 @@ local function render_mode_badge()
             local thit = (x < tm.x + tm.width) and (x + bw > tm.x) and (y < tm.y + tm.height) and (y + bh > tm.y)
             if thit then hit = true end
         end
-        msg.verbose(string.format('徽标碰撞：x=%d..%d y=%d..%d hit=%s top=%d', x, x + bw, y, y + bh, tostring(hit), top))
-        if hit then
-            y = math.max(SIDE_PADDING, top - bh - 10)
-        end
+        if hit then y = math.max(side, top - bh - 10) end
     end
-    msg.verbose(string.format('徽标：x=%d y=%d bw=%d bh=%d 行=%d 字号=%d', x, y, bw, bh, #rows2, size))
+    msg.verbose(string.format('徽标：x=%d y=%d bw=%d bh=%d 行=%d 字号=%d%s', x, y, bw, bh, #lines2, size,
+        UI.edit and ' [编辑态]' or ((IN_FRAME or OUT_FRAME) and ' [模式+出入点]' or ' [模式]')))
     local lines = { rect_line(x, y, bw, bh, '&H000000&', '80') }
-    for i, r in ipairs(rows2) do
-        lines[#lines + 1] = text_line(x + 9, y + 6 + (i - 1) * lh, size, accent, r, true)
+    for i, r in ipairs(lines2) do
+        local lead = #(r:match('^ *') or '')
+        local body = r:sub(lead + 1)
+        if body ~= '' then
+            -- libass 会把**行首空格吃掉**（实测 'abcdef' 与 '        abcdef' 起始 x 都是 101）
+            -- ⇒ 缩进改成 x 偏移来画；宽度仍按含空格的整行算（badge_text_px 里空格 4.4 px@fs19），与调参器一致
+            local lead_px = math.floor(lead * 4.4 * size / 19 + 0.5)
+            lines[#lines + 1] = text_line(x + prof.padL + lead_px, y + prof.padT + (i - 1) * lh, size, accent, body, true)
+        end
     end
     set_overlay(overlay_mode, lines, w, h)
 end
