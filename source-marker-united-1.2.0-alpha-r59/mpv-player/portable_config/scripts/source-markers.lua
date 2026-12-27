@@ -1940,12 +1940,20 @@ local function show_help(state)
         local col_x = x + math.floor(size * 9.6)
         local text_units = math.max(8, math.floor(2 * (x - 12 + box_w - col_x) / size))
         local lines, hits = {}, {}
+        local right = x           -- P28：按实际最长行收紧框宽（原先 box_w 固定，右侧大片留白）
+        local function note(t, x0, sz)
+            local e = x0 + UI.label_px(t, sz)
+            if e > right then right = e end
+        end
         local cy = y
-        lines[#lines + 1] = text_line(x, cy, size + 2, '&H4DE0FF&', 'Source Markers — 快捷键帮助', true)
+        local ttl = 'Source Markers — 快捷键帮助'
+        lines[#lines + 1] = text_line(x, cy, size + 2, '&H4DE0FF&', ttl, true)
+        note(ttl, x, size + 2)
         cy = cy + lh
         local sub = '点分组标题展开 / 收起（一次一组） · ' .. key_of('help') .. ' 关闭'
         for _, part in ipairs(wrap_visual(sub, text_units)) do
             lines[#lines + 1] = text_line(x, cy, size, '&HB0B0B0&', part)
+            note(part, x, size)
             cy = cy + lh
         end
         for gi, g in ipairs(G) do
@@ -1953,6 +1961,7 @@ local function show_help(state)
             local head = (opened and '▾ ' or '▸ ') .. tostring(gi) .. '. ' .. g.title
                 .. (opened and '' or string.format('（%d 条）', #g.rows))
             lines[#lines + 1] = text_line(x, cy, size, opened and '&H4DE0FF&' or '&HBFE6FF&', head, opened)
+            note(head, x, size)
             hits[#hits + 1] = { y0 = cy - 2, y1 = cy + lh - 4, i = gi }
             cy = cy + lh
             if opened then
@@ -1960,13 +1969,16 @@ local function show_help(state)
                     if r.sub then
                         for _, part in ipairs(wrap_visual(r.sub, text_units)) do
                             lines[#lines + 1] = text_line(x, cy, size, '&H9CD8E8&', part)
+                            note(part, x, size)
                             cy = cy + lh
                         end
                     else
-                        lines[#lines + 1] = text_line(x + math.floor(size * 0.6), cy, size, '&H9CD8E8&',
-                            string.format('%-10s', r.key))
+                        local kt = string.format('%-10s', r.key)
+                        lines[#lines + 1] = text_line(x + math.floor(size * 0.6), cy, size, '&H9CD8E8&', kt)
+                        note(kt, x + math.floor(size * 0.6), size)
                         for _, part in ipairs(wrap_visual(r.help or '', text_units)) do
                             lines[#lines + 1] = text_line(col_x, cy, size, '&HFFFFFF&', part)
+                            note(part, col_x, size)
                             cy = cy + lh
                         end
                     end
@@ -1974,20 +1986,22 @@ local function show_help(state)
             end
         end
         local box_h = cy - y + 16
-        return size, lh, lines, hits, box_h
+        -- P28：框宽跟着内容走 —— 最右文本 + 24 px 右留白，再与窗口可用的 w−2x 夹一下
+        local need_w = math.max(160, math.min(w - 2 * x, math.floor(right - (x - 12) + 24)))
+        return size, lh, lines, hits, box_h, need_w
     end
     local scale = 1.0
-    local size, lh, lines, hits, box_h = layout(scale)
+    local size, lh, lines, hits, box_h, draw_w = layout(scale)
     for _ = 1, 8 do
         if y - 12 + box_h <= fit_bottom then break end
         scale = scale * 0.88
-        size, lh, lines, hits, box_h = layout(scale)
+        size, lh, lines, hits, box_h, draw_w = layout(scale)
     end
-    table.insert(lines, 1, rect_line(x - 12, y - 12, box_w, box_h, '&H1C1C1C&', '20'))
+    table.insert(lines, 1, rect_line(x - 12, y - 12, draw_w, box_h, '&H1C1C1C&', '20'))
     UI.help_hits = hits
     mp.commandv('define-section', 'sm_help_hit', 'mbtn_left script-binding ' .. BIND_PREFIX .. 'help-click', 'force')
     mp.commandv('enable-section', 'sm_help_hit')
-    mp.set_mouse_area(x - 12, y - 12, x - 12 + box_w, y - 12 + box_h, 'sm_help_hit')
+    mp.set_mouse_area(x - 12, y - 12, x - 12 + draw_w, y - 12 + box_h, 'sm_help_hit')
     set_overlay(overlay_help, lines, w, h)
 end
 
