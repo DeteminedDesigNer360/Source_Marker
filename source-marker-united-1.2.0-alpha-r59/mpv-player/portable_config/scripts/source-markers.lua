@@ -1817,6 +1817,40 @@ UI.label_px = function(s, size)
     return math.floor(px + 0.5)
 end
 
+-- P34（2026-12-27，用户称 P5）：徽标（标记模式 / 编辑态）的**逐字符**宽度（px @ fs19 粗体，mpv 默认 OSD 字体）。
+-- 实测：95 个可打印 ASCII 各重复 20 次渲染成网格量宽（_tmp/wtest2*），汉字 / 全角标点 / 符号另测。
+-- 为什么不用 UI.label_px：它对徽标这种 ASCII 多的行高估 ~20%（实测 517 px 估 617）⇒ 框会再次显得空。
+UI.ascii_px19 = {   -- 字节 33..126（'!'..'~'）逐字符 advance；下标 = 字节 - 32
+    5.4, 7.95, 9.35, 9.3, 15, 12.1, 3.85, 5.5, 5.5, 6.5, 9.8, 4.6, 5.55, 4.6, 4.7, 9.25,   -- !"#$%&'()*+,-./0
+    8.3, 9.25, 9.3, 9.35, 9.3, 9.3, 10.85, 9.3, 9.3, 5.4, 5.4, 9.8, 9.8, 9.8, 10.25, 16.4,   -- 123456789:;<=>?@
+    12.2, 12.1, 12.1, 12.1, 11.2, 10.25, 13.05, 12.1, 4.6, 9.3, 12.1, 10.25, 14, 12.1, 13.1, 11.2,   -- ABCDEFGHIJKLMNOP
+    13.1, 12.1, 11.2, 10.25, 12.1, 11.35, 15.95, 11.25, 11.3, 10.3, 5.5, 8.5, 8.4, 9.75, 9.35, 5.45,   -- QRSTUVWXYZ[\\]^_`
+    9.3, 10.25, 9.3, 10.25, 9.3, 5.6, 10.25, 10.25, 4.6, 4.7, 9.3, 4.6, 14.95, 10.25, 10.25, 10.25,   -- abcdefghijklmnop
+    10.25, 6.5, 9.3, 5.55, 10.2, 9.3, 13.15, 9.3, 9.3, 8.45, 6.5, 4.5, 6.5, 9.8,   -- qrstuvwxyz{|}~
+}
+UI.badge_text_px = function(s, size)
+    local px, i, w = 0, 1, UI.ascii_px19
+    while i <= #s do
+        local b = s:byte(i)
+        if b < 0x80 then
+            if b == 32 then px = px + 4.4 else px = px + (w[b - 32] or 9.3) end
+            i = i + 1
+        elseif b == 0xC2 and s:byte(i + 1) == 0xB7 then px = px + 5.2; i = i + 2          -- ·
+        elseif b == 0xC2 and s:byte(i + 1) == 0xB1 then px = px + 9.2; i = i + 2          -- ±
+        elseif b == 0xE2 and s:byte(i + 1) == 0x80 and s:byte(i + 2) == 0xA6 then
+            px = px + 16.5; i = i + 3                                                       -- …
+        elseif b == 0xE2 then px = px + 16; i = i + 3                                     -- → ▶ 等
+        else
+            local len = 3
+            if b >= 0xF0 then len = 4 elseif b >= 0xC0 and b < 0xE0 then len = 2 end
+            local fullp = (b == 0xEF and s:byte(i + 1) == 0xBC) or (b == 0xE3 and s:byte(i + 1) == 0x80)
+            px = px + (fullp and 13.7 or 14.8)
+            i = i + len
+        end
+    end
+    return px * ((size or 19) / 19)
+end
+
 -- 文本折行：先按显式 "\n" 切成段落，再按视觉宽度折（视觉宽度用上面的 visual_width 口径）。
 -- 4(c) 修复：帮助里有些说明比面板框还宽（F10 那条最明显），原先一行画出去会被裁掉/溢出。
 local function wrap_visual(s, max_units)
@@ -4699,6 +4733,7 @@ local EDIT_KEYS = {
     { key = 'ESC',   name = 'edit-exit',       label = '完成' },
 }
 local overlay_mode = new_overlay()
+overlay_mode.z = 100                     -- P34：状态徽标压在控制栏 / 时间轴之上（z 越大越靠上；实测 z=50 盖住 z=0）
 
 -- 注册时【一次性】把模式键与编辑键都绑上，运行时按状态路由。
 -- 不在这里来回增删绑定：从某个键自己的回调里 remove 掉它自己，会让后续 add 的绑定整体失效
@@ -4818,19 +4853,40 @@ local function render_mode_badge()
     for _, r in ipairs(rows) do
         for _, part in ipairs(wrap_visual(r, unit_budget)) do rows2[#rows2 + 1] = part end
     end
-    local maxb = 0
-    for _, r in ipairs(rows2) do maxb = math.max(maxb, #r) end
     local lh = math.floor(size * 1.25)
-    local bw = math.min(w - 40, math.floor(maxb * size * 0.72) + 20)
+    -- P34 修（2026-12-27，用户称 P5）：框宽按**文字实际渲染宽度**收紧 —— 原先 #r 是字节数（汉字 3 字节），
+    -- 「标记模式　F10 退出」文字只有 137 px 宽，框却 362 px；编辑态那条长句更被撑到 1319 px（几乎满屏）。
+    -- 量宽用 UI.badge_text_px（逐字符实测表；UI.label_px 的粗系数对 ASCII 多的行会高估 ~20%）。
+    local maxw = 0
+    for _, r in ipairs(rows2) do
+        local e = math.ceil(UI.badge_text_px(r, size) * 1.03 + 4)   -- 逐字符表实测，±2% → 留 3% + 4 px
+        if e > maxw then maxw = e end
+    end
+    local bw = math.min(w - 40, maxw + 24)          -- 文字从 x+9 起：左 9 + 右 ~15
     local bh = lh * #rows2 + 12
     local x = math.max(SIDE_PADDING, w - bw - 24)
-    -- 第 8 条：控制栏占着底部中间 —— 徽标与它水平重叠时抬到栏上方，别叠在一起
-    local lift = 0
-    if UI.bar and UI.style == 'prbar' then
-        local m = prbar_metrics()
-        if x < m.x + m.bar_w then lift = m.bar_h + 10 end
+    local y = math.max(SIDE_PADDING, h - bh - 24)
+    -- P34 修：与 Pr 风格控制区（时间轴条 + 控制栏）重叠时，抬到**整个控制区**上方。
+    -- 原先只抬 bar_h+10（时间轴就贴在控制栏正上方）⇒ 编辑态的 2 行徽标正好压在时间轴上，
+    -- 且 overlay_mode 的 z 与时间轴同为 0、实际被时间轴画在上面（文字被压暗）；另给 overlay_mode.z=100。
+    if UI.bar and UI.style == 'prbar' and not UI_INPUT_HIDDEN then
+        local bm = prbar_metrics()
+        local top = bm.y
+        -- 逐块做真正的 2D 相交判定（不能拿「时间轴∪控制栏」的外接框：整机 1600×900 下
+        -- 时间轴 x 128..1472 y 716..776、控制栏 x 518..1082 y 834..880，外接框会误伤右下角小徽标）
+        local hit = (x < bm.x + bm.bar_w) and (x + bw > bm.x) and (y < bm.y + bm.bar_h) and (y + bh > bm.y)
+        if o.tl then
+            local tm = tl_metrics()
+            if tm.y < top then top = tm.y end
+            local thit = (x < tm.x + tm.width) and (x + bw > tm.x) and (y < tm.y + tm.height) and (y + bh > tm.y)
+            if thit then hit = true end
+        end
+        msg.verbose(string.format('徽标碰撞：x=%d..%d y=%d..%d hit=%s top=%d', x, x + bw, y, y + bh, tostring(hit), top))
+        if hit then
+            y = math.max(SIDE_PADDING, top - bh - 10)
+        end
     end
-    local y = math.max(SIDE_PADDING, h - bh - 24 - lift)
+    msg.verbose(string.format('徽标：x=%d y=%d bw=%d bh=%d 行=%d 字号=%d', x, y, bw, bh, #rows2, size))
     local lines = { rect_line(x, y, bw, bh, '&H000000&', '80') }
     for i, r in ipairs(rows2) do
         lines[#lines + 1] = text_line(x + 9, y + 6 + (i - 1) * lh, size, accent, r, true)
