@@ -102,6 +102,12 @@ local S = {
     -- P22 死区：1~2 px 往返抖动（不该转嫁），然后真正的左拖
     ['52'] = { t0 = 300, t1 = 1200, ph = 900, kind = 'right', u0 = 0.79287, abs = true, xa = 949,
                phases = { { dx = -2, n = 1 }, { dx = 2, n = 1 }, { dx = -1, n = 1 }, { dx = 1, n = 1 }, { dx = -8, n = 15 } } },
+    -- P27 验证（2026-12-27）：A-三-1 @0 s 全片抓左环向右一路缩到最小档（对照 54：同条件抓右环）
+    ['53'] = { t0 = 0, t1 = 1800, ph = 0, kind = 'left',  u0 = 0.0, abs = true, xa = 112,  dx = 8,  n = 120 },
+    ['54'] = { t0 = 0, t1 = 1800, ph = 0, kind = 'right', u0 = 1.0, abs = true, xa = 1167, dx = -8, n = 120 },
+    -- P27 验证：加长到 200 帧，看左环走转嫁后能否与右环一样收到最小档 (0 ~ 1.333)
+    ['55'] = { t0 = 0, t1 = 1800, ph = 0, kind = 'left',  u0 = 0.0, abs = true, xa = 112,  dx = 8,  n = 200 },
+    ['56'] = { t0 = 0, t1 = 1800, ph = 0, kind = 'right', u0 = 1.0, abs = true, xa = 1167, dx = -8, n = 200 },
 }
 local sc = S[o.scene]
 if not sc then mp.msg.error('tl-cgroup: unknown scene ' .. tostring(o.scene)) return end

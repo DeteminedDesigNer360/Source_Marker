@@ -3664,6 +3664,13 @@ local function tl_grab_move(g, mx)
         -- 进用 0.02、出用 0.05（迟滞），状态记在 gr.sym —— 这样“拖到一半进入同动”和“退出同动”都成立。
         local span_cur = math.max(1e-9, g.t1 - g.t0)
         pn = (tph and tph > g.t0 + 1e-9 and tph < g.t1 - 1e-9) and (tph - g.t0) / span_cur or nil
+        -- P27（2026-12-27 修）：pn 用**开区间**，播放头正好压在区间端点上时是 nil
+        -- （用户 A-三-1 左环：@0 s 抓左环，tph=0 == g.t0 ⇒ pn=nil、inr=false）⇒ pn_arm
+        -- 永不置位 ⇒ 不转嫁 ⇒ 单动 anchor=gr.r0=1 走贴尾快捷分支，把右端钉在 1800。
+        -- 这里另算一份「含端点」的 pn_edge（钳在 [0,1]），**只喂 pn_arm**；inr / pn 不动
+        -- （同动窗口 crossed_half/in_win 与落位逻辑仍看 pn，其它行为不变）。
+        local pn_edge = (tph and tph >= g.t0 - 1e-9 and tph <= g.t1 + 1e-9)
+            and math.max(0, math.min(1, (tph - g.t0) / span_cur)) or nil
         -- P2①：进同动（以播放头为轴对称缩放）的提前窗口。跨度只在 pn 恰好到 0.5 时
     -- 才保证 <= hi（hi = min(2*tph, 2*(dur-tph))），窗口越宽、进入那一刻被 min(跨度,hi)
     -- 钳掉的量越大 ⇒ 另一端瞬间左移。实测 EPS=0.02 时跳幅可达跨度的 4%（0~30@10 抓左圆：
@@ -3742,6 +3749,12 @@ local function tl_grab_move(g, mx)
         -- （30 min @30min 抓右环会退化成三-1右的 0,1113.038）。pn 有效时每帧刷新，pn 为 nil 时沿用上一次。
         if inr and pn and (gr.kind == 'left' or gr.kind == 'right') then
             gr.pn_arm = (pn < 0.5 and gr.kind == 'left') or (pn > 0.5 and gr.kind == 'right')
+        elseif pn_edge and (pn_edge <= 1e-9 or pn_edge >= 1 - 1e-9)
+            and (gr.kind == 'left' or gr.kind == 'right') then
+            -- P27：播放头压在被抓区间的端点上（pn 的开区间判成 nil）时，用含端点的位置喂 pn_arm。
+            -- 端点 ⇒ pn_edge 只会是 0 或 1 ⇒ 只有「播放头在这一端、抓的也是这一端」才 arm
+            -- （三-1左 arm ✓；三-1右 pn_edge=0 且 kind=right ⇒ false，与修前一致）。
+            gr.pn_arm = (pn_edge < 0.5 and gr.kind == 'left') or (pn_edge > 0.5 and gr.kind == 'right')
         end
         if shrinking and gr.pn_arm and TL.bar_geom then
             illegal = true
