@@ -2845,7 +2845,13 @@ local function render_timeline()
     local function tl_label(idx, tt, st)
         if st < 1 then
             local fi = math.floor(idx * step * fps + 0.5)
-            local sec, ff = math.floor(fi / fps_i), fi % fps_i
+            -- P31（2026-12-27 修）：帧号→(秒,帧) 必须用**真 fps** 拆，不能用取整后的 fps_i（23.976→24）。
+            -- 用 24 拆秒，48 分钟会累计偏 ~3 s（60 min 素材 2927 s 那格标成 44:xxf 而不是 47:xxf）；
+            -- 两端时间码走 to_timecode（真 fps）⇒ 改后刻度标签与两端同源。30 fps 时 fps_i==fps，结果不变。
+            local ts = fi / fps
+            local sec = math.floor(ts + 1e-9)
+            local ff = math.floor((ts - sec) * fps + 0.5)
+            if ff >= fps_i then ff = 0; sec = sec + 1 end
             -- 帧档的标签带一个 f（11:23f）——一眼看出这是"秒:帧"而不是"分:秒"
             if cross_min then return string.format('%02d:%02d:%02df', math.floor(sec / 60), sec % 60, ff) end
             return string.format('%02d:%02df', sec % 60, ff)
@@ -2858,7 +2864,11 @@ local function render_timeline()
     end
     -- 起点对齐到步长整数倍；减 0.01 步是给 fps 尾巴（29.97/30.0005）留的浮点余量 ——
     -- 否则 6.000s 这种"正好在格子上"的点会被算成 90.0014 步、ceiling 成下一格，整条刻度相位偏一帧。
-    local t_cur = math.ceil(t0 / step - 0.01) * step
+    -- P29（2026-12-27 修）：起点从 ceil 改成 floor —— 从「≤t0 的最后一个整数倍」起算，
+    -- 这样 t0 到首个大刻度之间那一段的小刻度也会画（旧写法从 ≥t0 的首个整数倍起算，
+    -- 开头那一整段空白没有刻度；30 s 素材 1.033~3.567 实测 [1.033,1.5) 14 帧无刻度）。
+    -- 落在可见范围之前的那个大刻度由下面 `if x >= x0` 跳过（小刻度本来就按 tx>x0 过）。
+    local t_cur = math.floor(t0 / step + 1e-9) * step
     local i_cur = math.floor(t_cur / step + 0.5)          -- 步长序号（= t_cur / step 的整数倍）
     local lab_w = math.floor(visual_width(tl_label(i_cur, t_cur, step)) * lab_sz * 0.55)
     local prev_lab = -9999
@@ -2866,15 +2876,19 @@ local function render_timeline()
     while t_cur <= t1 + 1e-9 do
         -- 大刻度永远落在步长的整数倍上（5s 档就是 5s/10s/15s…，不随可见范围漂移）
         local x = math.floor(t2x(t_cur))
-        lines[#lines + 1] = rect_line(x, rl_y - tick_h2, 1, tick_h2, '&H6E6E6E&', '0')
-        if o.tl_labels then
-            -- 标签独占一行；最右端会被夹回框内，压到前一个就干脆不画（宁可少一个数字，不要糊成一片）
-            local txt = tl_label(i_cur, t_cur, step)
-            local lx = math.min(x + 3, x1 - lab_w)
-            if lx >= x0 and lx >= prev_lab + lab_w + math.floor(6 * s + 0.5) then
-                prev_lab = lx
-                if first_lab == '' then first_lab = txt end
-                lines[#lines + 1] = text_line(lx, row_lab, lab_sz, '&H7A8A9A&', txt)
+        -- 注意：t2x 会把 x 钳到 [x0,x1]（:2677-2678），所以不能用 x>=x0 判断「在不在范围内」——
+        -- 要用时间本身：t_cur 在 t0 之前的那个整数倍（floor 多出来的那一格）不画大刻度/标签。
+        if t_cur >= t0 - 1e-12 then
+            lines[#lines + 1] = rect_line(x, rl_y - tick_h2, 1, tick_h2, '&H6E6E6E&', '0')
+            if o.tl_labels then
+                -- 标签独占一行；最右端会被夹回框内，压到前一个就干脆不画（宁可少一个数字，不要糊成一片）
+                local txt = tl_label(i_cur, t_cur, step)
+                local lx = math.min(x + 3, x1 - lab_w)
+                if lx >= x0 and lx >= prev_lab + lab_w + math.floor(6 * s + 0.5) then
+                    prev_lab = lx
+                    if first_lab == '' then first_lab = txt end
+                    lines[#lines + 1] = text_line(lx, row_lab, lab_sz, '&H7A8A9A&', txt)
+                end
             end
         end
         if parts and parts >= 2 then
@@ -3550,10 +3564,14 @@ TL.parse_tc = function(str, fps)
         local fi = tonumber(fps) or 25
         if fi < 1 then fi = 1 end
         local n = #s
-        local function part(from, len)                  -- 从右往左第 from 位起，取 len 位
-            local a = n - from - len + 1
-            if a < 1 then return 0 end
-            return tonumber(s:sub(a, a + len - 1)) or 0
+        -- P30（2026-12-27 修）：右对齐「两位一组」的**最左一组可以只有 1 位**（50000 = 5 分 0 秒 0 帧）。
+        -- 旧写法要求这一格恰好占满 len 位，位数不够就整格返回 0 ⇒ 50000 的「分」位算成 0 ⇒ 跳到 0 秒；
+        -- 顺带 hh = part(6, n) 的 a 恒为 −5 ⇒ 小时位从来读不出来，这里一并修好（1050000 → 1:50:00）。
+        local function part(from, len)                  -- 从右往左数第 from 位（0=末位）起，往左取 len 位（不足就取到开头）
+            local hi = n - from
+            if hi < 1 then return 0 end
+            local lo = math.max(1, hi - len + 1)
+            return tonumber(s:sub(lo, hi)) or 0
         end
         local fr = part(0, 2)
         local ss = part(2, 2)
