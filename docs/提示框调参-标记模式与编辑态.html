@@ -140,6 +140,8 @@ var S = {
 var DEF = JSON.parse(JSON.stringify(S));
 var K = { mm:'F10', mv1:', / .', mv10:'[ / ]', col:'0-7', txt:'T/Shift+Enter', del:'DEL', esc:'ESC' };
 var KDEF = JSON.parse(JSON.stringify(K));
+// P38（2026-12-28）：标记原色（同 marker-colors.json / Lua COLORS）——预览里 {color} 单字按它着色
+var COLHEX = { '绿':'#718637', '红':'#D22C36', '紫':'#AF8BB1', '橙':'#E96F24', '黄':'#D0A12B', '白':'#FFFFFF', '蓝':'#428DFC', '青':'#19F4D6' };
 try {
   var j = JSON.parse(localStorage.getItem('sm-badge-tune') || 'null');
   if (j && j.S) { for (var k in DEF) if (j.S[k] !== undefined) S[k] = j.S[k]; }
@@ -253,8 +255,9 @@ function compute(){
   var uf = uiFont();
   var size = Math.max(S.sizeMin, Math.floor(uf * S.sizeK));
   var unitBudget = Math.max(S.wrapMin, Math.floor((W - S.wrapMargin) / size));
+  var CSLOT = '\uE000';   // P38：{color} 先填占位（同宽同单位），折行后再换成真字+着色
   var map = { mm:K.mm, mv1:K.mv1, mv10:K.mv10, col:K.col, txt:K.txt, del:K.del, esc:K.esc,
-              time:S.time, color:S.color, body:S.body };
+              time:S.time, color:(S.state === 'edit' ? CSLOT : S.color), body:S.body };
   var rows = [];
   if (S.state === 'edit') {
     rows.push(subst(S.tplEdit1, map));
@@ -265,6 +268,11 @@ function compute(){
   }
   var lines = [];
   for (var i = 0; i < rows.length; i++) lines = lines.concat(wrapUnits(rows[i], unitBudget));
+  var rich = null;
+  if (S.state === 'edit') {
+    var hx = COLHEX[S.color] || '#FFFFFF';
+    rich = lines.map(function(l){ return l.split(CSLOT).map(esc).join('<span style="color:' + hx + '">' + esc(S.color) + '</span>'); });
+  }
   var lh = Math.floor(size * S.lhK);
   var widths = lines.map(function(l){ return badgeTextPx(l, size); });
   var bwWidths = lines.map(function(l){ return measure(l, size); });
@@ -282,7 +290,7 @@ function compute(){
   var hitTl = overlap(bx, by, bw, bh, tl.x, tl.y, tl.width, tl.height);
   var hit = (hitBar || hitTl);
   if (hit && S.collide) by = Math.max(S.sidePad, top - bh - S.liftGap);
-  return { uf:uf, size:size, lh:lh, unitBudget:unitBudget, rows:rows, lines:lines, widths:widths, bwWidths:bwWidths,
+  return { uf:uf, size:size, lh:lh, unitBudget:unitBudget, rows:rows, lines:lines, rich:rich, widths:widths, bwWidths:bwWidths,
            maxMeas:maxMeas, maxw:maxw, bw:bw, bh:bh, bx:bx, by:by, by0:by0,
            bar:bar, tl:tl, top:top, hit:hit, hitBar:hitBar, hitTl:hitTl, lifted: (hit && S.collide) };
 }
@@ -339,7 +347,7 @@ function render(){
   var sh = '<div class="badge" id="badge" style="left:' + c.bx + 'px;top:' + c.by + 'px;width:' + c.bw + 'px;height:' + c.bh + 'px">';
   for (var i = 0; i < c.lines.length; i++) {
     var kx = (c.bwWidths[i] > 0.5 && c.widths[i] > 0.5) ? (c.widths[i] / c.bwWidths[i]) : 1;
-    sh += '<div class="ln" style="left:' + S.padL + 'px;top:' + (S.padT + i * c.lh) + 'px;font-size:' + c.size + 'px;line-height:' + c.size + 'px;color:' + accent + ';transform:scaleX(' + kx.toFixed(4) + ');transform-origin:0 0">' + esc(c.lines[i]) + '</div>';
+    sh += '<div class="ln" style="left:' + S.padL + 'px;top:' + (S.padT + i * c.lh) + 'px;font-size:' + c.size + 'px;line-height:' + c.size + 'px;color:' + accent + ';transform:scaleX(' + kx.toFixed(4) + ');transform-origin:0 0">' + ((c.rich && c.rich[i] !== undefined) ? c.rich[i] : esc(c.lines[i])) + '</div>';
   }
   sh += '</div>';
   h += sh;

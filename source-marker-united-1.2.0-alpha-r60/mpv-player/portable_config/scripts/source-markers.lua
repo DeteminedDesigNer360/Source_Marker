@@ -1765,6 +1765,16 @@ local function text_line(x, y, size, color, s, bold, outline_color, outline_size
         x, y, size, outline_size or 2, color or '&HFFFFFF&', outline_color or '&H000000&',
         bold and '\\b1' or '', ass_escape(s))
 end
+-- P38（2026-12-28）：徽标里的「颜色单字按标记原色着色」
+--   · 颜色名（绿/红/紫/橙/黄/白/蓝/青）都是**单个汉字**（3 字节、视觉 2 单位、badge_text_px 14.8px@19）
+--   · 占位字 U+E000（EE 80 80）同宽同单位 ⇒ 折行、框宽测量与真字完全一致，折完再把占位换成「内联 \1c 覆写 + 真字」
+UI.badge_color_slot = '\238\128\128'      -- U+E000（PUA），只在本文件内部当占位用
+-- text_line 的 raw 版：body 是已拼好的 ASS 正文（普通片段由调用方 ass_escape），用于带内联着色标签的行
+UI.text_line_markup = function(x, y, size, color, body, bold, outline_color, outline_size)
+    return string.format('{\\an7\\pos(%d,%d)\\fs%d\\bord%d\\shad0\\1c%s\\3c%s%s}%s',
+        x, y, size, outline_size or 2, color or '&HFFFFFF&', outline_color or '&H000000&',
+        bold and '\\b1' or '', body)
+end
 
 -- 色块上的文字：按亮度选黑/白，并用反色描边，保证任何颜色上都看得清
 local function swatch_colors(idx)
@@ -4907,14 +4917,16 @@ local function render_mode_badge()
     local unit_budget = math.max(prof.wrapMin or 16, math.floor((w - prof.wrapMargin) / size))
     local accent = '&H4DE0FF&'
     local rows = {}
+    local color_markup = nil   -- P38：编辑态里 {color} 那一个单字 → 真字 + 标记原色
     if UI.edit then
         local m = UI.edit
         local tk = UI.badge_key_tokens()
         tk.time = edit_tc(m.t)
-        tk.color = color_name(m.color or 0)
+        tk.color = UI.badge_color_slot     -- 先填占位（同宽同视觉单位）；折行后再换成 真字+着色
         tk.body = (m.comment and m.comment ~= '') and m.comment or '（空）'
         for _, t in ipairs(prof.tpl) do rows[#rows + 1] = UI.badge_fill(t, tk) end
         accent = '&H7CFF7C&'
+        color_markup = { name = color_name(m.color or 0), ass = ass_color(m.color or 0) }
     else
         local tk = { io = inout_summary() .. (RANGE_ARMED and '　▶ 区间播放中' or '') }
         for _, t in ipairs(prof.tpl) do rows[#rows + 1] = UI.badge_fill(t, tk) end
@@ -4955,7 +4967,17 @@ local function render_mode_badge()
             -- libass 会把**行首空格吃掉**（实测 'abcdef' 与 '        abcdef' 起始 x 都是 101）
             -- ⇒ 缩进改成 x 偏移来画；宽度仍按含空格的整行算（badge_text_px 里空格 4.4 px@fs19），与调参器一致
             local lead_px = math.floor(lead * 4.4 * size / 19 + 0.5)
-            lines[#lines + 1] = text_line(x + prof.padL + lead_px, y + prof.padT + (i - 1) * lh, size, accent, body, true)
+            local px, py = x + prof.padL + lead_px, y + prof.padT + (i - 1) * lh
+            local ci = color_markup and body:find(UI.badge_color_slot, 1, true) or nil
+            if ci then
+                -- P38：占位字换成「\1c 切到标记原色 → 颜色单字 → \1c 切回整块 accent」
+                local pre, post = body:sub(1, ci - 1), body:sub(ci + #UI.badge_color_slot)
+                local markup = ass_escape(pre) .. '{\\1c' .. color_markup.ass .. '}' .. ass_escape(color_markup.name)
+                    .. '{\\1c' .. accent .. '}' .. ass_escape(post)
+                lines[#lines + 1] = UI.text_line_markup(px, py, size, accent, markup, true)
+            else
+                lines[#lines + 1] = text_line(px, py, size, accent, body, true)
+            end
         end
     end
     set_overlay(overlay_mode, lines, w, h)
