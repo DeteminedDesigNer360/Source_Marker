@@ -1928,7 +1928,7 @@ UI.help_build = function()
         k('Alt+滚轮', '左右平移 1 px（Shift+Alt+滚轮 5 px）'),
         k('单击刻度带', '跳到该处（吸到帧头）'),
         k('双击概览条', '回到整片'),
-        k('点时间码框', '点左 / 右时间码框 → 输入时间码跳转（2200 = 22s0f；也认 00:00:22:00）'),
+        k('点时间码框', '中点 = 播放头时间戳（点击 → 输入时间码跳转）；左 / 右 = 可见范围起点 / 终点（点击 → 输入重定该端）｜2200 = 22s0f，也认 00:00:22:00'),
         k('拖概览条', '点一下抓起 → 移动鼠标 → 再点一下放下；左环 = 起点，右环 = 终点，中段 = 平移'),
         k('抓取中', '任意点击 / 任意插件键 / ESC 放下（SPACE / ENTER / 方向键 / PgUp / PgDn 亦同）'),
     } }
@@ -2831,13 +2831,22 @@ local function render_timeline()
     end
     local function ov2x(t) return x0 + t / dur * rw end
 
-    -- ① 两端时间码 = 可见范围的起点 / 终点
+    -- ① 时间码行（P36）：左 = 可见范围起点 · 中 = 播放头时间戳（固定中点）· 右 = 可见范围终点
     local ltxt = to_timecode(t0, fps)
     local rtxt = to_timecode(t1, fps)
     local wl = math.floor(visual_width(ltxt) * tc_sz * 0.55)
     local wr = math.floor(visual_width(rtxt) * tc_sz * 0.55)
     lines[#lines + 1] = text_line(x0, row_tc, tc_sz, '&HB8C4D0&', ltxt)
     lines[#lines + 1] = text_line(x1 - wr, row_tc, tc_sz, '&HB8C4D0&', rtxt)
+    -- P36：播放头时间戳 —— 位置固定在中点（不随播放头移动，只换文字），与两端同高同色 &HB8C4D0&
+    --      与两端撞上就不画（极窄窗口）并令 c_shown=false ⇒ 中点无 goto 命中区
+    local ctxt = to_timecode(head_time() or 0, fps)
+    local wc = math.floor(visual_width(ctxt) * tc_sz * 0.55)
+    local cx_c = x0 + math.floor((rw - wc) / 2)
+    local c_shown = (cx_c >= x0 + wl + 6) and (cx_c + wc <= x1 - wr - 6)
+    if c_shown then
+        lines[#lines + 1] = text_line(cx_c, row_tc, tc_sz, '&HB8C4D0&', ctxt)
+    end
 
     -- ② 概览 ⚪==⚪（在刻度基线**下面**）：深色轨道 = 整片可滑动范围，亮段 = 当前可见范围，两端各一个圆
     --    tl_ov_map=sqrt 用 Pr 那种压缩映射（亮段比真实比例长 = 极小区间也抓得住，代价是"看到的长度"不真实）
@@ -3123,6 +3132,7 @@ local function render_timeline()
             x0 = x0, x1 = x1, rw = rw, t0 = t0, t1 = t1, span = span, dur = dur, fps = fps,
             y_tc = row_tc, h_tc = tc_sz, y_lab = row_lab, rl_y = rl_y,
             y_ov = row_ov, h_ov = ov_h, w_l = wl, w_r = wr, wx0 = wx0, wx1 = wx1, cr = crv,
+            c_x = c_shown and cx_c or nil, c_w = c_shown and wc or nil,   -- P36：中点播放头时间戳（可点 = goto）
         })
     end
     -- 中间量打进日志（位置类问题只能靠它精确定位，别靠肉眼数像素）
@@ -3448,7 +3458,7 @@ tl_bind_wheel('Shift+Alt+wheel_up',   function() tl_pan(TL_PAN.shift, 'Shift+Alt
 tl_bind_wheel('Shift+Alt+wheel_down', function() tl_pan(-TL_PAN.shift, 'Shift+Alt+滚轮下') end)
 
 ----------------------------------------------------------------------
--- r46 step2：鼠标交互 —— 刻度带单击跳转、双击回整片、点两端时间码输入跳转
+-- r46 step2：鼠标交互 —— 刻度带单击跳转、双击回整片、点时间码行（P36：中=播放头时间戳→goto；两端=重定可见范围起/终点）
 ----------------------------------------------------------------------
 -- mpv 没有"鼠标松开"事件，拖动类交互统一走"点一下抓起 → 移动 → 再点一下放下"。
 -- 命中判定用 render_timeline 每帧存下来的几何（TL.geo）：一个 section 覆盖整块时间轴，
@@ -4388,6 +4398,75 @@ mp.register_script_message('tl-drag', function(x)
     if TL.grab and TL.geo then tl_grab_move(TL.geo, tonumber(x)) end
 end)
 
+-- P36（2026-12-28）：「重定可见范围起点 / 终点」的输入处理（时间码行两端点击 → 这里）。
+--   钉住另一端：输入起点只动 t0（夹在 [0, t1 − 最小跨度]）；输入终点只动 t1（夹在 [t0 + 最小跨度, dur]）。
+--   设完若播放头落在新范围外 ⇒ 把播放头挪进范围、离边 INSET_PX 像素（向中心靠）：
+--     默认播放跟随 tl_play_follow='pr' 在暂停态会把「播放头在范围外」的范围拉回以播放头居中
+--     （tl_follow_playhead），且 mpv 落帧取整可能让贴边的时间掉出范围 ⇒ 必须真站得住。
+--   notify 必须写出：范围变了；若播放头动了要额外说明（不能光挪不说）。
+TL.apply_visible_edge = function(side, v, why)
+    local t0c, t1c, dur = tl_span()
+    if not t0c or not dur or dur <= 0 then return end
+    local fps = get_fps() or 25
+    local vin = tonumber(v) or 0
+    local vv = math.max(0, math.min(dur, vin))
+    local minspan = tl_min_span()
+    if minspan > dur then minspan = dur end
+    local n0, n1 = t0c, t1c
+    if side == 'left' then
+        if vv > t1c - minspan then vv = t1c - minspan end
+        if vv < 0 then vv = 0 end
+        n0 = vv
+    else
+        if vv < t0c + minspan then vv = t0c + minspan end
+        if vv > dur then vv = dur end
+        n1 = vv
+    end
+    local clamped = math.abs(vv - vin) > 1e-6
+    tl_set_range(n0, n1, why or ('输入可见范围' .. (side == 'left' and '起点' or '终点')))
+    local a0, a1 = tl_span()
+    if not a0 or not a1 then return end
+    -- 播放头若不在新范围里：吸进来，并向中心靠 INSET_PX 像素（帧对齐后仍须在 [a0, a1] 内）
+    local INSET_PX = 4
+    local t = head_time()
+    local st, moved = nil, false
+    if t and (t < a0 - 1e-9 or t > a1 + 1e-9) then
+        local rw = tonumber(TL.rw) or 0
+        local inset = (rw > 1) and (INSET_PX * (a1 - a0) / rw) or 0
+        -- 落点必须**严格在范围内**（不能停在 a0/a1 边上）：
+        --   贴左边 → 帧号向上取整（下一帧起点），贴右边 → 向下取整（上一帧起点）
+        --   ⇒ 至少比边往里 1 帧（30 fps = 33 ms）；再加 inset 像素，通常 ≥ 4 px。
+        --   这样按下播放的瞬间不会因为播放头压线/落帧取整被跟随判成「播放头在范围外」而跳
+        local fr, s1
+        if t < a0 then
+            fr = math.ceil((a0 + inset) * fps - 1e-6)
+        else
+            fr = math.floor((a1 - inset) * fps + 1e-6)
+        end
+        s1 = fr / fps
+        if s1 < a0 - 1e-9 then fr = math.ceil(a0 * fps - 1e-6); s1 = fr / fps end
+        if s1 > a1 + 1e-9 then fr = math.floor(a1 * fps + 1e-6); s1 = fr / fps end
+        if s1 >= a0 - 1e-9 and s1 <= a1 + 1e-9 then
+            mp.set_property_number('time-pos', s1)
+            st, moved = s1, true
+            render_timeline()
+        end
+    end
+    local range_txt = string.format('%s ~ %s', to_timecode(a0, fps), to_timecode(a1, fps))
+    local extra = ''
+    if (a1 - a0) >= dur - 1e-9 then extra = '（整片）'
+    elseif clamped then extra = '（已夹取）' end
+    local who = (side == 'left') and '起点' or '终点'
+    if moved then
+        notify(string.format('可见范围%s → 范围 %s%s ｜ 播放头已移入可见范围 → %s',
+            who, range_txt, extra, to_timecode(st, fps)))
+    else
+        notify(string.format('可见范围%s → 范围 %s%s', who, range_txt, extra))
+    end
+    log('时间轴·输入可见范围%s：输入 %.3f → 落 %.3f（夹取=%s）｜范围 %.3f~%.3f｜播放头%s',
+        who, vin, vv, tostring(clamped), a0, a1, moved and ('移入→' .. string.format('%.3f', st)) or '未动')
+end
+
 local function tl_click(fx, fy, forced_dbl)
     local g = TL.geo
     if not g then return end
@@ -4435,20 +4514,33 @@ local function tl_click(fx, fy, forced_dbl)
         msg.verbose(string.format('时间轴·%s → %.3f（帧 %d）｜重绘 %.1f ms', why, st, fr, (os.clock() - tc0) * 1000))
     end
 
-    -- ① 两端时间码那一行：点左框改起点、点右框改终点（Pr 是点它自己输入跳转）
+    -- ① 时间码行（P36）：左 = 可见范围起点（输入重定）· 中 = 播放头时间戳（输入 → goto）· 右 = 可见范围终点（输入重定）
     if my >= g.y_tc - 2 and my <= g.y_tc + g.h_tc + 2 then
-        local side
-        if mx <= g.x0 + g.w_l + 4 then side = 'left'
-        elseif mx >= g.x1 - g.w_r - 4 then side = 'right' end
-        if side then
-            local def = to_timecode(side == 'left' and g.t0 or g.t1, g.fps)
-            msg.verbose(string.format('时间轴·打开时间码输入框（%s端 %s）',
-                side == 'left' and '左' or '右', def))
+        local zone
+        if mx <= g.x0 + g.w_l + 4 then zone = 'left'
+        elseif mx >= g.x1 - g.w_r - 4 then zone = 'right'
+        elseif g.c_x and mx >= g.c_x - 4 and mx <= g.c_x + g.c_w + 4 then zone = 'mid' end
+        if zone == 'mid' then
+            local def = to_timecode(head_time() or 0, g.fps)
+            msg.verbose(string.format('时间轴·打开时间码输入框（播放头 %s）', def))
             ask_text('跳到时间码（Pr 式：2200 = 22s0f；也认 00:00:22:00 / 22.5）', def, function(str)
                 if not str then return end                     -- ESC 关掉输入框 = 不改
                 local v = TL.parse_tc(str, g.fps)
                 if v == nil then notify('时间码看不懂：' .. str) return end
-                seek_frame(v, '输入' .. (side == 'left' and '左' or '右') .. '端时间码')
+                seek_frame(v, '输入播放头时间码')
+            end)
+        elseif zone then
+            local side = zone
+            local def = to_timecode(side == 'left' and g.t0 or g.t1, g.fps)
+            msg.verbose(string.format('时间轴·打开可见范围%s输入框（%s）',
+                side == 'left' and '起点' or '终点', def))
+            local prompt = (side == 'left' and '输入可见范围起点' or '输入可见范围终点')
+                .. '（Pr 式：2200 = 22s0f；也认 00:00:22:00 / 22.5）'
+            ask_text(prompt, def, function(str)
+                if not str then return end
+                local v = TL.parse_tc(str, g.fps)
+                if v == nil then notify('时间码看不懂：' .. str) return end
+                TL.apply_visible_edge(side, v)
             end)
         end
         return
