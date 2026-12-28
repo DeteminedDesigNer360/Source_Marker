@@ -102,6 +102,8 @@ local o = {
     tl_dbg = 'off',            -- 第 9 条：拖圆取证输出 off | log（mpv 日志）| file（~~/source-markers-dbg.log，每帧一行）
     tl_ov_edge = 'pin',        -- 第 9 条：概览条贴片头/片尾时的映射 pin = 那一端钉死在 0/1（默认，跨过贴边瞬间会跳 6~21 px）| pr = 连续口径（不跳，但贴边那端会漂几 px）
     tl_play_follow = 'pr',     -- 第 9 条：播放跟随 off | pr（播放中不动、暂停追平居中，默认）| page（播到区间尾翻页）| center（始终居中）
+    tl_tc_mid_dx = 0,          -- P36 外观调参：中点播放头时间戳的 x 偏移（px，正 = 右移；0 = 默认居中）
+    tl_tc_right_dx = 0,        -- P36 外观调参：右端时间码的 x 偏移（px，正 = 右移；0 = 默认贴右）
     tl_edge_tol = 6,           -- 第 9 条：抓着的环顶住轨道端点之后，鼠标还得沿外推方向再走这么多**像素**才放下（0 = 贴住后下一帧就放）
 tl_grab_feel = 'mouse',    -- 第 9 条：拖圆缩放手感 mouse（抓哪端动哪端、另一端钉死，默认）| pr（两阶段：缩=远端动、放=被抓端动；跨度缩到 2×(播放头−近端) 以下会改成以播放头对称 ⇒ 钉住端漂移，用户上机否决）
 }
@@ -2831,21 +2833,25 @@ local function render_timeline()
     end
     local function ov2x(t) return x0 + t / dur * rw end
 
-    -- ① 时间码行（P36）：左 = 可见范围起点 · 中 = 播放头时间戳（固定中点）· 右 = 可见范围终点
+    -- ① 时间码行（P36）：左 = 可见范围起点 · 中 = 播放头时间戳（固定中点，独立样式 = Pr 蓝字）· 右 = 可见范围终点
+    --    中点 / 右端 的 x 各带一个偏移（script-opts: tl_tc_mid_dx / tl_tc_right_dx，默认 0；滑块 tools\时间码调参.ps1 现场推）
+    local mid_dx   = math.floor(tonumber(o.tl_tc_mid_dx) or 0)
+    local right_dx = math.floor(tonumber(o.tl_tc_right_dx) or 0)
     local ltxt = to_timecode(t0, fps)
     local rtxt = to_timecode(t1, fps)
     local wl = math.floor(visual_width(ltxt) * tc_sz * 0.55)
     local wr = math.floor(visual_width(rtxt) * tc_sz * 0.55)
+    local xr = x1 - wr + right_dx
     lines[#lines + 1] = text_line(x0, row_tc, tc_sz, '&HB8C4D0&', ltxt)
-    lines[#lines + 1] = text_line(x1 - wr, row_tc, tc_sz, '&HB8C4D0&', rtxt)
-    -- P36：播放头时间戳 —— 位置固定在中点（不随播放头移动，只换文字），与两端同高同色 &HB8C4D0&
-    --      与两端撞上就不画（极窄窗口）并令 c_shown=false ⇒ 中点无 goto 命中区
+    lines[#lines + 1] = text_line(xr, row_tc, tc_sz, '&HB8C4D0&', rtxt)
+    -- P36 样式：中点时间戳单独一色 —— Pr 时间码蓝 &HEB8C2D&（RGB 45,140,235，采自 reference\Pr源监视器.png 左下时间码）
+    --      位置固定在中点（不随播放头移动，只换文字）；与两端撞上就不画（极窄窗口）并令 c_shown=false ⇒ 中点无 goto 命中区
     local ctxt = to_timecode(head_time() or 0, fps)
     local wc = math.floor(visual_width(ctxt) * tc_sz * 0.55)
-    local cx_c = x0 + math.floor((rw - wc) / 2)
-    local c_shown = (cx_c >= x0 + wl + 6) and (cx_c + wc <= x1 - wr - 6)
+    local cx_c = x0 + math.floor((rw - wc) / 2) + mid_dx
+    local c_shown = (cx_c >= x0 + wl + 6) and (cx_c + wc <= xr - 6)
     if c_shown then
-        lines[#lines + 1] = text_line(cx_c, row_tc, tc_sz, '&HB8C4D0&', ctxt)
+        lines[#lines + 1] = text_line(cx_c, row_tc, tc_sz, '&HEB8C2D&', ctxt)
     end
 
     -- ② 概览 ⚪==⚪（在刻度基线**下面**）：深色轨道 = 整片可滑动范围，亮段 = 当前可见范围，两端各一个圆
@@ -3133,6 +3139,7 @@ local function render_timeline()
             y_tc = row_tc, h_tc = tc_sz, y_lab = row_lab, rl_y = rl_y,
             y_ov = row_ov, h_ov = ov_h, w_l = wl, w_r = wr, wx0 = wx0, wx1 = wx1, cr = crv,
             c_x = c_shown and cx_c or nil, c_w = c_shown and wc or nil,   -- P36：中点播放头时间戳（可点 = goto）
+            x_r = xr,   -- P36：右端时间码实际画在哪（可调偏移；点它 = 输入可见范围终点）
         })
     end
     -- 中间量打进日志（位置类问题只能靠它精确定位，别靠肉眼数像素）
@@ -4518,7 +4525,7 @@ local function tl_click(fx, fy, forced_dbl)
     if my >= g.y_tc - 2 and my <= g.y_tc + g.h_tc + 2 then
         local zone
         if mx <= g.x0 + g.w_l + 4 then zone = 'left'
-        elseif mx >= g.x1 - g.w_r - 4 then zone = 'right'
+        elseif mx >= (g.x_r or (g.x1 - g.w_r)) - 4 then zone = 'right'
         elseif g.c_x and mx >= g.c_x - 4 and mx <= g.c_x + g.c_w + 4 then zone = 'mid' end
         if zone == 'mid' then
             local def = to_timecode(head_time() or 0, g.fps)
@@ -4596,6 +4603,19 @@ end)
 -- 自动化取证钩子：tl-hit 用给定坐标走一遍点击（本机不能注入鼠标）；tl-goto 直接按时间码跳
 mp.register_script_message('tl-hit', function(x, y)
     tl_click(tonumber(x), tonumber(y))
+end)
+
+-- P36 外观调参钩子：tl-tc-tune <mid_dx> <right_dx> —— 中点时间戳 / 右端时间码的 x 偏移（px，正 = 右移；不给 = 不改）
+-- 给 tools\时间码调参.ps1（滑块）用：拖动即调用 → 立刻 render_timeline() 反馈到 mpv 窗口，并写一行日志（含落的绝对 x）
+mp.register_script_message('tl-tc-tune', function(a, b)
+    local m, r = tonumber(a), tonumber(b)
+    if m then o.tl_tc_mid_dx = math.floor(m) end
+    if r then o.tl_tc_right_dx = math.floor(r) end
+    render_timeline()
+    local g = TL.geo
+    log('时间轴·时间码调参：mid_dx=%d right_dx=%d ｜ 中点 x=%s 右端 x=%s',
+        math.floor(tonumber(o.tl_tc_mid_dx) or 0), math.floor(tonumber(o.tl_tc_right_dx) or 0),
+        (g and g.c_x) and tostring(g.c_x) or '—', (g and g.x_r) and tostring(g.x_r) or '—')
 end)
 mp.register_script_message('tl-goto', function(str)
     local g = TL.geo
