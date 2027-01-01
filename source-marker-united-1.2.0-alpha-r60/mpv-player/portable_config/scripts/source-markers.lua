@@ -1929,13 +1929,13 @@ UI.help_build = function()
     G[#G + 1] = { title = '时间轴（键盘 + 鼠标）', rows = {
         k(eff_key('tl-zoom-in', 'Alt+=') or '（已禁用）', '时间轴放大（每按一次 ×2）'),
         k(eff_key('tl-zoom-out', 'Alt+-') or '（已禁用）', '时间轴缩小（每按一次 ÷2）'),
-        k(eff_key('tl-reset', 'Alt+0') or '（已禁用）', '回到整片（也可双击概览条）'),
+        k(eff_key('tl-reset', 'Alt+0') or '（已禁用）', '回到整片（也可双击横轴）'),
         k('滚轮·刻度带', '播放头 ±1 帧（向上 = 后退）｜ Shift 滚轮 ±5 帧 ｜ Ctrl 滚轮 ±1 帧'),
         k('滚轮·控制条', '缩放：裸 ×1.10 / Ctrl ×1.03 / Shift ×1.35 每格（缩后播放头居中）'),
         k('滚轮·画面区', '裸滚轮忽略；Ctrl / Shift 滚轮仍缩放'),
         k('Alt+滚轮', '左右平移 1 px（Shift+Alt+滚轮 5 px）'),
         k('单击刻度带', '跳到该处（吸到帧头）'),
-        k('双击概览条', '回到整片'),
+        k('双击横轴', '回到整片'),
         k('点时间码框', '中点 = 播放头时间戳（点击 → 输入时间码跳转）；左 / 右 = 可见范围起点 / 终点（点击 → 输入重定该端）｜2200 = 22s0f，也认 00:00:22:00'),
         k('拖概览条', '点一下抓起 → 移动鼠标 → 再点一下放下；左环 = 起点，右环 = 终点，中段 = 平移'),
         k('抓取中', '任意点击 / 任意插件键 / ESC 放下（SPACE / ENTER / 方向键 / PgUp / PgDn 亦同）'),
@@ -4557,13 +4557,18 @@ local function tl_click(fx, fy, forced_dbl)
     local prev_mk = TL_LAST.mk                         -- P37：上一击命中的标记（双击要同一盾形）
     TL_LAST.t, TL_LAST.x = (dbl and -10 or now), mx     -- 真双击事件来了就把计时器清零，别触发两次
     TL_LAST.mk = nil
-    -- 双击回整片**只认概览条**（用户 m03995）：第二下落在概览条那一行才算。
+    -- 双击回整片只认**横轴**（概览条两环之间那段）：用户 m24353 / Pr 口径 —— 环上、轨道暗段上双击无效。
+    -- x 判据用与 tl_grab_start 判环**同一个半径** hitr（tl_hit_px 或 cr+2）⇒「点环=抓环」与「双击=回整片」两块命中区互斥。
+    -- 最小跨度时也不放宽（用户 m24353 明确）。
     -- 这里**不要求"第一下已经抓起"**：第一下若没抓起（命中判空、落点取整到条外一点），
     -- 第二轮仍带着 dbl=true 走到这里，照样回整片（用户 m04848 报的"双击失效"）。
+    local hitr_ov = tonumber(o.tl_hit_px) or 0
+    if hitr_ov <= 0 then hitr_ov = (g.cr or 4) + 2 end
     local on_ov = my and my > math.min(g.rl_y + 1, g.y_ov - (g.cr or 4) - 2)
+                  and mx > g.wx0 + hitr_ov and mx < g.wx1 - hitr_ov
     if dbl and on_ov then
         if TL.grab then TL.drop('双击') end
-        tl_reset('双击概览条')
+        tl_reset('双击横轴')
         return
     end
     if TL.grab then                     -- 抓手进行中点时间轴 = 放下
@@ -4960,13 +4965,26 @@ mp.register_script_message('tl-hit-at', function(t, dx, dy)
     local my = g.rl_y - (g.band or g.tick_h2) - g.mh * 0.5 + (tonumber(dy) or 0)
     if TL.click then TL.click(cx, my) end
 end)
+-- P37 取证钩子：tl-hit-ov <frac> [dy] —— 在概览条上按比例取 x（0 = 左环心，1 = 右环心，<0 左暗段，>1 右暗段），
+-- y = 概览行中线（可加 dy），模拟一次点击（走同一个 tl_click）。
+mp.register_script_message('tl-hit-ov', function(frac, dy)
+    local g = TL.geo
+    if not g then return end
+    local f = tonumber(frac) or 0.5
+    local x = g.wx0 + (g.wx1 - g.wx0) * f
+    local y = g.y_ov + (g.h_ov or 0) * 0.5 + (tonumber(dy) or 0)
+    msg.verbose(string.format('tl-hit-ov frac=%s -> x=%.1f y=%.1f（wx0=%.1f wx1=%.1f）', tostring(frac), x, y, g.wx0, g.wx1))
+    if TL.click then TL.click(x, y) end
+end)
 -- P37 取证钩子：tl-sel —— 打一行当前选中 / 播放头 / 模式 / 编辑态状态
 mp.register_script_message('tl-sel', function()
     local sel = UI.tl_sel
     local ht = head_time()
-    log('时间轴·状态：sel=%s head=%.3f（帧 %s）mode=%s edit=%s',
+    local gg = TL.geo
+    log('时间轴·状态：sel=%s head=%.3f（帧 %s）mode=%s edit=%s range=%s',
         sel and string.format('t=%.3f', sel.t) or '无', tonumber(ht) or -1,
-        tostring(frame_of(ht)), tostring(UI.mode), UI.edit and string.format('t=%.3f', UI.edit.t) or '无')
+        tostring(frame_of(ht)), tostring(UI.mode), UI.edit and string.format('t=%.3f', UI.edit.t) or '无',
+        gg and string.format('%.3f~%.3f wx=%.1f..%.1f', gg.t0, gg.t1, gg.wx0, gg.wx1) or '—')
 end)
 
 
