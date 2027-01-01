@@ -2851,7 +2851,8 @@ local function render_timeline()
     local cx_c = x0 + math.floor((rw - wc) / 2) + mid_dx
     local c_shown = (cx_c >= x0 + wl + 6) and (cx_c + wc <= xr - 6)
     if c_shown then
-        lines[#lines + 1] = text_line(cx_c, row_tc, tc_sz, '&HEB8C2D&', ctxt)
+        -- 2027-01-01（用户）：中点的描边也用同一个蓝（\3c 同 \1c）⇒ 描边把笔画加粗成 Pr 那种'粗体蓝字'的感觉；两端仍黑描边
+        lines[#lines + 1] = text_line(cx_c, row_tc, tc_sz, '&HEB8C2D&', ctxt, nil, '&HEB8C2D&', 1)
     end
 
     -- ② 概览 ⚪==⚪（在刻度基线**下面**）：深色轨道 = 整片可滑动范围，亮段 = 当前可见范围，两端各一个圆
@@ -5016,7 +5017,9 @@ end
 
 local function render_mode_badge()
     local w, h = osd_size()
-    if (not UI.mode and not UI.edit) or not w or not h then
+    -- 2027-01-01（用户）：文本输入期间让位 —— 编辑态按 T（或其它 ask_text 弹输入栏）时
+    --   输入栏在底部，徽标会压在它上面 ⇒ UI_INPUT_HIDDEN 期间不画；答完/取消后由 redraw_ui 画回
+    if (not UI.mode and not UI.edit) or not w or not h or UI_INPUT_HIDDEN then
         set_overlay(overlay_mode, nil, w, h)
         return
     end
