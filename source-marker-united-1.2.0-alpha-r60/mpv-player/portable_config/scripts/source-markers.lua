@@ -3084,7 +3084,8 @@ local function render_timeline()
 
     -- ④ 标记（彩色盾形头，比播放头**瘦**一点 —— Pr 里两者接近，标记窄一些；同一像素只画一个）
     -- P37（2027-01-01）选中态：点盾形选中一条后 —— 选中者最后画（浮最上层）、它的竖线满不透明（alpha 00），
-    -- 其余标记的盾形亮度降一档（RGB×0.55，竖线仍 '70'）。选中对象若已不在 S.markers 里（删除/换文件）自动作废。
+    -- 其余标记的盾形亮度降一档（RGB×0.70，竖线仍 '70'）：用户 m24293 —— mpv 侧标记是半透明的，0.55 太淡，0.7 才对
+    -- （当初从 Pr源监视器.png 采到的「标记比原色暗约 30%」正是这个降档系数）。选中对象若已不在 S.markers 里（删除/换文件）自动作废。
     local sel = UI.tl_sel
     if sel then
         local alive = false
@@ -3109,8 +3110,8 @@ local function render_timeline()
                 if sel and not is_sel then
                     local rc = COLORS[mk.color or 0] or COLORS[1]
                     c = string.format('&H%02X%02X%02X&',
-                        math.floor(rc.rgb[3] * 0.55 + 0.5), math.floor(rc.rgb[2] * 0.55 + 0.5),
-                        math.floor(rc.rgb[1] * 0.55 + 0.5))
+                        math.floor(rc.rgb[3] * 0.70 + 0.5), math.floor(rc.rgb[2] * 0.70 + 0.5),
+                        math.floor(rc.rgb[1] * 0.70 + 0.5))
                 end
                 -- 中心线取 +0.5：1px 的竖线画在 [cx,cx+1)，中心是 cx+0.5，头型按同一条中心对称
                 local cx = math.floor(x) + 0.5
