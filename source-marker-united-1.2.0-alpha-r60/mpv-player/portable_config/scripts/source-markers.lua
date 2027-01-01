@@ -2851,8 +2851,11 @@ local function render_timeline()
     local cx_c = x0 + math.floor((rw - wc) / 2) + mid_dx
     local c_shown = (cx_c >= x0 + wl + 6) and (cx_c + wc <= xr - 6)
     if c_shown then
-        -- 2027-01-01（用户）：中点的描边也用同一个蓝（\3c 同 \1c）⇒ 描边把笔画加粗成 Pr 那种'粗体蓝字'的感觉；两端仍黑描边
-        lines[#lines + 1] = text_line(cx_c, row_tc, tc_sz, '&HEB8C2D&', ctxt, nil, '&HEB8C2D&', 0.5)
+        -- 2027-01-01（用户 m23501/m23588 定稿）：中点＝“粗体蓝字”观感 —— 用 \b1 粗体 + \bord0 无描边 + 纯蓝 &HEB8C2D&。
+        --   为什么不靠同色描边加粗：libass 描边基本按整数渲染 —— bord0.5 与 bord0 无差（蓝像素 261≈241），
+        --   bord1 偏糊（721），bord2 同色直接糊成实心块（1141）⇒ 改走 \b1 粗体（蓝像素 404，清晰且粗一档）。
+        --   两端仍原样：&HB8C4D0& 灰字 + \bord2 黑描边。
+        lines[#lines + 1] = text_line(cx_c, row_tc, tc_sz, '&HEB8C2D&', ctxt, true, '&HEB8C2D&', 0)
     end
 
     -- ② 概览 ⚪==⚪（在刻度基线**下面**）：深色轨道 = 整片可滑动范围，亮段 = 当前可见范围，两端各一个圆
