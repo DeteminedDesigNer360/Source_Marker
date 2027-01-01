@@ -4539,6 +4539,45 @@ TL.apply_visible_edge = function(side, v, why)
         who, vin, vv, tostring(clamped), a0, a1, moved and ('移入→' .. string.format('%.3f', st)) or '未动')
 end
 
+-- ======================================================================
+-- 2027-01-01：概览条「点暗段 = 翻一页」（Pr 实测口径见 docs\测量-Pr暗段点击-2027-01-01.md）
+--   · 点可见范围块左右两侧的暗轨 → 向点击侧平移一页；不改跨度（W 不变）。
+--   · 位移量只取决于当前缩放，与点击点在暗段哪儿无关；左右镜像；同档每次等量。
+--   · 归一化位移 Δz ≈ 0.583·w^1.73（w = W/rw）；时间位移要过中心压缩 k=(1−w)/(1−u)：
+--       Δc = Δz / k   （Pr 实测 n=3 −7378 帧 vs 模型 −7387；n=5 −1732 vs −1739）
+--   · 撞片头/片尾时**截断到端点**（剩多少走多少）；已贴边再点 → 不动。
+-- ======================================================================
+local function tl_page(g, dir)
+    local dur = (g and g.dur) or mp.get_property_number('duration')
+    if not dur or dur <= 0 then return end
+    local span = g.t1 - g.t0
+    if span <= 0 then return end
+    local u  = math.max(0, math.min(1, span / dur))
+    local c  = ((g.t0 + g.t1) / 2) / dur
+    local w  = u ^ TL.bar_pow(dur)
+    local kk = TL.bar_k(u, dur)
+    if not (kk and kk > 0) then return end
+    local dz = 0.583 * (w ^ 1.73)          -- Pr 实测（30 min 素材 10 档）拟合
+    local zc = 0.5 + (c - 0.5) * kk
+    local znew = zc + (dir > 0 and dz or -dz)
+    local zlo, zhi = w / 2, 1 - w / 2
+    if zlo > zhi then zlo, zhi = 0.5, 0.5 end
+    if znew < zlo then znew = zlo end
+    if znew > zhi then znew = zhi end
+    local cnew = 0.5 + (znew - 0.5) / kk
+    local n0 = cnew * dur - span / 2
+    local n1 = cnew * dur + span / 2
+    if n0 < 0 then n0, n1 = 0, span end
+    if n1 > dur then n0, n1 = dur - span, dur end
+    if math.abs(n0 - g.t0) < 1e-6 then
+        msg.verbose(string.format('时间轴·翻页(%s)：已贴端点，不动（%.3f ~ %.3f）',
+            dir < 0 and '左' or '右', g.t0, g.t1))
+        return
+    end
+    msg.verbose(string.format('时间轴·翻页(%s)：Δz=%.5f（w=%.4f, k=%.4f）→ 范围 %.3f ~ %.3f（原 %.3f ~ %.3f）',
+        dir < 0 and '左' or '右', dz, w, kk, n0, n1, g.t0, g.t1))
+    tl_set_range(n0, n1, dir < 0 and '概览条翻页(左)' or '概览条翻页(右)')
+end
 local function tl_click(fx, fy, forced_dbl)
     local g = TL.geo
     if not g then return end
@@ -4664,6 +4703,14 @@ local function tl_click(fx, fy, forced_dbl)
             render_timeline()
 
         else
+            -- 2027-01-01（Pr 实测）：点「暗段」（可见范围块左右两侧的空轨）= 向该侧翻一页。
+            -- 判据与 tl_grab_start 判环同一个半径 hitr ⇒ 环上仍走抓起、卡不到暗段。
+            local hitr = tonumber(o.tl_hit_px) or 0
+            if hitr <= 0 then hitr = (g.cr or 4) + 2 end
+            if mx < g.wx0 - hitr or mx > g.wx1 + hitr then
+                tl_page(g, (mx < g.wx0) and -1 or 1)
+                return
+            end
             tl_grab_start(g, mx)
         end
         return
