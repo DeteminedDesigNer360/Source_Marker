@@ -159,8 +159,8 @@ local function log(fmt, ...)
     msg.info(string.format(fmt, ...))
 end
 
-local function notify(text)
-    mp.osd_message(text, 2)
+local function notify(text, dur)
+    mp.osd_message(text, dur or 2)          -- P39 补：可指定停留秒数（只读启动提示用更长的 5 s）
 end
 
 local function expand(path)
@@ -1197,6 +1197,7 @@ local function add_marker(comment)
             if S.show_list then update_overlay() end
             notify(string.format('此处已有标记，已更新正文：%s', text))
             log('同帧更新正文: t=%.3f comment=%s', S.markers[dup].t, text)
+            if redraw_ui then redraw_ui() end      -- 暂停时 time-pos 不动 ⇒ 必须立刻重绘，不然时间轴不刷新
         else
             notify(string.format('此处已有标记（%s，同一帧不重复打）',
                 to_timecode(S.markers[dup].t, get_fps() or 25)))
@@ -1217,6 +1218,9 @@ local function add_marker(comment)
     notify(string.format('标记 %s  %s  %s', to_timecode(m.t, get_fps() or 25),
         color_name(m.color), m.comment))
     log('已加标记: t=%.3f color=%d name=%s comment=%s', m.t, m.color, m.name, m.comment)
+    -- 用户 2027-01-01 报：暂停时打标记，时间轴上不出现新盾形（要动播放头/播放才刷）
+    -- ⇒ 原来这里没重绘，只靠 time-pos 观察者（暂停时不触发）。补 redraw_ui（内部含 render_timeline）
+    if redraw_ui then redraw_ui() end
 end
 
 local function set_color(idx)
@@ -1237,8 +1241,16 @@ end
 -- 所以跳转前先把目标回退半帧：这样"第一个 pts >= 目标-半帧"必定就是标记所在的那一帧。
 local function seek_to(t)
     local fps = get_fps()
-    if fps and fps > 0 and t and t > 0 then
-        t = math.max(0, t - 0.5 / fps)
+    if fps and fps > 0 and t then
+        -- P39 修（用户 2027-01-01 报 Alt+N 卡在第 20 条）：原来先减半帧再 seek，意图是抵消
+        -- 「精确 seek 落到 pts ≥ 目标 的下一帧」。但 marker 的毫秒时间经 frame_of 四舍五入后常比
+        -- 它那一帧的帧头晚不到半帧（如 60 fps 下 1462.792 → 帧 87768，帧头 1462.800）：减半帧后
+        -- 目标 1462.784 落在**前一帧**里 → 播放头停在前一帧 → 「下一条」又算回同一条 → 死循环。
+        -- 实测（2027-01-01，5GB OBS 素材 60 fps）：mpv 的 absolute+exact 落在「第一个 pts ≥ 目标」的帧 ⇒
+        -- 目标取帧中点 (fr+0.5)/fps 反而会落到**下一帧**（如 #23 落成 95225 而非 95224，于是 prev 又算回 #23）。
+        -- 正确取法：目标 = 该帧帧头略靠前一点点 (fr − 0.02)/fps ⇒ 第一个 pts ≥ 目标 的帧正是 fr。
+        local fr = frame_of(t, fps)
+        if fr then t = (fr - 0.02) / fps end
     end
     if o.hr_seek then
         -- 尊重用户的 mpv.conf：用户显式写了 hr-seek=no 就不要覆盖
@@ -1279,13 +1291,23 @@ local function step_marker(delta)
         for i, m in ipairs(S.markers) do
             if not hf or (frame_of(m.t) or -1) > hf then target = i break end
         end
-        if not target then target = #S.markers end
+        if not target then
+            -- P39 修：旧代码在这里 target = #S.markers（= 跳回最后一条自己）⇒ 到了末条后每按一次都「跳到 N/N」
+            -- 看起来像卡死。改为明确提示没有下一条，不动。
+            notify(string.format('已是最后一个标记（%d/%d）', #S.markers, #S.markers))
+            log('next 计算：播放头=%.3f（帧 %s）→ 后面没有标记了（共 %d 条）', head, tostring(hf), #S.markers)
+            return
+        end
         log('next 计算：播放头=%.3f（帧 %s）→ 目标序号=%d（共 %d 条）', head, tostring(hf), target, #S.markers)
     else
         for i = #S.markers, 1, -1 do
             if not hf or (frame_of(S.markers[i].t) or -1) < hf then target = i break end
         end
-        if not target then target = 1 end
+        if not target then
+            notify(string.format('已是第一个标记（1/%d）', #S.markers))
+            log('prev 计算：播放头=%.3f（帧 %s）→ 前面没有标记了（共 %d 条）', head, tostring(hf), #S.markers)
+            return
+        end
         log('prev 计算：播放头=%.3f（帧 %s）→ 目标序号=%d（共 %d 条）', head, tostring(hf), target, #S.markers)
     end
     goto_marker(target)
@@ -1342,6 +1364,7 @@ local function delete_nearest()
     update_overlay()
     notify(string.format('已删除 %s', to_timecode(m.t, get_fps() or 25)))
     log('已删除标记: t=%.3f', m.t)
+    if redraw_ui then redraw_ui() end              -- 同上：暂停时也要立刻刷新时间轴
 end
 
 local function clear_markers()
@@ -1350,6 +1373,7 @@ local function clear_markers()
     save_sidecar()
     update_overlay()
     notify(string.format('已清空 %d 个标记', n))
+    if redraw_ui then redraw_ui() end
 end
 
 local function edit_nearest(text)
@@ -1363,6 +1387,7 @@ local function edit_nearest(text)
     save_sidecar()
     update_overlay()
     notify(string.format('已更新 %s：%s', to_timecode(m.t, get_fps() or 25), m.comment))
+    if redraw_ui then redraw_ui() end
 end
 
 ----------------------------------------------------------------------
@@ -1963,7 +1988,7 @@ UI.help_build = function()
         k('Ctrl+Shift+I / Ctrl+Shift+O', '清除入点 / 出点'),
         k('Ctrl+Shift+X', '清除入点和出点'),
         k('Ctrl+Alt+M', '清除所选标记（先在时间轴上点盾形选中；没有选中会提示）'),
-        k('←/→', '模式态 = mpv 默认跳转 ±5 秒；Shift = ±1 帧精确'),
+        k('←/→', '模式态 = mpv 默认跳转：←/→ ±5 秒；Shift+←/→ ±1 秒（不是 ±1 帧）'),
         s('编辑态（F10 下双击盾形进入；同帧已有标记时按 M 进入）'),
         k(', . 或 ← →', '编辑态：挪这条标记 ±1 帧'),
         k('[ ] 或 Shift+←→', '编辑态：挪 ±10 帧'),
@@ -3003,7 +3028,8 @@ local function render_timeline()
     local PL = '&HFFA64D&'
     local frame_px = (1 / fps) / span * rw          -- 一格帧有多宽
     local fi, pl_t, cx_pl                           -- fi = 当前显示帧号（只在吸帧时算）；pl_t = 实际用来画播放头的时间
-    if t and frame_px >= 6 then
+    local snap_on = (frame_px >= 6)                 -- P39 修：吸帧判定给标记绘制共用（不依赖 t，没播放头时标记也要吸帧）
+    if t and snap_on then
         fi = math.floor(t * fps + 1e-6)
         pl_t = fi / fps
     end
@@ -3124,7 +3150,12 @@ local function render_timeline()
     local last_x = -999
     for _, mk in ipairs(order) do
         if mk.t >= t0 and mk.t <= t1 then
-            local x = t2x(mk.t)
+            -- P39 修（用户 2027-01-01 报：标记有时在播放头正上方、有时在楔形正上方）：
+            -- 吸帧态（frame_px ≥ 6）下播放头已吸到帧头（= 楔形左端），但标记仍按原始毫秒时间画 ⇒
+            -- Pr 导出的毫秒值落在帧中间时，标记就跑到了楔形上方而不是播放头正上方。
+            -- 改为：吸帧态下标记也按 frame_of 的那一帧帧头画（与 playhead 的 fi/fps 同一口径）。
+            local mk_t = snap_on and (frame_of(mk.t, fps) / fps) or mk.t
+            local x = t2x(mk_t)
             local is_sel = (sel ~= nil and mk == sel)
             if is_sel or (x - last_x >= 2) then
                 if not is_sel then last_x = x end
@@ -3221,6 +3252,8 @@ local function render_timeline()
             x0 = x0, x1 = x1, rw = rw, t0 = t0, t1 = t1, span = span, dur = dur, fps = fps,
             y_tc = row_tc, h_tc = tc_sz, y_lab = row_lab, rl_y = rl_y,
             y_ov = row_ov, h_ov = ov_h, w_l = wl, w_r = wr, wx0 = wx0, wx1 = wx1, cr = crv,
+            ov_mid = ov_mid, ov_r = ov_r,   -- P39 修：概览条（横轴）命中按「轨道/环」的真实上下沿算（不再用整行高）
+            snap = (frame_px >= 6),          -- P39 修：吸帧态（一帧 ≥6px）—— 标记也按帧头画/命中，与播放头/楔形同源
             c_x = c_shown and cx_c or nil, c_w = c_shown and wc or nil,   -- P36：中点播放头时间戳（可点 = goto）
             x_r = xr,   -- P36：右端时间码实际画在哪（可调偏移；点它 = 输入可见范围终点）
             mh = mh, tick_h2 = tick_h2, band = band_h, mw_mk = mw_mk, tc_sz = tc_sz,   -- P37：盾形命中 / hover tooltip 用（band = 刻度带高）
@@ -4629,7 +4662,13 @@ local function tl_click(fx, fy, forced_dbl)
     -- 第二轮仍带着 dbl=true 走到这里，照样回整片（用户 m04848 报的"双击失效"）。
     local hitr_ov = tonumber(o.tl_hit_px) or 0
     if hitr_ov <= 0 then hitr_ov = (g.cr or 4) + 2 end
-    local on_ov = my and my > math.min(g.rl_y + 1, g.y_ov - (g.cr or 4) - 2)
+    -- P39 修（用户 2027-01-01 报：横轴的触发 y 高度范围明显大于它本身的高度）：
+    -- 旧判据是「y > min(rl_y+1, y_ov−cr−2)」，实际从基线上一档一直算到鼠标区底（≈21 px），
+    -- 而轨道 + 环只有 2×ov_r（720p 下 10 px）。改为只按「轨道/环的上下沿 ±1 px」判。
+    local ovr = g.ov_r or g.cr or 4
+    local ov_mid_y = g.ov_mid or (g.y_ov + math.floor((g.h_ov or 0) / 2))
+    local ov_top, ov_bot = ov_mid_y - ovr - 1, ov_mid_y + ovr + 1
+    local on_ov = my and my >= ov_top and my <= ov_bot
                   and mx > g.wx0 + hitr_ov and mx < g.wx1 - hitr_ov
     if dbl and on_ov then
         if TL.grab then TL.drop('双击') end
@@ -4698,7 +4737,7 @@ local function tl_click(fx, fy, forced_dbl)
     --    下界要停在"概览圆的顶上"：圆中心在概览行，半径 6 px，圆的上半截在基线以下、
     --    却仍 <= rl_y+1，于是点圆的上 1/3 会被这里当成"点刻度带"直接跳走 —— 圆看着缺一块点不中。
     -- 双击回整片只在概览条上（用户 m03995：以前整条时间轴都能触发，容易误触）
-    if my >= g.y_lab - 2 and my <= math.min(g.rl_y + 1, g.y_ov - (g.cr or 4) - 2) then
+    if my >= g.y_lab - 2 and my < ov_top then
         -- P37（2027-01-01）：先看是否点中标记盾形（只认盾形本体；盾形下方的刻度带仍走普通 seek）
         --   · 单击盾形 → 选中该标记（竖线满不透明、其他盾形降一档、浮最上层）+ 帧精确跳转
         --   · 双击同一盾形 → 进编辑态（UI.mode 未开时静默开）
@@ -4721,8 +4760,8 @@ local function tl_click(fx, fy, forced_dbl)
         return
     end
 
-    -- ③ 概览条（基线下方）：抓起 / 放下。上界与 ② 的下界对齐，圆的整个上半截也算概览条
-    if my > math.min(g.rl_y + 1, g.y_ov - (g.cr or 4) - 2) then
+    -- ③ 概览条（基线下方）：抓起 / 放下 / 点暗段翻页。上界与 ② 的下界对齐；上下沿 = 轨道/环的真实高度 ±1 px
+    if my >= ov_top and my <= ov_bot then
         if TL.grab then
             msg.verbose('时间轴·放下（' .. TL.grab.kind .. '）')
             TL.grab = nil
@@ -4892,6 +4931,14 @@ UI.TIP_DELAY = 0.40
 UI.marker_shield_hit = function(mx, my)
     local g = TL.geo
     if not g or not g.mh or not g.mw_mk or not my then return nil end
+    -- P39 修：吸帧态下标记画在帧头（见 render_timeline ④）⇒ 命中也要按帧头算，否则「看到的」和「点到的」错位
+    local function mk_cx(t)
+        local tt = t
+        if g.snap then tt = (frame_of(t, g.fps) or 0) / (g.fps or 25) end
+        local x = g.x0 + (tt - g.t0) / math.max(1e-9, g.span) * g.rw
+        if x < g.x0 then x = g.x0 elseif x > g.x1 then x = g.x1 end
+        return math.floor(x) + 0.5
+    end
     local band = g.band or g.tick_h2
     local top = g.rl_y - band - g.mh
     local bot = g.rl_y - band
@@ -4906,9 +4953,7 @@ UI.marker_shield_hit = function(mx, my)
     if sel then
         for _, mk in ipairs(S.markers) do
             if mk == sel and mk.t >= g.t0 - 1e-9 and mk.t <= g.t1 + 1e-9 then
-                local x = g.x0 + (mk.t - g.t0) / math.max(1e-9, g.span) * g.rw
-                if x < g.x0 then x = g.x0 elseif x > g.x1 then x = g.x1 end
-                local cx = math.floor(x) + 0.5
+                local cx = mk_cx(mk.t)
                 if math.abs(mx - cx) <= halfw + 0.75 then return mk, cx end
             end
         end
@@ -4916,9 +4961,7 @@ UI.marker_shield_hit = function(mx, my)
     local best, bestd, bestx
     for _, mk in ipairs(S.markers) do
         if mk.t >= g.t0 - 1e-9 and mk.t <= g.t1 + 1e-9 then
-            local x = g.x0 + (mk.t - g.t0) / math.max(1e-9, g.span) * g.rw
-            if x < g.x0 then x = g.x0 elseif x > g.x1 then x = g.x1 end
-            local cx = math.floor(x) + 0.5
+            local cx = mk_cx(mk.t)
             local d = math.abs(mx - cx)
             if d <= halfw + 0.75 then
                 if (not bestd) or d < bestd - 1e-9 or (math.abs(d - bestd) <= 1e-9 and mk.t > best.t) then
@@ -5022,7 +5065,9 @@ mp.register_script_message('tl-hover-at', function(t)
     local g = TL.geo
     local tt = tonumber(t)
     if not g or not tt then return end
-    local x = g.x0 + (tt - g.t0) / math.max(1e-9, g.span) * g.rw
+    local tx = tt
+    if g.snap then tx = (frame_of(tt, g.fps) or 0) / (g.fps or 25) end   -- P39 修：吸帧态标记画在帧头，悬停钩子也按帧头
+    local x = g.x0 + (tx - g.t0) / math.max(1e-9, g.span) * g.rw
     local cx = math.floor(x) + 0.5
     local my = g.rl_y - (g.band or g.tick_h2) - g.mh * 0.5
     UI.tip_update(cx, my)
@@ -5033,7 +5078,9 @@ mp.register_script_message('tl-hit-at', function(t, dx, dy)
     local g = TL.geo
     local tt = tonumber(t)
     if not g or not tt then return end
-    local x = g.x0 + (tt - g.t0) / math.max(1e-9, g.span) * g.rw
+    local tx = tt
+    if g.snap then tx = (frame_of(tt, g.fps) or 0) / (g.fps or 25) end
+    local x = g.x0 + (tx - g.t0) / math.max(1e-9, g.span) * g.rw
     local cx = math.floor(x) + 0.5 + (tonumber(dx) or 0)
     local my = g.rl_y - (g.band or g.tick_h2) - g.mh * 0.5 + (tonumber(dy) or 0)
     if TL.click then TL.click(cx, my) end
@@ -5564,8 +5611,7 @@ local function edit_move(frames)
     sort_markers()
     save_sidecar()
     edit_follow()
-    render_mode_badge()
-    -- msg.* 不做 printf（实测会把 %+d 原样打出来）→ 用 log() 助手（内部 string.format）
+    if redraw_ui then redraw_ui() else render_mode_badge() end   -- 移动后时间轴上的盾形位置要立刻跟着动（暂停时 time-pos 不触发）
     log('编辑态：移动 %+d 帧 → t=%.3f（%s）', frames, nt, m.tc)
     notify(string.format('标记 → %s', m.tc))
 end
@@ -5575,7 +5621,7 @@ local function edit_set_color(i)
     if not m then return end
     m.color = i
     save_sidecar()
-    render_mode_badge()
+    if redraw_ui then redraw_ui() else render_mode_badge() end
     notify(string.format('这条标记的颜色 → %s', color_name(i)))
 end
 
@@ -5587,7 +5633,7 @@ local function edit_text()
         if UI.edit ~= m then return end
         m.comment = trim(text)
         save_sidecar()
-        render_mode_badge()
+        if redraw_ui then redraw_ui() else render_mode_badge() end
         notify('正文已改：' .. ((m.comment ~= '') and m.comment or '（空）'))
     end)
 end
@@ -5600,7 +5646,7 @@ local function edit_delete()
     end
     UI.edit = nil
     save_sidecar()
-    render_mode_badge()
+    if redraw_ui then redraw_ui() else render_mode_badge() end
     notify('已删除这条标记')
 end
 
@@ -6119,11 +6165,9 @@ apply_shared_colors()
 msg.info('颜色表来源：' .. COLOR_TABLE_STATE)
 
 -- ③标记模式（P39）：不记忆当次开关；启动默认由 start_marker_mode 决定（false = 只读启动）
+-- 只读启动的 notify 不在这里发：那时 file-loaded 的「已载入 N 个标记」还没出现，会被它盖掉
+-- （用户 2027-01-01：改到「已载入 nnn 个标记」之后，并停久一点）⇒ 放到 file-loaded 里 load_sidecar() 之后
 set_marker_mode(UI.start_marker_mode == true, true)
-if not UI.start_marker_mode then
-    notify('只读模式：按 F10 进入标记模式')
-    msg.verbose('只读启动：已 notify「只读模式：按 F10 进入标记模式」')
-end
 msg.info(string.format('标记模式：启动默认 start_marker_mode=%s（%s）；%s 开关（M 打标记 / Shift+M 下一个 / Ctrl+Shift+M 上一个 / Del 删除 / Enter 从入点播放）'
     .. '；注意：用户自定义 input.conf 的优先级更高，会盖掉这些裸键',
     tostring(UI.start_marker_mode), UI.start_marker_mode and '标记模式' or '只读', key_of('marker-mode')))
@@ -6507,6 +6551,11 @@ if o.hr_seek and mp.get_property('hr-seek') ~= 'no' then mp.set_property('hr-see
 
 mp.register_event('file-loaded', function()
     load_sidecar()
+    -- P39 补（用户 2027-01-01）：只读提示放在「已载入 N 个标记」之后（否则先后无序/被盖掉），并停久一点（5 s）
+    if not UI.mode and not UI.edit then
+        notify('只读模式：按 F10 进入标记模式', 5)
+        msg.verbose('只读启动：已 notify「只读模式：按 F10 进入标记模式」（在已载入提示之后，停 5 s）')
+    end
     -- 首次使用引导：自动把帮助浮窗打开一次，并提示鼠标党可以开按钮面板
     if o.hint and not UI.hint_shown then
         UI.hint_shown = true
