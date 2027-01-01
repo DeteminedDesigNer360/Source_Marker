@@ -9,8 +9,9 @@
   → 收 --log-file 里的脚本行 → 按 -Expect 断言。把这一整套固化成一条命令。
 
   典型用法：
-    pwsh -File tools\win-test.ps1 -Keys 'F10','m','ENTER','.',']','7','ESC' `
+    pwsh -File tools\win-test.ps1 -Keys 'F10','m','m','.',']','7','ESC' `
          -ShotAfter 3 -Expect '编辑态按键 → edit-fwd1','编辑态按键 → edit-c7'
+    （P39：F10 进入标记模式后，第一次 m 在播放头打标记，第二次 m 落在同帧已有标记 → 进编辑态）
 
   约定：
     · 素材会被复制到 _tmp（侧车/导出都落在那里，绝不动你的原素材）

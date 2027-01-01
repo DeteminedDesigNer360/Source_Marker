@@ -129,12 +129,12 @@ Pr 面板的安装脚本是 PowerShell（系统级安装会自动请求提权）
 —— 里面把**所有动作**和它们的默认键位都列成注释；想改哪条就取消注释并填新键：
 
 ```
-add       = Shift+n      # 把"打标记"从 Ctrl+m 改成 Shift+n
+add       = Shift+n      # 给「打标记」另设一个键（默认只在 F10 内是 M；只读下仍被拦）
 help      = none         # 禁用 F1 帮助
 edit-fwd1 = .            # 编辑态里"前进一帧"
 ```
 改完**重启 mpv** 生效；也可在 mpv 里发 `script-message keys-reload` 重新读取。
-按键写法与 mpv 一致：字母/数字原样，命名键用大写（`ENTER` `LEFT` `DEL` `ESC` `F10`），组合键写 `Ctrl+e` / `Alt+m`。
+按键写法与 mpv 一致：字母/数字原样，命名键用大写（`ENTER` `LEFT` `DEL` `ESC` `F10`），组合键写 `Ctrl+e` / `Ctrl+Shift+m`。
 
 **也可以完全不用这个文件**，直接写 mpv 的 `input.conf`（优先级最高、会盖过插件）：
 ```

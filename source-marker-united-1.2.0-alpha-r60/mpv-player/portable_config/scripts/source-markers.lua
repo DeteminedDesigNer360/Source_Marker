@@ -8,21 +8,25 @@
       <mpv>\portable_config\scripts\source-markers.lua
   或启动时：  mpv --script=source-markers.lua
 
-  默认键位（都不与 mpv 默认键冲突；随时按 F1 看帮助）：
+  P39 三态（2027-01-01）：默认 = 只读（能浏览 / 导入导出；写操作拦截并提示）；F10 = 标记模式（可写；
+  Pr 源监视器键位）；编辑态 = 一条标记的编辑框（F10 内：双击时间轴盾形，或同帧按 M）。随时按 F1 看帮助。
+  只读默认键位：
       F1              帮助浮窗（列出全部快捷键）
       F2              可点击的按钮面板（鼠标党入口，可一直留着）
-      Ctrl+m          在播放头打标记（用当前颜色）
-      Alt+m           打标记并输入正文（正文就是 Pr 里看到的标记名）
-      Ctrl+1 .. 8     设定当前颜色（对应 Pr 标记色 0..7：绿/红/紫/橙/黄/白/蓝/青）
+      F10             进入标记模式（默认每次启动都是只读；右下角有「只读」标）
+      Ctrl+0 .. 7     设定当前颜色（对应 Pr 标记色 0..7：绿/红/紫/橙/黄/白/蓝/青；只读下拦截）
       Ctrl+l          显示 / 隐藏标记列表
       Alt+n / Alt+p   跳到下一个 / 上一个标记
       Alt+g           按序号跳转
-      Alt+e           编辑离播放头最近的标记的正文（只改正文）
-      Ctrl+DEL        删除离播放头最近的标记
       Ctrl+e          直接导出标记（覆盖同名文件，不弹框）
     Ctrl+Shift+e    直接导出标记并带时间戳（另存为迭代，不覆盖）
     Ctrl+Alt+e    导出标记到指定路径（弹输入框）
       Ctrl+i          导入（CSV / TSV / JSON / SRT）
+  （原 Ctrl+m / Alt+m / Alt+e / Ctrl+DEL 已清掉：写操作只在 F10 标记模式 / 面板上）
+  标记模式（F10）键位：M 打标记 · Shift+M 下一个 · Ctrl+Shift+M 上一个 · Del 删除最近 · Enter 从入点播放
+      I / O 设入点 / 出点 · Shift+I / Shift+O 转到入点 / 出点 · Ctrl+Shift+I / Ctrl+Shift+O 清除入点 / 出点
+      Ctrl+Shift+X 清除入点+出点 · Ctrl+Alt+M 清除所选标记 · 方向键 = mpv 默认跳转
+  编辑态：, . / ←→ 挪 ±1 帧 · [ ] / Shift+←→ 挪 ±10 帧 · 0–7 改色 · T 改正文 · Del 删这条 · ESC 完成
 
   关于 name 列：列按格式 v1 保留在表头里，但内容留空。
   Pr 面板的标记名只取「备注/comment 列」，name 列整列忽略，所以本插件不再生成 M01/M02 之类的
@@ -1310,7 +1314,7 @@ mp.observe_property('time-pos', 'number', function() range_tick() end)
 
 local function play_from_in()
     if not IN_FRAME then
-        notify('还没有入点：Shift+I 设入点 / Shift+O 设出点')
+        notify('还没有入点：I 设入点 / O 设出点')
         log('从入点播放：还没有入点')
         return
     end
@@ -1449,7 +1453,7 @@ local function ask_text(prompt, default, callback)
     end
     local helper = helper_path()
     if not helper then
-        notify('无法弹出输入框：' .. (o.python or 'python') .. ' 或 TEMP 不可用（可先用 Ctrl+m 打标记，再手工编辑 sidecar/CSV）')
+        notify('无法弹出输入框：' .. (o.python or 'python') .. ' 或 TEMP 不可用（可先按 F10 进标记模式、M 打标记，再手工编辑 sidecar/CSV）')
         return false
     end
     local args = { o.python or 'python', helper, prompt or '', default or '' }
@@ -1712,7 +1716,14 @@ local UI = { help = false, panel = o.panel == true, hover = nil, hint_shown = fa
              panel_min = false,    -- 第 9 条 r47：按钮面板"最小化"（缩成左下角一个小方块）
              panel_pos = nil,      -- 第 9 条 r48：按钮面板的自由位置 {x,y}（窗口像素）；nil = 仍按 panel_anchor
              panel_drag = false,   -- 第 9 条 r48：面板拖动状态机（点 ⠿ 抓起 → 再点放下 / ESC 取消）
-             panel_drag_from = nil }
+             panel_drag_from = nil,
+             start_marker_mode = false }   -- P39：启动时是否直接进 F10 标记模式（存 ui.json；默认 false = 只读启动）
+-- P39（2027-01-01）：三态权限 —— 可写 = F10 标记模式 或 编辑态；只读（默认）下写动作统一提示
+UI.can_write = function() return UI.mode == true or UI.edit ~= nil end
+UI.readonly_notify = function()
+    notify('只读：按 F10 进入标记模式后才能编辑标记')
+    msg.verbose('只读拦截：提示（写动作/进编辑被拦）')
+end
 -- 第 9 条 r48：上次渲染出的面板几何 {x,y,w,h} 存在 UI.panel_geom 里 —— 主 chunk 的局部变量已到
 -- Lua 5.1 的 200 个上限（:4472 报 "main function has more than 200 local variables"），新东西不能再开 local
 local PANEL_BUTTONS = {}          -- 渲染后填充：{name,label,x,y,w,h,section}
@@ -1915,13 +1926,14 @@ UI.help_build = function()
     end
     local function k(key, help) return { key = key, help = help } end
     local function s(text) return { sub = text } end
-    local ck = 'Ctrl+1..8'
+    local ck = 'Ctrl+0..7'
     if by['color-0'] and by['color-7'] then ck = by['color-0'].key .. ' … ' .. by['color-7'].key end
     local G = {}
-    G[#G + 1] = { title = '标记', rows = {
-        r('add'), r('add-prompt'), r('toggle-list'), r('next'), r('prev'), r('goto-prompt'),
-        r('edit-nearest'), r('delete-nearest'),
-        k(ck, string.format('选择标记颜色（当前 %d %s）；0 绿 1 红 2 紫 3 橙 4 黄 5 白 6 蓝 7 青', S.color, color_name(S.color))),
+    G[#G + 1] = { title = '只读默认（F10 关）', rows = {
+        r('toggle-list'), r('next'), r('prev'), r('goto-prompt'),
+        k(ck, string.format('选择标记颜色（当前 %d %s）；0 绿 1 红 2 紫 3 橙 4 黄 5 白 6 蓝 7 青（只读下拦截）', S.color, color_name(S.color))),
+        s('只读：可浏览 / 导入导出；新增、修改、删除与编辑态都要先按 F10 进标记模式'),
+        s('打标记 M · 改正文 · 删除 → 见下面「标记模式 / 编辑态」组'),
     } }
     G[#G + 1] = { title = '文件（导出 / 导入）', rows = {
         r('export-prompt'), r('export-stamped'), r('export-as'), r('import-prompt'),
@@ -1941,19 +1953,22 @@ UI.help_build = function()
         k('抓取中', '任意点击 / 任意插件键 / ESC 放下（SPACE / ENTER / 方向键 / PgUp / PgDn 亦同）'),
     } }
     G[#G + 1] = { title = '标记模式 / 编辑态', rows = {
-        k(key_of('marker-mode'), '开关标记模式（开启后接管下面的键；右下角有小标）'),
-        k('M', '打标记（播放头处）'),
+        k(key_of('marker-mode'), '开关标记模式（默认只读；开启后可写，右下角徽标变成「标记模式」；点该徽标可设「下次启动直接进标记模式」，徽标带锁标）'),
+        k('M', '打标记（播放头处；同一帧已有标记则编辑它）'),
         k('Shift+M', '下一个标记（Ctrl+Shift+M = 上一个）'),
         k('Del', '删除标记（离播放头最近）'),
-        k('Enter', '从入点播放（区间播放）'),
-        k('Shift+I / Shift+O', '设入点 / 设出点'),
-        k('Ctrl+Shift+X', '清除入出点（别名 Shift+Del）'),
+        k('Enter', '从入点播放（区间播放；插件扩展）'),
+        k('I / O', '设入点 / 设出点'),
+        k('Shift+I / Shift+O', '转到入点 / 出点'),
+        k('Ctrl+Shift+I / Ctrl+Shift+O', '清除入点 / 出点'),
+        k('Ctrl+Shift+X', '清除入点和出点'),
+        k('Ctrl+Alt+M', '清除所选标记（先在时间轴上点盾形选中；没有选中会提示）'),
         k('←/→', '模式态 = mpv 默认跳转 ±5 秒；Shift = ±1 帧精确'),
-        s('编辑态（Shift+Enter 进入；同帧已有标记时按 M / Ctrl+m 直接进入）'),
+        s('编辑态（F10 下双击盾形进入；同帧已有标记时按 M 进入）'),
         k(', . 或 ← →', '编辑态：挪这条标记 ±1 帧'),
         k('[ ] 或 Shift+←→', '编辑态：挪 ±10 帧'),
         k('0 – 7', '编辑态：改【这条】的颜色（0 绿 … 7 青）'),
-        k('T / Shift+Enter', '编辑态：改正文'),
+        k('T', '编辑态：改正文'),
         k('Del', '编辑态：删除这条'),
         k('ESC', '编辑态：完成（退出编辑态）'),
     } }
@@ -2143,8 +2158,11 @@ UI.panel_place = function(cfg, lines, buttons, list, y, start_x)
         local hovered = (UI.hover == a.name)
         -- 第 9 条 r48：拖动中其它按钮的命中区已整体关掉，视觉上也要跟上（灰字 + 淡底），
         -- 否则用户会以为还能点，点下去却没反应
-        local dis = UI.panel_drag and a.name ~= 'panel-grab'
-        buttons[#buttons + 1] = { name = a.name, label = a.label, x = x, y = y, w = bw, h = bh }
+        -- P39：只读下写按钮置灰（不重绘裁剪、不变布局；不注册点击 section）
+        local write_dis = (not UI.can_write()) and (a.name == 'add' or a.name == 'add-prompt'
+            or a.name == 'edit-nearest' or a.name == 'delete-nearest')
+        local dis = (UI.panel_drag and a.name ~= 'panel-grab') or write_dis
+        buttons[#buttons + 1] = { name = a.name, label = a.label, x = x, y = y, w = bw, h = bh, disabled = write_dis, write = write_dis }
         local hov = hovered and not dis
         local bg, alpha = '&H333333&', '35'
         if a.color then
@@ -2196,11 +2214,11 @@ UI.panel_draw = function(cfg, left, top)
     local cx = left
     -- 第 9 条 r48：色块**不走 place()**，所以拖动中的"降饱和度"要在这里单独做 ——
     -- 涂成灰底会被读成"颜色索引变了"，只把饱和度压下去才是对的
-    local sw_dis = UI.panel_drag
+    local sw_dis = UI.panel_drag or (not UI.can_write())   -- P39：只读下色块置灰（随 Ctrl+0..7 一起）
     for _, a in ipairs(cfg.color_row) do
         local bw = math.floor(size * 2.9)
         local chosen = (a.color == S.color)
-        buttons[#buttons + 1] = { name = a.name, label = a.label, x = cx, y = y, w = bw, h = bh }
+        buttons[#buttons + 1] = { name = a.name, label = a.label, x = cx, y = y, w = bw, h = bh, disabled = sw_dis, write = true }
         if chosen then
             lines[#lines + 1] = UI.rect_line(cx - 3, y - 3, bw + 6, bh + 6,
                 sw_dis and '&H9A9A9A&' or '&HFFFFFF&', '0')
@@ -2360,7 +2378,7 @@ local function render_panel()
         mp.commandv('define-section', b.section,
             'mbtn_left script-binding ' .. BIND_PREFIX .. b.name, 'force')
         -- 拖动中只留抓手可点：否则拖到一半点到「打标记」会直接打上标记
-        if (not UI.panel_drag) or b.name == 'panel-grab' then
+        if ((not UI.panel_drag) or b.name == 'panel-grab') and not b.disabled then   -- P39：只读下置灰的写按钮不注册点击
             mp.commandv('enable-section', b.section)
             mp.set_mouse_area(b.x, b.y, b.x + b.w, b.y + b.h, b.section)
         end
@@ -2654,6 +2672,7 @@ local function render_prbar()
         local by = m.y + m.bpad
         local hovered = (UI.hover == ('bar:' .. b.name))
         local disabled = (b.need == 'in' and not IN_FRAME) or (b.need == 'out' and not OUT_FRAME)
+            or ((b.name == 'add' or b.name == 'in-set' or b.name == 'out-set') and not UI.can_write())   -- P39：只读下置灰
         if hovered and not disabled then
             lines[#lines + 1] = round_rect_line(bx, by, m.cell, m.cell,
                 math.floor(m.cell * 0.22), '&H3C6E9E&', '40')
@@ -5156,19 +5175,25 @@ end
 --   Del          删除播放头处的标记
 -- 为什么做成"模式"：mpv 里裸字母都被它自己占了（m=静音 等），而真机实测 ——
 -- mp.add_key_binding 的绑定【能盖过 mpv 内置绑定】，但【用户自己的 input.conf 优先级更高】。
--- 所以既有快捷键（Ctrl+m 等）与 F2 按钮面板一律保留：模式被占也还有保底路径。
+-- P39 后：默认（只读）已清掉写键（Ctrl+m / Alt+m / Alt+e / Ctrl+DEL）；可写 = F10 标记模式 或 编辑态。
+-- 面板/控制栏的写按钮在只读下置灰（不注册点击）。
 local MODE_KEYS = {
     { key = 'm',            name = 'add',            label = '打标记' },
     { key = 'Shift+m',      name = 'next',           label = '下一个标记' },
     { key = 'Ctrl+Shift+m', name = 'prev',           label = '上一个标记' },
-    -- 向 Pr 源监视器看齐：Enter = 从入点播放（原本占这个键的「改正文」已移到 Shift+Enter）
+    -- P39（2027-01-01）按 Pr 官方默认快捷键「标记菜单」审核后的终稿：
+    --   I/O 标记入点/出点；Shift+I/O 转到入点/出点；Ctrl+Shift+I/O 清除入点/出点；
+    --   Ctrl+Shift+X 清除入点和出点；Ctrl+Alt+M 清除所选标记。
+    --   ENTER=从入点播放 是自创键（Pr 序列监视器的优化，源监视器没有）；Shift+DEL 别名已删。
     { key = 'ENTER',       name = 'play-in',         label = '从入点播放' },
-    { key = 'Shift+i',     name = 'in-set',          label = '设入点' },
-    { key = 'Shift+o',     name = 'out-set',         label = '设出点' },
-    -- 清除出入点：Ctrl+Shift+X 与 Pr 一致；另给 Shift+DEL 作别名
-    -- （字母键的 Shift 会被 mpv 折叠进大写，注入/键盘的边界情况多，双保险）
-    { key = 'Ctrl+Shift+x', name = 'inout-clear',    label = '清除出入点' },
-    { key = 'Shift+DEL',    name = 'inout-clear',    label = '清除出入点（同上）' },
+    { key = 'i',           name = 'in-set',          label = '设入点' },
+    { key = 'o',           name = 'out-set',         label = '设出点' },
+    { key = 'Shift+i',     name = 'goto-in',         label = '转到入点' },
+    { key = 'Shift+o',     name = 'goto-out',        label = '转到出点' },
+    { key = 'Ctrl+Shift+i', name = 'clear-in',       label = '清除入点' },
+    { key = 'Ctrl+Shift+o', name = 'clear-out',      label = '清除出点' },
+    { key = 'Ctrl+Shift+x', name = 'inout-clear',    label = '清除入点和出点' },
+    { key = 'Ctrl+Alt+m',   name = 'clear-selected', label = '清除所选标记' },
 }
 
 local EDIT_KEYS = {
@@ -5187,7 +5212,6 @@ local EDIT_KEYS = {
     { key = '4', name = 'edit-c4' }, { key = '5', name = 'edit-c5' },
     { key = '6', name = 'edit-c6' }, { key = '7', name = 'edit-c7' },
     { key = 't',     name = 'edit-text-t',     label = '改正文' },
-    { key = 'SHIFT+ENTER', name = 'edit-text-enter', label = '改正文' },
     { key = 'DEL',   name = 'del-current',     label = '删除（模式=最近 / 编辑=这条）' },
     { key = 'ESC',   name = 'edit-exit',       label = '完成' },
 }
@@ -5200,18 +5224,12 @@ overlay_mode.z = 100                     -- P34：状态徽标压在控制栏 / 
 local EDIT_ACTION, MODE_ACTION = {}, {}
 for _, spec in ipairs(EDIT_KEYS) do EDIT_ACTION[spec.name] = true end
 for _, spec in ipairs(MODE_KEYS) do MODE_ACTION[spec.name] = true end
--- Enter 一个键两种行为：不在编辑态=进编辑态；已在编辑态=改正文（所以它两边都要可用）
-MODE_ACTION['edit-text-enter'] = true
-MODE_ACTION['play-in'] = true            -- Enter：模式态=从入点播放（编辑态里 Enter 交给 mpv 输入框提交）
-MODE_ACTION['in-set'] = true
-MODE_ACTION['out-set'] = true
-MODE_ACTION['inout-clear'] = true
-MODE_ACTION['del-current'] = true        -- 模式态=删最近的标记；编辑态=删这一条
+MODE_ACTION['del-current'] = true        -- 模式态=删最近的标记；编辑态=删这一条（其余动作由 MODE_KEYS 循环自动登记）
 
 -- 模式态下的方向键：按【mpv 默认】前后跳（用户真机明确要求）。
 -- 为什么需要显式做：模式开启时插件把编辑键也绑上了（LEFT → edit-back1，prio 38），
 -- 已经盖过 mpv 默认的 seek，但模式态的路由只认 MODE_ACTION ⇒ 不显式处理就是"什么都没发生"。
--- 编辑态（Shift+Enter）里这四个动作仍是"挪标记"，两者按状态分流。
+-- 编辑态里这四个动作仍是"挪标记"，两者按状态分流。
 local MODE_ARROW_SEEK = {
     ['edit-back1']  = { '-5', 'relative' },        -- 对应 mpv 默认 LEFT
     ['edit-fwd1']   = { '5',  'relative' },        -- 对应 mpv 默认 RIGHT
@@ -5322,7 +5340,7 @@ UI.badge_profiles = {
     },
 }
 
--- 徽标模板里用到的键名（可被 keys.conf 覆盖）：默认 , / . · [ / ] · 0-7 · T / Shift+Enter · DEL · ESC
+-- 徽标模板里用到的键名（可被 keys.conf 覆盖）：默认 , / . · [ / ] · 0-7 · T · DEL · ESC
 UI.badge_key_tokens = function()
     local function kd(name, def, shown)
         local v = eff_key(name, def)
@@ -5341,7 +5359,7 @@ UI.badge_key_tokens = function()
     return {
         mv1 = mv1, mv10 = mv10,
         col = same and '0-7' or table.concat(col, '/'),
-        txt = kd('edit-text-t', 't', 'T') .. ' / ' .. kd('edit-text-enter', 'SHIFT+ENTER', 'Shift+Enter'),
+        txt = kd('edit-text-t', 't', 'T'),   -- P39：Shift+Enter 已移除（改正文只剩 T）
         del = kd('del-current', 'DEL', 'DEL'),
         esc = kd('edit-exit', 'ESC', 'ESC'),
     }
@@ -5355,12 +5373,18 @@ local function render_mode_badge()
     local w, h = osd_size()
     -- 2027-01-01（用户）：文本输入期间让位 —— 编辑态按 T（或其它 ask_text 弹输入栏）时
     --   输入栏在底部，徽标会压在它上面 ⇒ UI_INPUT_HIDDEN 期间不画；答完/取消后由 redraw_ui 画回
-    if (not UI.mode and not UI.edit) or not w or not h or UI_INPUT_HIDDEN then
+    -- P39（2027-01-01）：三种徽标 —— 编辑态（左下，无锁） / 标记模式（右下，可点=切换启动默认，有锁标） /
+    --   只读（右下，不可点，和「标记模式」同款样式：复用 badge_profiles.mode）
+    local readonly = (not UI.mode and not UI.edit)
+    if not w or not h or UI_INPUT_HIDDEN then
         set_overlay(overlay_mode, nil, w, h)
+        mp.set_mouse_area(0, 0, 0, 0, 'sm_badge_hit')
+        mp.commandv('disable-section', 'sm_badge_hit')
         return
     end
     local prof
     if UI.edit then prof = UI.badge_profiles.edit
+    elseif readonly then prof = UI.badge_profiles.mode
     elseif IN_FRAME or OUT_FRAME then prof = UI.badge_profiles.mode_io
     else prof = UI.badge_profiles.mode end
     local size = math.max(prof.sizeMin or 14, math.floor(ui_font() * prof.sizeK))
@@ -5369,7 +5393,9 @@ local function render_mode_badge()
     local accent = '&H4DE0FF&'
     local rows = {}
     local color_markup = nil   -- P38：编辑态里 {color} 那一个单字 → 真字 + 标记原色
-    if UI.edit then
+    if readonly then
+        rows[#rows + 1] = '只读'       -- P39：只读标（不可点）
+    elseif UI.edit then
         local m = UI.edit
         local tk = UI.badge_key_tokens()
         tk.time = edit_tc(m.t)
@@ -5391,7 +5417,12 @@ local function render_mode_badge()
         local e = math.ceil(UI.badge_text_px(r, size) * prof.safeK + prof.safeAdd)
         if e > maxw then maxw = e end
     end
-    local bw = math.min(w - 40, maxw + prof.padL + prof.padR)
+    -- P39：锁标（矢量画：锁梁 3 个矩形 + 锁体 1 个矩形，颜色同徽标文字 accent）
+    --   只在 F10「标记模式」类徽标且 start_marker_mode 开时画；编辑态徽标 / 只读标不画。
+    local lock_on = (not UI.edit) and (not readonly) and UI.start_marker_mode == true
+    local lk_w = math.floor(size * 0.56)
+    local lock_w = lock_on and (lk_w + math.floor(size * 0.30)) or 0
+    local bw = math.min(w - 40, maxw + prof.padL + prof.padR + lock_w)
     local bh = lh * #lines2 + prof.padT + prof.padB
     local side = prof.sidePad or 0
     local x = (prof.anchor == 'left') and side or math.max(side, w - bw - prof.marginR)
@@ -5409,8 +5440,20 @@ local function render_mode_badge()
         if hit then y = math.max(side, top - bh - 10) end
     end
     msg.verbose(string.format('徽标：x=%d y=%d bw=%d bh=%d 行=%d 字号=%d%s', x, y, bw, bh, #lines2, size,
-        UI.edit and ' [编辑态]' or ((IN_FRAME or OUT_FRAME) and ' [模式+出入点]' or ' [模式]')))
+        UI.edit and ' [编辑态]' or (readonly and ' [只读]' or ((IN_FRAME or OUT_FRAME) and ' [模式+出入点]' or ' [模式]'))
+            .. (lock_on and ' [锁标]' or '')))
     local lines = { rect_line(x, y, bw, bh, '&H000000&', '80') }
+    if lock_on then
+        local sw = math.max(1, math.floor(size * 0.085))
+        local body_h = math.floor(size * 0.40)
+        local sh = math.floor(size * 0.30)
+        local lx = x + prof.padL
+        local ly = y + prof.padT + math.floor(math.max(0, (lh - (sh + body_h)) / 2))
+        lines[#lines + 1] = rect_line(lx + sw, ly, sw, sh + sw, accent, '00')            -- 锁梁左
+        lines[#lines + 1] = rect_line(lx + lk_w - 2 * sw, ly, sw, sh + sw, accent, '00') -- 锁梁右
+        lines[#lines + 1] = rect_line(lx + sw, ly, lk_w - 2 * sw, sw, accent, '00')      -- 锁梁顶
+        lines[#lines + 1] = rect_line(lx, ly + sh, lk_w, body_h, accent, '00')            -- 锁体
+    end
     for i, r in ipairs(lines2) do
         local lead = #(r:match('^ *') or '')
         local body = r:sub(lead + 1)
@@ -5418,7 +5461,7 @@ local function render_mode_badge()
             -- libass 会把**行首空格吃掉**（实测 'abcdef' 与 '        abcdef' 起始 x 都是 101）
             -- ⇒ 缩进改成 x 偏移来画；宽度仍按含空格的整行算（badge_text_px 里空格 4.4 px@fs19），与调参器一致
             local lead_px = math.floor(lead * 4.4 * size / 19 + 0.5)
-            local px, py = x + prof.padL + lead_px, y + prof.padT + (i - 1) * lh
+            local px, py = x + prof.padL + lock_w + lead_px, y + prof.padT + (i - 1) * lh
             local ci = color_markup and body:find(UI.badge_color_slot, 1, true) or nil
             if ci then
                 -- P38：占位字换成「\1c 切到标记原色 → 颜色单字 → \1c 切回整块 accent」
@@ -5431,12 +5474,40 @@ local function render_mode_badge()
             end
         end
     end
+    -- P39：F10「标记模式」徽标可点击 → 切换「启动默认」；只读标 / 编辑态徽标不可点（不注册命中区）
+    local clickable = (not UI.edit) and (not readonly)
+    if clickable then
+        mp.commandv('define-section', 'sm_badge_hit', 'mbtn_left script-binding ' .. BIND_PREFIX .. 'badge-click', 'force')
+        mp.commandv('enable-section', 'sm_badge_hit')
+        mp.set_mouse_area(x, y, x + bw, y + bh, 'sm_badge_hit')
+    else
+        mp.set_mouse_area(0, 0, 0, 0, 'sm_badge_hit')
+        mp.commandv('disable-section', 'sm_badge_hit')
+    end
+    UI.badge_geom = { x = x, y = y, w = bw, h = bh, clickable = clickable, readonly = readonly, lock = lock_on }
     set_overlay(overlay_mode, lines, w, h)
 end
 
+-- P39（2027-01-01）：点右下角「标记模式」徽标 → 切换启动默认 start_marker_mode（与当次 F10 开关互相独立）
+--   开：下次启动直接进标记模式（徽标文字左边多一个矢量锁标）；关：下次启动只读。
+UI.badge_click = function()
+    if not (UI.mode and not UI.edit) then return end
+    UI.start_marker_mode = not UI.start_marker_mode
+    if save_ui_state then save_ui_state() end
+    render_mode_badge()
+    if UI.start_marker_mode then
+        notify('下次启动将直接进入标记模式（再点徽标取消）')
+    else
+        notify('已取消：下次启动为只读（浏览 + 导入导出）')
+    end
+    log('启动默认标记模式 → %s', tostring(UI.start_marker_mode))
+end
+mp.add_key_binding(nil, 'badge-click', function() UI.badge_click() end)
+mp.register_script_message('badge-click', function() UI.badge_click() end)
+
 -- ── 编辑态（B）：在标记模式里按 Enter，编辑播放头处那条标记 ─────────────
 -- 进态时把播放头吸到那条标记上（对应 Pr 里「双击标记跳过去」）；每次改动立即落盘。
--- 语义区分：编辑态里的 1-8 改【这一条】的颜色；Ctrl+1..8 改的是「下一条新标记用什么色」。
+-- 语义区分：编辑态里的 0-7 改【这一条】的颜色；Ctrl+0..7 改的是「下一条新标记用什么色」。
 
 local function edit_bindings_apply(on)
     local n = 0
@@ -5466,29 +5537,14 @@ local function edit_exit(quiet)
     if not quiet then notify(UI.mode and '已退出编辑态（仍在标记模式）' or '已退出编辑态') end
 end
 
-local function edit_enter()
-    if not UI.mode then notify('先按 F10 进标记模式，再用 Enter 编辑'); return end
-    if UI.edit then notify('已经在编辑态：Esc 完成'); return end
-    local idx = nearest_index()
-    if not idx then
-        notify(string.format('附近 %g 秒内没有标记（想新建按 M）', NEAREST_WINDOW))
-        return
-    end
-    local m = S.markers[idx]
-    UI.edit = m                          -- 键位不动：路由会切到编辑态
-    edit_follow()
-    render_mode_badge()
-    log('进入编辑态：t=%.3f color=%s comment=%s', m.t, tostring(m.color), tostring(m.comment))
-    notify(string.format('编辑标记 %s · 0-7 改这条的颜色 · T/Shift+Enter 改正文 · ESC 完成', edit_tc(m.t)))
-end
-
+-- P39（2027-01-01）：edit_enter() 已删（Shift+Enter 键位移除；进编辑只剩双击盾形 / 同帧 M 两条路 → edit_enter_marker）
 -- 打开"指定那一条"的编辑态（edit_enter 找的是播放头附近那条；这里要精确到某一帧的那条）
 local function edit_enter_marker(m)
     UI.edit = m
     edit_follow()
     render_mode_badge()
     log('进入编辑态（同帧已有标记）：t=%.3f color=%s comment=%s', m.t, tostring(m.color), tostring(m.comment))
-    notify(string.format('这一帧已有标记 → 直接编辑它 %s · 0-7 改色 · T/Shift+Enter 改正文 · ,/. 挪帧 · ESC 完成',
+    notify(string.format('这一帧已有标记 → 直接编辑它 %s · 0-7 改色 · T 改正文 · ,/. 挪帧 · ESC 完成',
         edit_tc(m.t)))
 end
 
@@ -5557,19 +5613,46 @@ HANDLERS['edit-fwd10']      = function() edit_move(10) end
 for i = 0, 7 do HANDLERS['edit-c' .. i] = color_handler(i) end
 -- 【步骤 1 占位】Enter = 从入点播放：真正的区间播放与出入点在步骤 2/3 接入；
 -- 先只提示，用来验证键位本身（Enter 已从「改正文」腾出来交给播放）。
-HANDLERS['in-set']      = set_in_point
-HANDLERS['out-set']     = set_out_point
+HANDLERS['in-set']      = function() if not UI.can_write() then UI.readonly_notify() return end set_in_point() end
+HANDLERS['out-set']     = function() if not UI.can_write() then UI.readonly_notify() return end set_out_point() end
 HANDLERS['inout-clear'] = clear_inout
 HANDLERS['play-in'] = play_from_in
 HANDLERS['edit-text-t']     = edit_text
--- Enter：不在编辑态就进编辑态，已在编辑态就改正文（只绑一个键，避免后注册覆盖前注册）
-HANDLERS['edit-text-enter'] = function()
-    if UI.edit then edit_text() else edit_enter() end
-end
+
 -- DEL 只绑一次（绑两次会被后注册的覆盖，ENTER 就是这么坏掉的）：
 -- 不在编辑态时等价于原来的"删最近的标记"，在编辑态时删当前这条。
 HANDLERS['del-current'] = function()
+    if not UI.can_write() then UI.readonly_notify() return end
     if UI.edit then edit_delete() else delete_nearest() end
+end
+-- P39（2027-01-01）：Ctrl+Shift+I / Ctrl+Shift+O 清除单端；Ctrl+Alt+M 清除所选标记（Pr 键表）
+HANDLERS['clear-in'] = function()
+    if not IN_FRAME then notify('还没有入点（按 I 设入点）'); return end
+    IN_FRAME = nil
+    notify('已清除入点')
+    log('已清除入点')
+    if redraw_ui then redraw_ui() end
+end
+HANDLERS['clear-out'] = function()
+    if not OUT_FRAME then notify('还没有出点（按 O 设出点）'); return end
+    OUT_FRAME = nil
+    notify('已清除出点')
+    log('已清除出点')
+    if redraw_ui then redraw_ui() end
+end
+HANDLERS['clear-selected'] = function()
+    local mk = UI.tl_sel
+    if not mk then notify('没有选中的标记（先在时间轴上点一个盾形）'); return end
+    for i, x in ipairs(S.markers) do
+        if x == mk then table.remove(S.markers, i) break end
+    end
+    if UI.edit == mk then UI.edit = nil end
+    UI.tl_sel = nil
+    save_sidecar()
+    update_overlay()
+    if redraw_ui then redraw_ui() end
+    notify('已清除所选标记 t=' .. string.format('%.3f', mk.t))
+    log('清除所选标记：t=%.3f', mk.t)
 end
 
 -- ── 第 8 条 步骤 3：控制栏按钮的鼠标点击 ──────────────────────────────
@@ -5585,14 +5668,14 @@ end
 
 -- 「转到入/出点」「前后一帧」「播放/暂停」在标记模式里才有键位，而控制栏是常显的 ⇒ 补等价动作
 HANDLERS['goto-in'] = function()
-    if not IN_FRAME then notify('还没有入点（Shift+I 设入点）'); return end
+    if not IN_FRAME then notify('还没有入点（按 I 设入点）'); return end
     seek_to(frame_seconds(IN_FRAME))
-    log('控制栏：转到入点 帧 %d t=%.3f', IN_FRAME, frame_seconds(IN_FRAME))
+    log('转到入点：帧 %d t=%.3f', IN_FRAME, frame_seconds(IN_FRAME))
 end
 HANDLERS['goto-out'] = function()
-    if not OUT_FRAME then notify('还没有出点（Shift+O 设出点）'); return end
+    if not OUT_FRAME then notify('还没有出点（按 O 设出点）'); return end
     seek_to(frame_seconds(OUT_FRAME))
-    log('控制栏：转到出点 帧 %d t=%.3f', OUT_FRAME, frame_seconds(OUT_FRAME))
+    log('转到出点：帧 %d t=%.3f', OUT_FRAME, frame_seconds(OUT_FRAME))
 end
 HANDLERS['back1'] = function() mp.commandv('frame-back-step') end
 HANDLERS['fwd1']  = function() mp.commandv('frame-step') end
@@ -5654,21 +5737,23 @@ local function set_marker_mode(on, quiet)
     UI.mode = (on == nil) and (not UI.mode) or (on == true)
     if not UI.mode and UI.edit then edit_exit(true) end      -- 关模式就别留着编辑态
     mode_bindings_apply(UI.mode)
-    render_mode_badge()
+    -- P39：徽标（只读标/标记模式标）与面板置灰都要跟着状态刷新
+    if redraw_ui then redraw_ui() else render_mode_badge() end
     if not quiet then
         if UI.mode then
-            notify('标记模式：M 打标记 · Shift+M 下一个 · Ctrl+Shift+M 上一个 · Del 删除 · Enter 从入点播放 · Shift+I/O 设出入点 · Shift+DEL 清除 · F10 退出')
+            notify('标记模式：M 打标记 · Shift+M 下一个 · Ctrl+Shift+M 上一个 · Del 删除 · Enter 从入点播放 · I/O 设入出点 · Shift+I/O 转到入出点 · Ctrl+Shift+I/O 清除单端 · Ctrl+Alt+M 清除所选 · F10 退出')
         else
-            notify('已退出标记模式')
+            notify('已退出标记模式（只读）')
         end
     end
-    if save_ui_state then save_ui_state() end
+    -- P39：不再记忆 UI.mode（不写 ui.json 的 mode）；启动默认见 start_marker_mode
 end
 
 -- 与 Pr 一致：在**已有标记**的位置按「打标记」→ 不打新的，而是**打开这一条的编辑**
--- （Pr 里按 M 落在已有标记上就是弹它的编辑框）。键位 M / Ctrl+m / 面板按钮 / 控制栏第一个按钮
+-- （Pr 里按 M 落在已有标记上就是弹它的编辑框）。键位 M（F10 内）/ 面板按钮 / 控制栏第一个按钮
 -- 全都走 HANDLERS['add']，所以只改注册处那一行即可覆盖四条路径。
 local function add_or_edit()
+    if not UI.mode then UI.readonly_notify() return end   -- P39：只读下不能打标记、不能进编辑（不再静默开 F10）
     local t = head_time()
     local idx = t and marker_at_same_frame(t) or nil
     if not idx then
@@ -5679,9 +5764,6 @@ local function add_or_edit()
     if UI.edit == m then
         notify('已经在编辑这一条：ESC 完成')
         return
-    end
-    if not UI.mode then
-        set_marker_mode(true, true)      -- 编辑态要靠标记模式的键位接管（quiet：下面统一提示）
     end
     edit_enter_marker(m)
 end
@@ -5704,10 +5786,14 @@ UI.tl_marker_dbl = function(mk)
         notify('已经在编辑这一条：ESC 完成')
         return
     end
-    local was_mode = UI.mode
-    if not UI.mode then set_marker_mode(true, true) end     -- Pr 口径：静默开标记模式
+    if not UI.mode then
+        -- P39：只读下双击只给提示、不进编辑；第一击的「选中 + 帧精确跳转」照常
+        UI.readonly_notify()
+        log('时间轴·双击标记盾形（只读）→ 提示，不进编辑 t=%.3f', mk.t)
+        return
+    end
     edit_enter_marker(mk)
-    log('时间轴·双击标记盾形 → 进编辑态 t=%.3f（静默开标记模式=%s）', mk.t, tostring(not was_mode))
+    log('时间轴·双击标记盾形 → 进编辑态 t=%.3f', mk.t)
     render_timeline()
 end
 
@@ -5784,12 +5870,13 @@ local function register(action, handler)
     HANDLERS[action.name] = handler
 end
 
-register({ key = 'Ctrl+m', name = 'add', label = '打标记',
+register({ name = 'add', label = '打标记', mode_only = true,   -- P39：默认键位清掉（写）；键在 F10 的 M
     help = '在播放头打一个标记（用当前颜色）；同一帧不会重复打 —— 这一帧已有标记时，直接打开它的编辑（与 Pr 一致）' },
     function() add_or_edit() end)
 
-register({ key = 'Alt+m', name = 'add-prompt', label = '打标记 + 正文',
+register({ name = 'add-prompt', label = '打标记 + 正文', mode_only = true,
     help = '打标记并输入正文 —— 正文会成为 Pr 里的标记名' }, function()
+    if not UI.can_write() then UI.readonly_notify() return end   -- P39：只读拦截
     ask_text('标记正文（会成为 Pr 里的标记名）', '', function(text)
         if text == nil then return end
         add_marker(text)
@@ -5797,10 +5884,14 @@ register({ key = 'Alt+m', name = 'add-prompt', label = '打标记 + 正文',
 end)
 
 for i = 0, 7 do
-    register({ key = 'Ctrl+' .. tostring(i + 1), name = 'color-' .. tostring(i),
+    -- P39：Ctrl+1..8 → Ctrl+0..7（与编辑态 0–7 对齐）；只读下保留键位、拦截 + 提示
+    register({ key = 'Ctrl+' .. tostring(i), name = 'color-' .. tostring(i),
         label = color_name(i), color = i, compact = true,
-        help = string.format('把当前颜色设为 %d（%s）', i, color_name(i)) },
-        function() set_color(i) end)
+        help = string.format('把当前颜色设为 %d（%s）；只读下会被拦截（仅 F10 标记模式可用）', i, color_name(i)) },
+        function()
+            if not UI.can_write() then UI.readonly_notify() return end
+            set_color(i)
+        end)
 end
 
 register({ key = 'Ctrl+l', name = 'toggle-list', label = '标记列表',
@@ -5827,8 +5918,9 @@ register({ key = 'Alt+g', name = 'goto-prompt', label = '按序跳转',
         end)
     end
 end)
-register({ key = 'Alt+e', name = 'edit-nearest', label = '改正文',
+register({ name = 'edit-nearest', label = '改正文', mode_only = true,   -- P39：默认键位清掉（写）
     help = '编辑离播放头最近的标记的正文（默认 ±1 秒内）' }, function()
+    if not UI.can_write() then UI.readonly_notify() return end
     local idx = nearest_index()
     if not idx then notify(string.format('附近 %g 秒内没有标记（当前共 %d 条）', NEAREST_WINDOW, #S.markers)) return end
     ask_text('编辑正文（会成为 Pr 里的标记名）', S.markers[idx].comment or '', function(text)
@@ -5836,8 +5928,11 @@ register({ key = 'Alt+e', name = 'edit-nearest', label = '改正文',
         edit_nearest(text)
     end)
 end)
-register({ key = 'Ctrl+DEL', name = 'delete-nearest', label = '删除标记',
-    help = '删除离播放头最近的标记（默认 ±1 秒内）' }, delete_nearest)
+register({ name = 'delete-nearest', label = '删除标记', mode_only = true,   -- P39：默认键位清掉（写）
+    help = '删除离播放头最近的标记（默认 ±1 秒内）' }, function()
+    if not UI.can_write() then UI.readonly_notify() return end
+    delete_nearest()
+end)
 -- 导出两种：默认覆盖同名文件（好找、不堆积）；Ctrl+Shift+E 带时间戳另存（保留每一次的版本）
 local function export_prompt(stamped)
     ask_text('导出到（回车用默认路径）', default_export_path(stamped), function(text)
@@ -5887,7 +5982,7 @@ register({ key = 'F3', name = 'switch-osd', label = '切换 OSD 样式',
     help = '在「按钮面板」和「Pr 风格控制栏」之间切换（切完立即显示）' }, function() switch_osd_style() end)
 
 register({ key = 'F10', name = 'marker-mode', label = '标记模式',
-    help = '开关标记模式：开启后 M 打标记 / Shift+M 下一个 /\nCtrl+Shift+M 上一个 / Del 删除 / Enter 从入点播放（右下角有小标）' }, function()
+    help = '开关标记模式（默认只读；开启后可写）：M 打标记 / Shift+M 下一个 /\nCtrl+Shift+M 上一个 / Del 删除 / Enter 从入点播放 / I·O 设入出点（右下角有小标）' }, function()
     set_marker_mode()
 end)
 
@@ -5899,15 +5994,24 @@ for _, a in ipairs(ACTIONS) do
     -- 于是面板/帮助渲染连带死掉（用户实测：help=none 之后 F2、F10 都没反应）。
     local bind_key = eff_key(a.name, a.default_key)
     a.bind_key = bind_key
-    a.key = bind_key or '（已禁用）'
+    if bind_key then
+        a.key = bind_key
+    elseif a.mode_only then
+        a.key = '（F10 内）'      -- P39：默认态键位已清掉（写动作只在标记模式 / 面板上）
+    else
+        a.key = '（已禁用）'
+    end
     local ok, err = true, nil
     -- 第 9 条 r46：抓手进行中，任何插件动作键也顺手把抓手放下（"任何按键都能中断"，且不丢这个键原本的功能）
-    if bind_key then
+    if bind_key or a.mode_only then
         local f0 = fn or function() end
-        ok, err = pcall(mp.add_key_binding, bind_key, a.name, function()
+        local h = function()
             if TL.drop then TL.drop('按键') end
             f0()
-        end)
+        end
+        -- mode_only 的写动作没有默认键，但仍要注册「无键绑定名」：面板/控制栏按钮走 script-binding <脚本>/<动作名>
+        if bind_key then ok, err = pcall(mp.add_key_binding, bind_key, a.name, h)
+        else ok, err = pcall(mp.add_key_binding, nil, a.name, h) end
     end
     if not ok then msg.warn(string.format('绑定 %s 失败: %s', tostring(a.key), tostring(err))) end
 end
@@ -5952,7 +6056,8 @@ local function load_ui_state()
         if d.hint_shown ~= nil then UI.hint_shown = d.hint_shown == true end
         if d.help ~= nil then UI.help = d.help == true end
         if d.show_list ~= nil then S.show_list = d.show_list == true end
-        if d.mode ~= nil then UI.mode = d.mode == true end
+        -- P39：不再记忆 UI.mode；改读「启动默认」start_marker_mode（缺省 false = 只读启动）
+        if d.start_marker_mode ~= nil then UI.start_marker_mode = d.start_marker_mode == true end
         -- 上次会话的选择优先；配置里的 panel=yes/no 只在"还没有界面状态文件"时当默认值。
         -- （原来写成"配置写了 panel=yes 就以配置为准"，结果 F2 关掉面板后下次启动又会被强开 ✗）
         if d.panel ~= nil then UI.panel = d.panel == true end
@@ -5979,7 +6084,7 @@ save_ui_state = function()
     -- 三项开关全部落盘：按钮面板 / 帮助浮窗 / 标记列表（外加「首次提示已显示」）
     write_file_atomic(p, json_encode({
         panel = UI.panel, panel_min = UI.panel_min, panel_pos = UI.panel_pos,
-        help = UI.help, show_list = S.show_list, hint_shown = UI.hint_shown, mode = UI.mode,
+        help = UI.help, show_list = S.show_list, hint_shown = UI.hint_shown, start_marker_mode = UI.start_marker_mode,   -- P39：不写 mode
         style = UI.style, bar = UI.bar,
         tl_file = TL.cur_file, tl_t0 = TL.t0, tl_t1 = TL.t1,   -- 第 9 条 r46：时间轴可见范围
     }))
@@ -6013,10 +6118,15 @@ apply_osc_for_style()
 apply_shared_colors()
 msg.info('颜色表来源：' .. COLOR_TABLE_STATE)
 
--- ③标记模式：沿用上次会话的开关（quiet=true，启动时不弹提示；徽标由 time-pos 观察者兜底重绘）
-set_marker_mode(UI.mode == true, true)
-msg.info('标记模式：' .. key_of('marker-mode') .. ' 开关（M 打标记 / Shift+M 下一个 / Ctrl+Shift+M 上一个 / Del 删除 / Enter 从入点播放）'
-    .. '；注意：用户自定义 input.conf 的优先级更高，会盖掉这些裸键')
+-- ③标记模式（P39）：不记忆当次开关；启动默认由 start_marker_mode 决定（false = 只读启动）
+set_marker_mode(UI.start_marker_mode == true, true)
+if not UI.start_marker_mode then
+    notify('只读模式：按 F10 进入标记模式')
+    msg.verbose('只读启动：已 notify「只读模式：按 F10 进入标记模式」')
+end
+msg.info(string.format('标记模式：启动默认 start_marker_mode=%s（%s）；%s 开关（M 打标记 / Shift+M 下一个 / Ctrl+Shift+M 上一个 / Del 删除 / Enter 从入点播放）'
+    .. '；注意：用户自定义 input.conf 的优先级更高，会盖掉这些裸键',
+    tostring(UI.start_marker_mode), UI.start_marker_mode and '标记模式' or '只读', key_of('marker-mode')))
 
 -- 脚本消息（外部工具 / 自动化测试用；与按钮、快捷键走同一批处理函数）
 ----------------------------------------------------------------------
@@ -6067,7 +6177,7 @@ mp.register_script_message('ui-state', function(path)
     local btns = {}
     local minx, miny, maxx, maxy = nil, nil, nil, nil
     for _, b in ipairs(PANEL_BUTTONS) do
-        btns[#btns + 1] = { name = b.name, label = b.label, x = b.x, y = b.y, w = b.w, h = b.h }
+        btns[#btns + 1] = { name = b.name, label = b.label, x = b.x, y = b.y, w = b.w, h = b.h, disabled = b.disabled == true }
         minx = math.min(minx or b.x, b.x)
         miny = math.min(miny or b.y, b.y)
         maxx = math.max(maxx or (b.x + b.w), b.x + b.w)
@@ -6144,7 +6254,11 @@ local function write_key_template()
     L[#L+1] = ''
     L[#L+1] = '# —— 全局快捷键 ——'
     for _, a in ipairs(ACTIONS) do
-        L[#L+1] = string.format('# %-24s = %s', a.name, a.default_key or a.key or '')
+        if a.default_key then
+            L[#L+1] = string.format('# %-24s = %s', a.name, a.default_key)
+        else
+            L[#L+1] = string.format('# %-24s = （默认无键位：仅标记模式 F10 / 面板）', a.name)
+        end
     end
     L[#L+1] = ''
     L[#L+1] = '# —— 标记模式内（先按 F10 打开）——'
@@ -6157,7 +6271,7 @@ local function write_key_template()
         L[#L+1] = string.format('# %-24s = %s', s.name, s.key)
     end
     L[#L+1] = ''
-    L[#L+1] = '# —— 编辑态内（标记模式里按 ENTER 进入）——'
+    L[#L+1] = '# —— 编辑态内（标记模式里双击盾形，或同帧按 M 进入）——'
     for _, s in ipairs(EDIT_KEYS) do
         L[#L+1] = string.format('# %-24s = %s', s.name, s.default_key or s.key)
     end
@@ -6175,7 +6289,7 @@ local function key_effective_map()
         bykey[k] = bykey[k] or {}
         bykey[k][#bykey[k] + 1] = name
     end
-    for _, a in ipairs(ACTIONS) do add(a.name, a.key) end
+    for _, a in ipairs(ACTIONS) do add(a.name, a.bind_key) end   -- P39：用 bind_key（a.key 可能是显示串）
     for _, s in ipairs(MODE_KEYS) do add(s.name, eff_key(s.name, s.default_key or s.key)) end
     for _, s in ipairs(EDIT_KEYS) do add(s.name, eff_key(s.name, s.default_key or s.key)) end
     for _, s in ipairs(TL_KEYS) do add(s.name, eff_key(s.name, s.key)) end      -- 第 9 条 r46
