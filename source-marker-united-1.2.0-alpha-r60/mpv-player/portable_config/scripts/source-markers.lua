@@ -1434,6 +1434,7 @@ local function ask_text(prompt, default, callback)
     end
     if input then
         UI_INPUT_HIDDEN = true                       -- P5-1：让开底部，输入框才看得见
+        if SM_TIP_RESET then SM_TIP_RESET() end      -- P37：输入框打开时 tooltip 也收掉（ask_text 在 UI 局部声明之前 ⇒ 走全局钩子）
         if redraw_ui then redraw_ui() end
         input.get({
             prompt = prompt,
@@ -1726,6 +1727,8 @@ local overlay_help = new_overlay()
 local overlay_panel = new_overlay()
 local overlay_bar = new_overlay()          -- 第 8 条：Pr 风格控制栏
 local overlay_tl = new_overlay()           -- 第 9 条：可缩放时间轴
+UI.overlay_tip = new_overlay()            -- P37：标记悬停 tooltip（后分配 ⇒ 盖在时间轴之上）
+UI.overlay_tip.z = 100                     -- 必须高于时间轴/徽标（实测 z=0 时时间轴深色底把 tooltip 上半截盖掉）
 
 local function osd_size()
     local w, h = 1280, 720
@@ -3144,6 +3147,7 @@ local function render_timeline()
             y_ov = row_ov, h_ov = ov_h, w_l = wl, w_r = wr, wx0 = wx0, wx1 = wx1, cr = crv,
             c_x = c_shown and cx_c or nil, c_w = c_shown and wc or nil,   -- P36：中点播放头时间戳（可点 = goto）
             x_r = xr,   -- P36：右端时间码实际画在哪（可调偏移；点它 = 输入可见范围终点）
+            mh = mh, tick_h2 = tick_h2, mw_mk = mw_mk, tc_sz = tc_sz,   -- P37：盾形命中 / hover tooltip 用
         })
     end
     -- 中间量打进日志（位置类问题只能靠它精确定位，别靠肉眼数像素）
@@ -4697,6 +4701,7 @@ TL.place = function(g)
     else
         mp.set_mouse_area(0, 0, 0, 0, TL_SEC)
         mp.commandv('disable-section', TL_SEC)
+        if UI.tip_reset then UI.tip_reset() end     -- P37：时间轴藏了，tooltip 也收掉
     end
 end
 
@@ -4708,6 +4713,145 @@ TL.ACTIONS = TL_ACTIONS
 TL.STEP = TL_STEP
 end
 tl_init()
+
+
+-- ======================================================================
+-- P37（2027-01-01）标记 hover tooltip —— 规格（Pr 实测，用户 m23726）
+--   · 悬停盾形 → 指针旁 tooltip：第一行 = 正文（comment），第二行 = 时间戳（to_timecode）
+--   · 正文为空 → 只显示时间戳一行
+--   · 有出现延迟：按 Windows MouseHoverTime（本机 400 ms）
+--   · 悬停不改盾形外观（无高亮）；与选中态独立
+--   · 只认盾形本体（上 62% 整宽矩形 + 下 38% 收窄到尖端）；盾形下方刻度带不算
+--   参考截图：docs\R60问题附图（Pr 原样：白底深字小盒，贴在指针旁）
+-- ======================================================================
+UI.tip = { hover = nil, since = 0, token = nil, on = false, mx = 0, my = 0 }
+UI.TIP_DELAY = 0.40
+
+-- 盾形命中：返回 标记, 盾形中心 x（找不到 → nil）。
+-- 重叠：取 |mx − cx| 最近；等距取时间较晚的那条（Pr 口径，与点击共用）。
+UI.marker_shield_hit = function(mx, my)
+    local g = TL.geo
+    if not g or not g.mh or not g.mw_mk or not my then return nil end
+    local top = g.rl_y - g.tick_h2 - g.mh
+    local bot = g.rl_y - g.tick_h2
+    if my < top - 0.5 or my > bot + 0.5 then return nil end
+    local h, w = g.mh, g.mw_mk
+    local u = (my - top) / math.max(1, h)
+    local halfw
+    if u <= 0.62 then halfw = w * 0.5
+    else halfw = w * 0.5 * math.max(0, 1 - (u - 0.62) / 0.38) end
+    local best, bestd, bestx
+    for _, mk in ipairs(S.markers) do
+        if mk.t >= g.t0 - 1e-9 and mk.t <= g.t1 + 1e-9 then
+            local x = g.x0 + (mk.t - g.t0) / math.max(1e-9, g.span) * g.rw
+            if x < g.x0 then x = g.x0 elseif x > g.x1 then x = g.x1 end
+            local cx = math.floor(x) + 0.5
+            local d = math.abs(mx - cx)
+            if d <= halfw + 0.75 then
+                if (not bestd) or d < bestd - 1e-9 or (math.abs(d - bestd) <= 1e-9 and mk.t > best.t) then
+                    best, bestd, bestx = mk, d, cx
+                end
+            end
+        end
+    end
+    return best, bestx
+end
+
+UI.tip_hide = function()
+    if not UI.overlay_tip then return end
+    if UI.tip.on then
+        local w, h = osd_size()
+        set_overlay(UI.overlay_tip, nil, w, h)
+        UI.tip.on = false
+    end
+end
+
+UI.tip_reset = function()
+    UI.tip.hover = nil
+    UI.tip.token = nil
+    UI.tip_hide()
+end
+SM_TIP_RESET = UI.tip_reset     -- 供前面的 ask_text 调用（那里还看不到 local UI）
+
+-- 画 tooltip：白底深字（同 Pr 截图的样子），位置跟鼠标指针（右下偏移，贴边翻转）
+UI.tip_draw = function(mk, mx, my)
+    local w, h = osd_size()
+    local g = TL.geo
+    local fps = (g and g.fps) or get_fps() or 25
+    local size = math.max(12, (g and g.tc_sz) or 18)
+    local txt = {}
+    local cm = trim(tostring(mk.comment or ''))
+    if cm ~= '' then txt[#txt + 1] = cm end
+    txt[#txt + 1] = to_timecode(mk.t, fps)
+    local padX = math.floor(size * 0.7)
+    local padY = math.floor(size * 0.35)
+    local lh = math.floor(size * 1.3)
+    local maxw = 0
+    for _, t in ipairs(txt) do
+        local tw = math.ceil(UI.badge_text_px(t, size) * 1.03)
+        if tw > maxw then maxw = tw end
+    end
+    local bw = maxw + padX * 2
+    local bh = #txt * lh + padY * 2
+    local gap = math.floor(size * 0.8)
+    local x, y = mx + gap, my + gap
+    if x + bw > w - 4 then x = mx - bw - gap end
+    if y + bh > h - 4 then y = my - bh - gap end
+    if x < 4 then x = 4 end
+    if y < 4 then y = 4 end
+    local out = {}
+    out[#out + 1] = rect_line(x, y, bw, bh, '&HFFFFFF&', '00')
+    for i, t in ipairs(txt) do
+        out[#out + 1] = text_line(x + padX, y + padY + (i - 1) * lh, size, '&H262626&', t, nil, '&HFFFFFF&', 0)
+    end
+    set_overlay(UI.overlay_tip, out, w, h)
+    UI.tip.on = true
+    msg.verbose(string.format('tip_draw mk.t=%.3f comment=%s size=%d bw=%d bh=%d at %d,%d', mk.t, tostring(mk.comment), size, bw, bh, x, y))
+end
+
+UI.tip_update = function(mx, my)
+    local tip = UI.tip
+    tip.mx, tip.my = mx, my
+    local g = TL.geo
+    local mk = nil
+    if g and not TL.grab and not UI_INPUT_HIDDEN then
+        mk = UI.marker_shield_hit(mx, my)
+    end
+    if not mk then
+        if tip.hover then tip.hover = nil; tip.token = nil end
+        UI.tip_hide()
+        return
+    end
+    if tip.hover ~= mk then
+        tip.hover = mk
+        tip.since = mp.get_time()
+        tip.token = {}
+        UI.tip_hide()
+        local token = tip.token
+        mp.add_timeout(UI.TIP_DELAY, function()
+            if tip.token ~= token or tip.hover ~= mk then return end
+            if UI_INPUT_HIDDEN or TL.grab or not TL.geo then return end
+            UI.tip_draw(mk, tip.mx, tip.my)
+        end)
+        return
+    end
+    if tip.on then UI.tip_draw(mk, tip.mx, tip.my) end
+end
+
+-- 自动化取证钩子：tl-hover x y（直接喂鼠标坐标）/ tl-hover-at <t>（悬停到时间 t 那条标记的盾形中心）
+mp.register_script_message('tl-hover', function(x, y)
+    UI.tip_update(tonumber(x) or -1, tonumber(y) or -1)
+end)
+mp.register_script_message('tl-hover-at', function(t)
+    local g = TL.geo
+    local tt = tonumber(t)
+    if not g or not tt then return end
+    local x = g.x0 + (tt - g.t0) / math.max(1e-9, g.span) * g.rw
+    local cx = math.floor(x) + 0.5
+    local my = g.rl_y - g.tick_h2 - g.mh * 0.5
+    UI.tip_update(cx, my)
+end)
+
 
 -- 第 9 条：内置 OSC 跟随样式 —— 老样式（按钮面板）要 mpv 自带的底部播放条；
 -- Pr 风格（控制栏 + 时间轴）用我们自己的，就把内置 OSC 关掉。
@@ -5368,8 +5512,10 @@ end
 local hover_pending = false
 local MOUSE_LOG_AT, MOUSE_LAST = 0, { -1, -1 }
 local function on_mouse_pos(_, pos)
-    if (not UI.panel and not UI.bar) or type(pos) ~= 'table' then return end
+    if type(pos) ~= 'table' then return end
     local mx, my = tonumber(pos.x) or 0, tonumber(pos.y) or 0
+    if UI.tip_update then UI.tip_update(mx, my) end     -- P37：悬停标记 tooltip（不需要面板/控制栏在场）
+    if not UI.panel and not UI.bar then return end
     -- 第 9 条 r48-3：拖动中按鼠标跟随。保持抓起时的 (dx,dy) 偏移，面板左上角 = 鼠标 - 偏移；
     -- 位置交给 render_panel 里的 panel_clamp 夹紧 ⇒ 触边后 ⠿ 停住、鼠标继续外走也不再动。
     -- 16 ms 节流：mouse-pos 事件比 60 Hz 密时不必每次都重画 + 重注册 40 个 input section。
