@@ -2778,12 +2778,17 @@ local function tl_metrics()
     local tick_h  = math.max(3, math.floor(5 * s + 0.5))
     local tick_h2 = math.max(6, math.floor(8 * s + 0.5))
     local gap     = math.max(1, math.floor(2 * s + 0.5))
-    local height  = pad + tc_sz + gap + lab_sz + gap + mh + tick_h2 + gap + ov_h + pad
+    -- 用户 2027-01-01：标记往上移、与刻度数字相切（留 1–2 px），下面让出更多空间给播放头
+    -- 标签字形底边实际在 row_lab+lab_sz−4（字号 16 的字形约 13 高）⇒ 行距取负 2 px 才让「字形底 → 标记顶」可见间隙 1 px（用户：1–2 px 相切）
+    local gap_mk  = -math.max(1, math.floor(gap * 0.4 + 0.5))   -- −1 px ⇒ 字形底到标记顶可见间隙 2 px（实测 0px 太贴、4px 太远）
+    -- 刻度带高度（band_h，含标记竖条的长度）；tick_h2 仍是「大刻度线的长度」
+    local band_h  = math.max(tick_h2, math.floor(11 * s + 0.5))
+    local height  = pad + tc_sz + gap + lab_sz + gap_mk + mh + band_h + gap + ov_h + pad
     local x = math.max(8, math.floor((w - width) / 2))
     local y = math.max(8, bm.y - height - math.floor(6 * s + 0.5))
     return { w = w, h = h, scale = s, x = x, y = y, width = width, height = height,
              pad = pad, tc_sz = tc_sz, ov_h = ov_h, cr = crv, lab_sz = lab_sz, mh = mh,
-             tick_h = tick_h, tick_h2 = tick_h2, gap = gap,
+             tick_h = tick_h, tick_h2 = tick_h2, gap = gap, gap_mk = gap_mk, band_h = band_h,
              mw = math.max(5, math.floor(6 * s + 0.5)),                     -- 播放头头型宽
              mw_mk = math.max(4, math.floor(5 * s + 0.5)) }                 -- 标记头型宽（Pr 里标记比播放头瘦一点）
 end
@@ -2810,14 +2815,15 @@ local function render_timeline()
     -- 从上往下：两端时间码 → 刻度标签 → 标记头型 → 刻度尺（基线）→ 概览 ⚪==⚪（Pr 的位置：块的最底部）
     local tc_sz, ov_h, lab_sz = m.tc_sz, m.ov_h, m.lab_sz
     local mh, tick_h, tick_h2, gap = m.mh, m.tick_h, m.tick_h2, m.gap
+    local gap_mk, band_h = m.gap_mk, m.band_h
     local mw, mw_mk = m.mw, m.mw_mk
     local cy = m.y + pad
     local row_tc = cy
     cy = cy + tc_sz + gap
     local row_lab = cy
-    cy = cy + lab_sz + gap
+    cy = cy + lab_sz + gap_mk                  -- 用户 2027-01-01：标记与刻度数字只隔 1–2 px（相切），把空间让给下面
     local row_mk = cy
-    local rl_y = row_mk + mh + tick_h2 - 1     -- 刻度基线：竖条、头型尖端、刻度都落在它上面
+    local rl_y = row_mk + mh + band_h - 1      -- 刻度基线：竖条、头型尖端、刻度都落在它上面
     local row_ov = rl_y + 1 + gap              -- 概览条在基线**下面**（Pr 是这么放的）
     local ph = mh + tick_h2                    -- 播放头头型高度：顶到标记那一行，尖端正好落在基线上
 
@@ -3108,9 +3114,9 @@ local function render_timeline()
                 end
                 -- 中心线取 +0.5：1px 的竖线画在 [cx,cx+1)，中心是 cx+0.5，头型按同一条中心对称
                 local cx = math.floor(x) + 0.5
-                lines[#lines + 1] = poly_line(cx - mw_mk / 2, rl_y - tick_h2 - mh, mw_mk / 20, c, '00',
+                lines[#lines + 1] = poly_line(cx - mw_mk / 2, rl_y - band_h - mh, mw_mk / 20, c, '00',
                     shield_pts(mh, mw_mk))
-                lines[#lines + 1] = rect_line(math.floor(cx), rl_y - tick_h2, 1, tick_h2, c,
+                lines[#lines + 1] = rect_line(math.floor(cx), rl_y - band_h, 1, band_h, c,
                     is_sel and '00' or '70')
             end
         end
@@ -3146,17 +3152,23 @@ local function render_timeline()
     --    在范围外 = 对应边缘画方向小箭头（用户定的）。
     if t then
         if t >= t0 and t <= t1 then
-            if fi then                                     -- 一帧 ≥6px：画出"当前显示帧"那一格
-                local bh = math.max(2, math.floor(tick_h2 / 2))
-                lines[#lines + 1] = rect_line(math.floor(t2x(fi / fps)), rl_y - bh,
-                    math.max(2, math.floor(frame_px)), bh + 1, PL, '00')
-            end
-            -- P37（2027-01-01）Pr 实测口径：Pr 播放头 = 盾形坐在**刻度带里**（尖端落在刻度线），与上方标记盾形不重叠；
-            -- 旧版 ph = mh + tick_h2 太高，把标记盾形整条盖住。
-            -- 用户定稿：高度受刻度带限制（tick_h2=13）⇒ 把播放头**等比例缩小到标记的宽度**（Pr 宽:高 = 19:21）、
-            -- 高 = 宽×21/19 ≈ 9 px（8 宽）→ 顶端落在 rl_y−9 而不是刻度带顶，和标记尖端（rl_y−tick_h2）之间留出空隙、不顶着。
-            local mw_pl = mw_mk
+            -- 播放头尺寸（Pr 宽:高 = 19:21；用户 2027-01-01：比 8×9 再放大一些 ⇒ 宽 = 1.5× 标记宽 = 12、高 = 宽×21/19 = 13）
+            local mw_pl = math.max(6, math.floor(mw_mk * 1.5 + 0.5))
             local ph_pl = math.max(4, math.floor(mw_pl * (21 / 19) + 0.5))
+            if fi then                                     -- 一帧 ≥6px：画出"当前显示帧"那一格
+                -- 用户 2027-01-01：Pr 的这条横条很细 —— 只在盾形**下斜脚的下半段**（斜脚中点 → 尖端）那一小段高度，
+                -- 且**右下角是钝角的楔形**（右端上宽下窄，斜切进去）。旧版 bh = tick_h2/2 几乎和播放头一样高。
+                local taper = ph_pl - math.floor(0.62 * ph_pl + 0.5)      -- 盾形下斜脚高度（0.38×h）
+                local bh = math.max(2, math.floor(taper / 2 + 0.5))       -- 下斜脚的一半高（Pr: 5/21 ≈ 0.24 盾高 → 13×0.24 ≈ 3）
+                local bw = math.max(2, math.floor(frame_px))
+                local bx = math.floor(t2x(fi / fps))
+                local slant = math.max(1, math.floor(bh * 0.6 + 0.5))     -- 右下角斜切量（楔形）
+                lines[#lines + 1] = poly_line(bx, rl_y - bh, 1, PL, '00',
+                    { 0, 0, bw, 0, bw - slant, bh, 0, bh })
+            end
+            -- P37（2027-01-01）Pr 实测口径：播放头 = 盾形坐在刻度带里（尖端落在刻度线），与上方标记盾形不重叠。
+            -- 旧版 ph = mh + tick_h2 太高，把标记盾形整条盖住。刻度带已加高到 band_h=18 ⇒ 13 高播放头顶 = rl_y−13 = 777，
+            -- 标记尖 = rl_y−band_h = 772 ⇒ 中间留 5 px 空隙（不顶着）。
             lines[#lines + 1] = poly_line(cx_pl - mw_pl / 2, rl_y - ph_pl, mw_pl / 20, PL, '00',
                 shield_pts(ph_pl, mw_pl))
         elseif t < t0 then
@@ -3177,7 +3189,7 @@ local function render_timeline()
             y_ov = row_ov, h_ov = ov_h, w_l = wl, w_r = wr, wx0 = wx0, wx1 = wx1, cr = crv,
             c_x = c_shown and cx_c or nil, c_w = c_shown and wc or nil,   -- P36：中点播放头时间戳（可点 = goto）
             x_r = xr,   -- P36：右端时间码实际画在哪（可调偏移；点它 = 输入可见范围终点）
-            mh = mh, tick_h2 = tick_h2, mw_mk = mw_mk, tc_sz = tc_sz,   -- P37：盾形命中 / hover tooltip 用
+            mh = mh, tick_h2 = tick_h2, band = band_h, mw_mk = mw_mk, tc_sz = tc_sz,   -- P37：盾形命中 / hover tooltip 用（band = 刻度带高）
         })
     end
     -- 中间量打进日志（位置类问题只能靠它精确定位，别靠肉眼数像素）
@@ -4783,8 +4795,9 @@ UI.TIP_DELAY = 0.40
 UI.marker_shield_hit = function(mx, my)
     local g = TL.geo
     if not g or not g.mh or not g.mw_mk or not my then return nil end
-    local top = g.rl_y - g.tick_h2 - g.mh
-    local bot = g.rl_y - g.tick_h2
+    local band = g.band or g.tick_h2
+    local top = g.rl_y - band - g.mh
+    local bot = g.rl_y - band
     if my < top - 0.5 or my > bot + 0.5 then return nil end
     local h, w = g.mh, g.mw_mk
     local u = (my - top) / math.max(1, h)
@@ -4914,7 +4927,7 @@ mp.register_script_message('tl-hover-at', function(t)
     if not g or not tt then return end
     local x = g.x0 + (tt - g.t0) / math.max(1e-9, g.span) * g.rw
     local cx = math.floor(x) + 0.5
-    local my = g.rl_y - g.tick_h2 - g.mh * 0.5
+    local my = g.rl_y - (g.band or g.tick_h2) - g.mh * 0.5
     UI.tip_update(cx, my)
 end)
 
@@ -4925,7 +4938,7 @@ mp.register_script_message('tl-hit-at', function(t, dx, dy)
     if not g or not tt then return end
     local x = g.x0 + (tt - g.t0) / math.max(1e-9, g.span) * g.rw
     local cx = math.floor(x) + 0.5 + (tonumber(dx) or 0)
-    local my = g.rl_y - g.tick_h2 - g.mh * 0.5 + (tonumber(dy) or 0)
+    local my = g.rl_y - (g.band or g.tick_h2) - g.mh * 0.5 + (tonumber(dy) or 0)
     if TL.click then TL.click(cx, my) end
 end)
 -- P37 取证钩子：tl-sel —— 打一行当前选中 / 播放头 / 模式 / 编辑态状态
