@@ -105,6 +105,9 @@ local o = {
     tl_tc_mid_dx = 14,         -- P36 外观调参：中点播放头时间戳的 x 偏移（px，正 = 右移；0 = 居中公式原值）—— 2026-12-28 用户滑块定稿 14
     tl_tc_right_dx = 28,       -- P36 外观调参：右端时间码的 x 偏移（px，正 = 右移；0 = 贴右公式原值）—— 2026-12-28 用户滑块定稿 28
     tl_edge_tol = 6,           -- 第 9 条：抓着的环顶住轨道端点之后，鼠标还得沿外推方向再走这么多**像素**才放下（0 = 贴住后下一帧就放）
+    tl_dbl_s = 0.30,           -- P37（2027-01-01 用户 m24307）：双击时间阈值（秒，第一击按下 → 第二击按下）。
+                               --   Pr 实测边界 ≈0.475（它用系统 DoubleClickTime 500 ms）；典型双击间隔 ≈150 ms ⇒ 阈值取 2× 左右 = 0.30
+    tl_dbl_px = 2,             -- P37：双击空间容差（px）。Pr 实测 ±1；这里放宽 1 px ⇒ ±2（旧值 ±14 太松，是「太灵敏」的来源）
 tl_grab_feel = 'mouse',    -- 第 9 条：拖圆缩放手感 mouse（抓哪端动哪端、另一端钉死，默认）| pr（两阶段：缩=远端动、放=被抓端动；跨度缩到 2×(播放头−近端) 以下会改成以播放头对称 ⇒ 钉住端漂移，用户上机否决）
 }
 opts.read_options(o, 'source-markers')
@@ -4546,7 +4549,11 @@ local function tl_click(fx, fy, forced_dbl)
         mx, my = p.x, p.y
     end
     local now = mp.get_time()
-    local dbl = forced_dbl or ((now - TL_LAST.t < 0.40) and math.abs(mx - TL_LAST.x) <= 14)
+    -- P37（用户 m24307）：双击阈值 —— 时间 0.40 → 0.30 s（典型双击间隔 ≈150 ms，阈值取约 2×；仍严于 Pr ≈0.475）；
+    -- 空间 14 → 2 px（Pr 实测 ±1，放宽 1 px）。两处共享同一判定（盾形双击进编辑 / 概览条双击回整片）
+    local dbl_s  = tonumber(o.tl_dbl_s) or 0.30
+    local dbl_px = tonumber(o.tl_dbl_px) or 2
+    local dbl = forced_dbl or ((now - TL_LAST.t < dbl_s) and math.abs(mx - TL_LAST.x) <= dbl_px)
     local prev_mk = TL_LAST.mk                         -- P37：上一击命中的标记（双击要同一盾形）
     TL_LAST.t, TL_LAST.x = (dbl and -10 or now), mx     -- 真双击事件来了就把计时器清零，别触发两次
     TL_LAST.mk = nil
