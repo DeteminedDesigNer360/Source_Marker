@@ -2982,7 +2982,7 @@ local function render_timeline()
     if t and t >= t0 and t <= t1 then
         local xpl = math.max(x0, math.min(x1, t2x(pl_t or t)))
         cx_pl = math.floor(xpl) + 0.5               -- 1px 竖线画在 [cx,cx+1)，中心是 cx+0.5
-        lines[#lines + 1] = rect_line(math.floor(cx_pl), row_lab, 1, rl_y - row_lab + 1, PL, '30')
+        -- P37（2027-01-01）Pr 实测：Pr 的播放头只有盾形（坐在刻度带里），**没有**贯穿竖线 ⇒ 不再画 ⑥a 的竖线
     end
 
     -- ③ 刻度尺：步长只走"典型值"（半固定 —— 缩放时换档，格子形态不变）
@@ -3077,18 +3077,41 @@ local function render_timeline()
     end
 
     -- ④ 标记（彩色盾形头，比播放头**瘦**一点 —— Pr 里两者接近，标记窄一些；同一像素只画一个）
-    local last_x = -999
+    -- P37（2027-01-01）选中态：点盾形选中一条后 —— 选中者最后画（浮最上层）、它的竖线满不透明（alpha 00），
+    -- 其余标记的盾形亮度降一档（RGB×0.55，竖线仍 '70'）。选中对象若已不在 S.markers 里（删除/换文件）自动作废。
+    local sel = UI.tl_sel
+    if sel then
+        local alive = false
+        for _, mm in ipairs(S.markers) do
+            if mm == sel then alive = true break end
+        end
+        if not alive then UI.tl_sel = nil; sel = nil end
+    end
+    local order = {}
     for _, mk in ipairs(S.markers) do
+        if not (sel and mk == sel) then order[#order + 1] = mk end
+    end
+    if sel then order[#order + 1] = sel end      -- 选中者放最后 ⇒ 盖在别的盾形上
+    local last_x = -999
+    for _, mk in ipairs(order) do
         if mk.t >= t0 and mk.t <= t1 then
             local x = t2x(mk.t)
-            if x - last_x >= 2 then
-                last_x = x
+            local is_sel = (sel ~= nil and mk == sel)
+            if is_sel or (x - last_x >= 2) then
+                if not is_sel then last_x = x end
                 local c = ass_color(mk.color or 0)
+                if sel and not is_sel then
+                    local rc = COLORS[mk.color or 0] or COLORS[1]
+                    c = string.format('&H%02X%02X%02X&',
+                        math.floor(rc.rgb[3] * 0.55 + 0.5), math.floor(rc.rgb[2] * 0.55 + 0.5),
+                        math.floor(rc.rgb[1] * 0.55 + 0.5))
+                end
                 -- 中心线取 +0.5：1px 的竖线画在 [cx,cx+1)，中心是 cx+0.5，头型按同一条中心对称
                 local cx = math.floor(x) + 0.5
                 lines[#lines + 1] = poly_line(cx - mw_mk / 2, rl_y - tick_h2 - mh, mw_mk / 20, c, '00',
                     shield_pts(mh, mw_mk))
-                lines[#lines + 1] = rect_line(math.floor(cx), rl_y - tick_h2, 1, tick_h2, c, '70')
+                lines[#lines + 1] = rect_line(math.floor(cx), rl_y - tick_h2, 1, tick_h2, c,
+                    is_sel and '00' or '70')
             end
         end
     end
@@ -3128,7 +3151,14 @@ local function render_timeline()
                 lines[#lines + 1] = rect_line(math.floor(t2x(fi / fps)), rl_y - bh,
                     math.max(2, math.floor(frame_px)), bh + 1, PL, '00')
             end
-            lines[#lines + 1] = poly_line(cx_pl - mw / 2, rl_y - ph, mw / 20, PL, '00', shield_pts(ph, mw))
+            -- P37（2027-01-01）Pr 实测口径：Pr 播放头 = 盾形坐在**刻度带里**（尖端落在刻度线），与上方标记盾形不重叠；
+            -- 旧版 ph = mh + tick_h2 太高，把标记盾形整条盖住。
+            -- 用户定稿：高度受刻度带限制（tick_h2=13）⇒ 把播放头**等比例缩小到标记的宽度**（Pr 宽:高 = 19:21）、
+            -- 高 = 宽×21/19 ≈ 9 px（8 宽）→ 顶端落在 rl_y−9 而不是刻度带顶，和标记尖端（rl_y−tick_h2）之间留出空隙、不顶着。
+            local mw_pl = mw_mk
+            local ph_pl = math.max(4, math.floor(mw_pl * (21 / 19) + 0.5))
+            lines[#lines + 1] = poly_line(cx_pl - mw_pl / 2, rl_y - ph_pl, mw_pl / 20, PL, '00',
+                shield_pts(ph_pl, mw_pl))
         elseif t < t0 then
             lines[#lines + 1] = poly_line(x0 + 2, rl_y - ph, ph / 20, PL, '20',
                 { 20, 0, 0, 10, 20, 20 })
@@ -4493,7 +4523,9 @@ local function tl_click(fx, fy, forced_dbl)
     end
     local now = mp.get_time()
     local dbl = forced_dbl or ((now - TL_LAST.t < 0.40) and math.abs(mx - TL_LAST.x) <= 14)
+    local prev_mk = TL_LAST.mk                         -- P37：上一击命中的标记（双击要同一盾形）
     TL_LAST.t, TL_LAST.x = (dbl and -10 or now), mx     -- 真双击事件来了就把计时器清零，别触发两次
+    TL_LAST.mk = nil
     -- 双击回整片**只认概览条**（用户 m03995）：第二下落在概览条那一行才算。
     -- 这里**不要求"第一下已经抓起"**：第一下若没抓起（命中判空、落点取整到条外一点），
     -- 第二轮仍带着 dbl=true 走到这里，照样回整片（用户 m04848 报的"双击失效"）。
@@ -4566,6 +4598,24 @@ local function tl_click(fx, fy, forced_dbl)
     --    却仍 <= rl_y+1，于是点圆的上 1/3 会被这里当成"点刻度带"直接跳走 —— 圆看着缺一块点不中。
     -- 双击回整片只在概览条上（用户 m03995：以前整条时间轴都能触发，容易误触）
     if my >= g.y_lab - 2 and my <= math.min(g.rl_y + 1, g.y_ov - (g.cr or 4) - 2) then
+        -- P37（2027-01-01）：先看是否点中标记盾形（只认盾形本体；盾形下方的刻度带仍走普通 seek）
+        --   · 单击盾形 → 选中该标记（竖线满不透明、其他盾形降一档、浮最上层）+ 帧精确跳转
+        --   · 双击同一盾形 → 进编辑态（UI.mode 未开时静默开）
+        --   · 点刻度带空白 → 退出选中 + 普通 seek
+        --   · 点另一个标记 → 选中转移
+        local mk = nil
+        if UI.marker_shield_hit then mk = UI.marker_shield_hit(mx, my) end
+        if mk then
+            if dbl and prev_mk == mk and UI.tl_marker_dbl then
+                UI.tl_marker_dbl(mk)
+                return
+            end
+            TL_LAST.mk = mk
+            if UI.tl_marker_select then UI.tl_marker_select(mk) end
+            seek_frame(mk.t, '点击标记盾形')
+            return
+        end
+        if UI.tl_marker_clear then UI.tl_marker_clear() end
         seek_frame(g.t0 + (mx - g.x0) / math.max(1, g.rw) * g.span, '点击刻度带')
         return
     end
@@ -4711,6 +4761,7 @@ TL.set_range, TL.min_span, TL.clamp_range = tl_set_range, tl_min_span, tl_clamp_
 TL.follow = tl_play_follow_check
 TL.ACTIONS = TL_ACTIONS
 TL.STEP = TL_STEP
+TL.click = tl_click        -- P37：取证钩子 tl-hit-at 要走同一个点击分派（tl_click 是 tl_init 里的 local）
 end
 tl_init()
 
@@ -4740,6 +4791,18 @@ UI.marker_shield_hit = function(mx, my)
     local halfw
     if u <= 0.62 then halfw = w * 0.5
     else halfw = w * 0.5 * math.max(0, 1 - (u - 0.62) / 0.38) end
+    -- P37：选中者浮最上层 —— 点在它的盾形内就归它（不再和别的比距离）
+    local sel = UI.tl_sel
+    if sel then
+        for _, mk in ipairs(S.markers) do
+            if mk == sel and mk.t >= g.t0 - 1e-9 and mk.t <= g.t1 + 1e-9 then
+                local x = g.x0 + (mk.t - g.t0) / math.max(1e-9, g.span) * g.rw
+                if x < g.x0 then x = g.x0 elseif x > g.x1 then x = g.x1 end
+                local cx = math.floor(x) + 0.5
+                if math.abs(mx - cx) <= halfw + 0.75 then return mk, cx end
+            end
+        end
+    end
     local best, bestd, bestx
     for _, mk in ipairs(S.markers) do
         if mk.t >= g.t0 - 1e-9 and mk.t <= g.t1 + 1e-9 then
@@ -4853,6 +4916,25 @@ mp.register_script_message('tl-hover-at', function(t)
     local cx = math.floor(x) + 0.5
     local my = g.rl_y - g.tick_h2 - g.mh * 0.5
     UI.tip_update(cx, my)
+end)
+
+-- P37 取证钩子：tl-hit-at <t> [dx] [dy] —— 在时间 t 的盾形中心（可加偏移）模拟一次点击
+mp.register_script_message('tl-hit-at', function(t, dx, dy)
+    local g = TL.geo
+    local tt = tonumber(t)
+    if not g or not tt then return end
+    local x = g.x0 + (tt - g.t0) / math.max(1e-9, g.span) * g.rw
+    local cx = math.floor(x) + 0.5 + (tonumber(dx) or 0)
+    local my = g.rl_y - g.tick_h2 - g.mh * 0.5 + (tonumber(dy) or 0)
+    if TL.click then TL.click(cx, my) end
+end)
+-- P37 取证钩子：tl-sel —— 打一行当前选中 / 播放头 / 模式 / 编辑态状态
+mp.register_script_message('tl-sel', function()
+    local sel = UI.tl_sel
+    local ht = head_time()
+    log('时间轴·状态：sel=%s head=%.3f（帧 %s）mode=%s edit=%s',
+        sel and string.format('t=%.3f', sel.t) or '无', tonumber(ht) or -1,
+        tostring(frame_of(ht)), tostring(UI.mode), UI.edit and string.format('t=%.3f', UI.edit.t) or '无')
 end)
 
 
@@ -5498,6 +5580,31 @@ local function add_or_edit()
         set_marker_mode(true, true)      -- 编辑态要靠标记模式的键位接管（quiet：下面统一提示）
     end
     edit_enter_marker(m)
+end
+
+-- P37（2027-01-01）时间轴标记的选中态 / 双击进编辑。
+-- tl_click 定义在前面（那时 edit_enter_marker / set_marker_mode 还没定义）⇒ 通过 UI.* 间接调用。
+UI.tl_marker_select = function(mk)
+    UI.tl_sel = mk
+    log('时间轴·点击标记盾形 → 选中 t=%.3f（帧 %s）', mk.t, tostring(frame_of(mk.t)))
+end
+UI.tl_marker_clear = function()
+    if UI.tl_sel then
+        log('时间轴·点刻度带空白 → 取消选中 t=%.3f', UI.tl_sel.t)
+        UI.tl_sel = nil
+    end
+end
+UI.tl_marker_dbl = function(mk)
+    UI.tl_sel = mk
+    if UI.edit == mk then
+        notify('已经在编辑这一条：ESC 完成')
+        return
+    end
+    local was_mode = UI.mode
+    if not UI.mode then set_marker_mode(true, true) end     -- Pr 口径：静默开标记模式
+    edit_enter_marker(mk)
+    log('时间轴·双击标记盾形 → 进编辑态 t=%.3f（静默开标记模式=%s）', mk.t, tostring(not was_mode))
+    render_timeline()
 end
 
 
@@ -6221,6 +6328,15 @@ mp.observe_property('time-pos', 'number', function()
     local now = os.clock()
     if now - last_tl_at < 0.05 then return end      -- 20 Hz：播放头走起来更顺（原 10 Hz 看着像卡）
     last_tl_at = now
+    -- P37（2027-01-01）：播放头偏离选中标记（帧号不同）→ 自动取消选中
+    if UI.tl_sel then
+        local hf = frame_of(head_time())
+        local mf = frame_of(UI.tl_sel.t)
+        if hf and mf and hf ~= mf then
+            log('时间轴·播放头偏离选中标记（帧 %d ≠ %d）→ 自动取消选中', hf, mf)
+            UI.tl_sel = nil
+        end
+    end
     render_timeline()
 end)
 
