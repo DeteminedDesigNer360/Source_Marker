@@ -4778,22 +4778,25 @@ UI.tip_draw = function(mk, mx, my)
     local w, h = osd_size()
     local g = TL.geo
     local fps = (g and g.fps) or get_fps() or 25
-    local size = math.max(12, (g and g.tc_sz) or 18)
+    -- 用户 m23929：字号再小一档、字体周围空白收紧（原：size=tc_sz 18、padX=0.7s、padY=0.35s、lh=1.3s → 白盒 112×58）
+    local base_sz = (g and g.tc_sz) or 18
+    local size = math.max(11, math.floor(base_sz * 0.78))
     local txt = {}
     local cm = trim(tostring(mk.comment or ''))
     if cm ~= '' then txt[#txt + 1] = cm end
     txt[#txt + 1] = to_timecode(mk.t, fps)
-    local padX = math.floor(size * 0.7)
-    local padY = math.floor(size * 0.35)
-    local lh = math.floor(size * 1.3)
+    -- 用户 m23929 二轮：留白再收紧（14 号字：padX 6→4、padY 2→1、行高 17→15）
+    local padX = math.max(2, math.floor(size * 0.3))
+    local padY = math.max(1, math.floor(size * 0.1))
+    local lh = math.floor(size * 1.1)
     local maxw = 0
     for _, t in ipairs(txt) do
-        local tw = math.ceil(UI.badge_text_px(t, size) * 1.03)
+        local tw = math.ceil(UI.badge_text_px(t, size))
         if tw > maxw then maxw = tw end
     end
     local bw = maxw + padX * 2
     local bh = #txt * lh + padY * 2
-    local gap = math.floor(size * 0.8)
+    local gap = math.floor(size * 0.7)
     local x, y = mx + gap, my + gap
     if x + bw > w - 4 then x = mx - bw - gap end
     if y + bh > h - 4 then y = my - bh - gap end
