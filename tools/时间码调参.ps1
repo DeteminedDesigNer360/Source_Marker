@@ -25,7 +25,7 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
-$pkg  = Join-Path $root 'source-marker-united-1.2.0-alpha-r60\mpv-player'
+$pkg  = Join-Path $root 'source-marker-united-1.2.0-alpha-r61\mpv-player'
 $mpv  = Join-Path $pkg 'mpv.exe'
 if (-not (Test-Path -LiteralPath $mpv)) { throw "找不到 mpv：$mpv" }
 if (-not $Clip) {
