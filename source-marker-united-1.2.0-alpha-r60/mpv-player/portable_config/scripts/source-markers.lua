@@ -3153,9 +3153,9 @@ local function render_timeline()
     if t then
         if t >= t0 and t <= t1 then
             -- 播放头尺寸（Pr 宽:高 = 19:21）
-            -- 用户 2027-01-01 第一次：放大（8×9 → 12×13）；第二次：x 宽度略微改小 ⇒ 宽 = 1.375× 标记宽 = 11、高 = 宽×21/19 = 12
+            -- 用户 2027-01-01 第一次：放大（8×9 → 12×13）；第二次：只调 x 宽度（y 高度不动）⇒ 宽 = 1.375× 标记宽 = 11、高仍 13（按 1.5× 标记宽 × 21/19 得）
             local mw_pl = math.max(6, math.floor(mw_mk * 1.375 + 0.5))
-            local ph_pl = math.max(4, math.floor(mw_pl * (21 / 19) + 0.5))
+            local ph_pl = math.max(4, math.floor(mw_mk * 1.5 * (21 / 19) + 0.5))
             if fi then                                     -- 一帧 ≥6px：画出"当前显示帧"那一格
                 -- 用户 2027-01-01：Pr 的这条横条很细 —— 只在盾形**下斜脚的下半段**（斜脚中点 → 尖端）那一小段高度，
                 -- 且**右下角是钝角的楔形**（右端上宽下窄，斜切进去）。旧版 bh = tick_h2/2 几乎和播放头一样高。
@@ -3175,8 +3175,13 @@ local function render_timeline()
             -- P37 外观调整 4（用户 m24235）：Pr 实测播放头尖端有一条**纯黑 2 px 缺口**（`reference\Frame_zoom.png` 第 41-42 列，
             -- rows 46..50 = 盾形斜脚起点 → 尖端；`Pr源监视器.png` 同）—— 那是刻度线画在播放头**上面**盖出来的。
             -- 我们刻度在 ③ 段已画完（会被播放头盖住）⇒ 这里在播放头之后补画同一条黑缺口（颜色实测 (0,0,0)）。
+            -- 缺口宽度按**窗口高度**自适应（用户 m24235：小窗口下固定 2px 显得太粗）
+            -- 参考窗高 1080 → 2.4 px：1600×900 → 2 px（`floor(900/1080*2.4+0.5)=2`）；800×450 → 1 px；1440 → 3 px
+            -- 上限：不超过播放头宽 −2（免得比盾形还宽）
             local ty = math.floor(0.62 * ph_pl + 0.5)               -- 斜脚起点（相对盾顶）
-            lines[#lines + 1] = rect_line(math.floor(cx_pl - 1), rl_y - ph_pl + ty, 2, ph_pl - ty, '&H000000&', '00')
+            local nw = math.max(1, math.floor((m.h or 900) / 1080 * 2.4 + 0.5))
+            if nw > mw_pl - 2 then nw = math.max(1, mw_pl - 2) end
+            lines[#lines + 1] = rect_line(math.floor(cx_pl - nw / 2), rl_y - ph_pl + ty, nw, ph_pl - ty, '&H000000&', '00')
         elseif t < t0 then
             lines[#lines + 1] = poly_line(x0 + 2, rl_y - ph, ph / 20, PL, '20',
                 { 20, 0, 0, 10, 20, 20 })
