@@ -4557,7 +4557,14 @@ local function tl_page(g, dir)
     local w  = u ^ TL.bar_pow(dur)
     local kk = TL.bar_k(u, dur)
     if not (kk and kk > 0) then return end
-    local dz = 0.583 * (w ^ 1.73)          -- Pr 实测（30 min 素材 10 档）拟合
+    -- 2027-01-01 方案 A（用户 m25241）：不再用只对 30 min 的拟合 0.583·w^1.73，改成跨片长统一规律
+    --   Pr 实测（30 s / 30 min / 1 h）：从全片起第 n 次 '=' 后的一页位移 = (rw − W)/(2^n − 1)。
+    --   mpv 没有档位序号 n ⇒ 用 n_eff = log2(dur/span) = −log2(u)（跨度每减半 = 一档），
+    --   f = 1/(2^n_eff − 1)，归一化位移 dz = f·(1 − w)（等价 (rw−W)/(2^n_eff−1)）。
+    local n_eff = -math.log(u) / math.log(2)
+    if n_eff < 1 then n_eff = 1 end
+    local f = 1 / (2 ^ n_eff - 1)
+    local dz = f * (1 - w)
     local zc = 0.5 + (c - 0.5) * kk
     local znew = zc + (dir > 0 and dz or -dz)
     local zlo, zhi = w / 2, 1 - w / 2
