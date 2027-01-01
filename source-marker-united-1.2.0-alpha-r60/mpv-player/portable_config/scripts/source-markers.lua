@@ -2852,7 +2852,7 @@ local function render_timeline()
     local c_shown = (cx_c >= x0 + wl + 6) and (cx_c + wc <= xr - 6)
     if c_shown then
         -- 2027-01-01（用户）：中点的描边也用同一个蓝（\3c 同 \1c）⇒ 描边把笔画加粗成 Pr 那种'粗体蓝字'的感觉；两端仍黑描边
-        lines[#lines + 1] = text_line(cx_c, row_tc, tc_sz, '&HEB8C2D&', ctxt, nil, '&HEB8C2D&', 1)
+        lines[#lines + 1] = text_line(cx_c, row_tc, tc_sz, '&HEB8C2D&', ctxt, nil, '&HEB8C2D&', 0.5)
     end
 
     -- ② 概览 ⚪==⚪（在刻度基线**下面**）：深色轨道 = 整片可滑动范围，亮段 = 当前可见范围，两端各一个圆
