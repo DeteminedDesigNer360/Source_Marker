@@ -3152,8 +3152,9 @@ local function render_timeline()
     --    在范围外 = 对应边缘画方向小箭头（用户定的）。
     if t then
         if t >= t0 and t <= t1 then
-            -- 播放头尺寸（Pr 宽:高 = 19:21；用户 2027-01-01：比 8×9 再放大一些 ⇒ 宽 = 1.5× 标记宽 = 12、高 = 宽×21/19 = 13）
-            local mw_pl = math.max(6, math.floor(mw_mk * 1.5 + 0.5))
+            -- 播放头尺寸（Pr 宽:高 = 19:21）
+            -- 用户 2027-01-01 第一次：放大（8×9 → 12×13）；第二次：x 宽度略微改小 ⇒ 宽 = 1.375× 标记宽 = 11、高 = 宽×21/19 = 12
+            local mw_pl = math.max(6, math.floor(mw_mk * 1.375 + 0.5))
             local ph_pl = math.max(4, math.floor(mw_pl * (21 / 19) + 0.5))
             if fi then                                     -- 一帧 ≥6px：画出"当前显示帧"那一格
                 -- 用户 2027-01-01：Pr 的这条横条很细 —— 只在盾形**下斜脚的下半段**（斜脚中点 → 尖端）那一小段高度，
@@ -3171,6 +3172,11 @@ local function render_timeline()
             -- 标记尖 = rl_y−band_h = 772 ⇒ 中间留 5 px 空隙（不顶着）。
             lines[#lines + 1] = poly_line(cx_pl - mw_pl / 2, rl_y - ph_pl, mw_pl / 20, PL, '00',
                 shield_pts(ph_pl, mw_pl))
+            -- P37 外观调整 4（用户 m24235）：Pr 实测播放头尖端有一条**纯黑 2 px 缺口**（`reference\Frame_zoom.png` 第 41-42 列，
+            -- rows 46..50 = 盾形斜脚起点 → 尖端；`Pr源监视器.png` 同）—— 那是刻度线画在播放头**上面**盖出来的。
+            -- 我们刻度在 ③ 段已画完（会被播放头盖住）⇒ 这里在播放头之后补画同一条黑缺口（颜色实测 (0,0,0)）。
+            local ty = math.floor(0.62 * ph_pl + 0.5)               -- 斜脚起点（相对盾顶）
+            lines[#lines + 1] = rect_line(math.floor(cx_pl - 1), rl_y - ph_pl + ty, 2, ph_pl - ty, '&H000000&', '00')
         elseif t < t0 then
             lines[#lines + 1] = poly_line(x0 + 2, rl_y - ph, ph / 20, PL, '20',
                 { 20, 0, 0, 10, 20, 20 })
