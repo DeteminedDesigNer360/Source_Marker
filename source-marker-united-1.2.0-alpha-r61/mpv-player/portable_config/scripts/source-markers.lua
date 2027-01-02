@@ -112,6 +112,7 @@ local o = {
     tl_dbl_s = 0.30,           -- P37（2027-01-01 用户 m24307）：双击时间阈值（秒，第一击按下 → 第二击按下）。
                                --   Pr 实测边界 ≈0.475（它用系统 DoubleClickTime 500 ms）；典型双击间隔 ≈150 ms ⇒ 阈值取 2× 左右 = 0.30
     tl_dbl_px = 2,             -- P37：双击空间容差（px）。Pr 实测 ±1；这里放宽 1 px ⇒ ±2（旧值 ±14 太松，是「太灵敏」的来源）
+altfix_off = false,           -- 调试：altfix_off=yes 时不安装 WndProc 子类化（对照实验用）
 tl_grab_feel = 'mouse',    -- 第 9 条：拖圆缩放手感 mouse（抓哪端动哪端、另一端钉死，默认）| pr（两阶段：缩=远端动、放=被抓端动；跨度缩到 2×(播放头−近端) 以下会改成以播放头对称 ⇒ 钉住端漂移，用户上机否决）
 }
 opts.read_options(o, 'source-markers')
@@ -2525,7 +2526,10 @@ UI.panel_draw = function(cfg, left, top)
     lines[#lines + 1] = UI.text_line(x, y + pad, size,
         drag and '&HFFD050&' or '&H4DE0FF&', title_txt, true)
     x = x + title_w + gap
-    UI.panel_place(cfg, lines, buttons, cfg.row_title, y, x)   -- 标题行右侧：? ↶ ↷ 💾 × −
+    if not drag then
+        -- P41（用户反馈）：移动面板时把「?」及其后的按钮全部移除，只留 ⠿ + 拖动提示
+        UI.panel_place(cfg, lines, buttons, cfg.row_title, y, x)   -- 标题行右侧：? ↶ ↷ 💾 × −
+    end
     y = y + bh + gap
 
     local sw_dis = UI.panel_drag or (not UI.can_write())
@@ -6428,8 +6432,46 @@ UI.goto_keys = {
     { key = 'ESC',    name = 'goto-list-cancel' },
     { key = 'WHEEL_UP',   name = 'goto-list-wheelup' },
     { key = 'WHEEL_DOWN', name = 'goto-list-wheeldown' },
-    { key = '/',    name = 'goto-list-search' },
 }
+
+-- P44（2027-01-02 改）：直接打字就过滤（像 mpv 自带 input.select 那样）——
+--   列表打开期间，给可打印 ASCII 字符各绑一个无键名的 key binding（mpv 键位优先于内置默认键），
+--   按到就把字符追加进 filter；BACKSPACE 删末字符。关闭时全部 remove。
+UI.goto_char_keys = {}
+UI.goto_append = function(ch)
+    local gl = UI.goto_list
+    if not gl then return end
+    gl.filter = tostring(gl.filter or '') .. ch
+    gl.sel, gl.top = 1, 1
+    UI.goto_render()
+end
+UI.goto_backspace = function()
+    local gl = UI.goto_list
+    if not gl then return end
+    gl.filter = tostring(gl.filter or ''):gsub('[%z\1-\127\194-\244][\128-\191]*$', '')
+    gl.sel, gl.top = 1, 1
+    UI.goto_render()
+end
+UI.goto_bind_chars = function()
+    UI.goto_unbind_chars()
+    local chars = {}
+    for c = 33, 126 do chars[#chars + 1] = string.char(c) end
+    chars[#chars + 1] = ' '
+    for _, ch in ipairs(chars) do
+        local key = (ch == ' ') and 'SPACE' or ch
+        local nm = 'goto-ch-' .. string.format('%02x', string.byte(ch))
+        if pcall(mp.add_key_binding, key, nm, function() UI.goto_append(ch) end) then
+            UI.goto_char_keys[#UI.goto_char_keys + 1] = nm
+        end
+    end
+    if pcall(mp.add_key_binding, 'BS', 'goto-ch-bs', function() UI.goto_backspace() end) then   -- mpv 键名是 BS（BACKSPACE 不是合法键名）
+        UI.goto_char_keys[#UI.goto_char_keys + 1] = 'goto-ch-bs'
+    end
+end
+UI.goto_unbind_chars = function()
+    for _, nm in ipairs(UI.goto_char_keys or {}) do pcall(mp.remove_key_binding, nm) end
+    UI.goto_char_keys = {}
+end
 
 UI.goto_page = function()
     local _, h = osd_size()
@@ -6475,25 +6517,31 @@ UI.goto_render = function()
     if top > math.max(1, vn - rpp + 1) then top = math.max(1, vn - rpp + 1) end
     UI.goto_list.sel, UI.goto_list.top = sel, top
     local fps = get_fps() or 25
-    local rows = {}
-    local maxw = 0
+    -- P44（反馈）：宽度按「全部标记里最长的一行」定，不足默认宽时用默认宽 → 翻页不再横跳
     local idxw = 0
+    local maxw = 0
+    for i = 1, n do
+        local m = S.markers[i]
+        local iw = math.ceil(UI.badge_text_px(tostring(i), size))
+        if iw > idxw then idxw = iw end
+        local wpx = iw + 8 + UI.label_px(to_timecode(m.t, fps) .. '   ' .. tostring(m.comment or ''), size)
+        if wpx > maxw then maxw = wpx end
+    end
+    local rows = {}
     for j = top, math.min(vn, top + rpp - 1) do
         local i = view[j]
         local m = S.markers[i]
         local idx_s = tostring(i)
         local rest = to_timecode(m.t, fps) .. '   ' .. tostring(m.comment or '')
         local iw = math.ceil(UI.badge_text_px(idx_s, size))
-        if iw > idxw then idxw = iw end
-        local wpx = iw + 8 + UI.label_px(rest, size)
-        if wpx > maxw then maxw = wpx end
         rows[#rows + 1] = { i = i, idx = idx_s, rest = rest, iw = iw }
     end
     local head = '跳到哪个标记？  ' .. top .. '-' .. math.min(vn, top + rpp - 1) .. ' / ' .. vn
-    if ftxt ~= '' then head = head .. '   搜索：' .. tostring(UI.goto_list.filter) .. '  （/ 改 · / 清空）' end
+    if ftxt ~= '' then head = head .. '   搜索：' .. tostring(UI.goto_list.filter) .. '  （退格删字 · ESC 关闭）' end
     local hw = UI.label_px(head, size)
     if hw > maxw then maxw = hw end
-    local bw = math.min(w - 40, maxw + pad * 2 + 8)
+    local bw_default = math.floor(size * 22)                -- 默认固定宽（约 22 个字宽）
+    local bw = math.min(w - 40, math.max(bw_default, maxw + pad * 2 + 8))
     local bh = pad * 2 + lh * (#rows + 1)
     local x0 = math.floor((w - bw) / 2)
     local y0 = math.floor((h - bh) / 2)
@@ -6514,7 +6562,7 @@ UI.goto_render = function()
         yy = yy + lh
     end
     if #rows == 0 then
-        lines[#lines + 1] = text_line(x0 + pad, yy, size, '&H9A9A9A&', '（无匹配；按 / 改搜索词，ESC 关闭）', false)
+        lines[#lines + 1] = text_line(x0 + pad, yy, size, '&H9A9A9A&', '（无匹配；退格删字，ESC 关闭）', false)
     end
     UI.goto_list.view = view
     UI.goto_list.hits = hits
@@ -6529,6 +6577,7 @@ UI.goto_close = function()
     UI.goto_list = nil
     if type(mp.remove_key_binding) == 'function' then
         for _, k in ipairs(UI.goto_keys) do pcall(mp.remove_key_binding, k.name) end
+        UI.goto_unbind_chars()
     end
     mp.commandv('disable-section', 'sm_goto_list')
     mp.set_mouse_area(0, 0, 0, 0, 'sm_goto_list')
@@ -6556,33 +6605,6 @@ UI.goto_ok = function()
     if idx then goto_marker(idx) end
 end
 
-UI.goto_search = function()
-    if not UI.goto_list then return end
-    for _, k in ipairs(UI.goto_keys) do pcall(mp.remove_key_binding, k.name) end
-    local cur = UI.goto_list.filter or ''
-    local done = false
-    local function fin(text)
-        if done then return end
-        done = true
-        if UI_INPUT_HIDDEN then UI_INPUT_HIDDEN = false; input_osc_restore() end
-        if not UI.goto_list then return end
-        if text ~= nil then UI.goto_list.filter = text end
-        UI.goto_list.sel, UI.goto_list.top = 1, 1
-        for _, k in ipairs(UI.goto_keys) do
-            pcall(mp.add_key_binding, k.key, k.name, UI.goto_key_handler(k.name))
-        end
-        UI.goto_render()
-    end
-    UI_INPUT_HIDDEN = true
-    input_osc_hide()
-    input.get({
-        prompt = '搜索标记（序号 / 正文 / 时间码；空 = 不过滤）',
-        default_text = cur,
-        submit = function(text) fin(text) end,
-        closed = function() fin(nil) end,
-    })
-end
-
 UI.goto_key_handler = function(name)
     return function()
         if not UI.goto_list then return end
@@ -6594,7 +6616,6 @@ UI.goto_key_handler = function(name)
         elseif name == 'goto-list-cancel' then UI.goto_close()
         elseif name == 'goto-list-wheelup' then UI.goto_move(-1)
         elseif name == 'goto-list-wheeldown' then UI.goto_move(1)
-        elseif name == 'goto-list-search' then UI.goto_search()
         end
     end
 end
@@ -6606,6 +6627,7 @@ UI.open_goto_list = function()
     for _, k in ipairs(UI.goto_keys) do
         pcall(mp.add_key_binding, k.key, k.name, UI.goto_key_handler(k.name))
     end
+    UI.goto_bind_chars()
     UI.goto_render()
     msg.verbose(string.format('按序跳转：自绘列表已打开（%d 条）', #S.markers))
 end
@@ -6849,7 +6871,10 @@ for _, a in ipairs(ACTIONS) do
     if not ok then msg.warn(string.format('绑定 %s 失败: %s', tostring(a.key), tostring(err))) end
 end
 
-mp.observe_property('mouse-pos', 'native', on_mouse_pos)
+mp.observe_property('mouse-pos', 'native', function(name, v)
+    if UI._altfix then UI._altfix.ev_at = mp.get_time() end
+    on_mouse_pos(name, v)
+end)
 
 -- 第 8 条：暂停 / 播放切换时立刻重绘 —— 暂停后 time-pos 不再变化，
 -- 否则控制栏的 ▶ / ⏸ 要等下一次事件（例如按 Space 恢复）才跟着变（用户实测反馈）
@@ -6873,6 +6898,57 @@ mp.observe_property('osd-dimensions', 'native', function(_, d)
     render_timeline()
     if UI.help then show_help(true) end
 end)
+
+----------------------------------------------------------------------
+-- P41 修（2027-01-02）：Windows 上「单独轻点一下 Alt」→ 系统进入窗口菜单循环（SC_KEYMENU）
+--   → mpv 收不到 mouse-pos 事件 → 面板/时间轴的 hover 全部停摆；再点一下 Alt 才恢复。
+--   用 LuaJIT FFI 子类化 mpv 窗口的 WndProc：吞掉 Alt 的 WM_SYSKEYUP（以及 WM_SYSCHAR / SC_KEYMENU）。
+--   同一 WndProc：按序跳转列表打开时截 WM_CHAR → 「直接打字就过滤」（字母/数字/标点；IME 上屏也能收到）。
+----------------------------------------------------------------------
+UI._altfix = UI._altfix or {}
+function altfix_poll()
+    local A = UI._altfix
+    if not (A.hwnd and A.user32 and A.ffi) then return end
+    if not (UI.panel or UI.bar) then return end
+    if mp.get_time() - (A.ev_at or -100) < 0.4 then return end     -- 正常事件在流动 → 让位
+    local p = A.pt
+    if A.user32.GetCursorPos(p) == 0 then return end
+    if A.user32.ScreenToClient(A.ffi.cast('void*', A.hwnd), p) == 0 then return end
+    local x, y = tonumber(p.x), tonumber(p.y)
+    if x == nil or y == nil then return end
+    local last = A.last
+    if last and last[1] == x and last[2] == y then return end
+    A.last = { x, y }
+    if A.feed then A.feed(x, y) end
+end
+function altfix_install(hwnd_num)
+    if package.config:sub(1, 1) ~= '\\' then return end       -- 只在 Windows
+    local n = tonumber(hwnd_num)
+    if not n or n == 0 then return end
+    local ok, ffi = pcall(require, 'ffi')
+    if not ok then msg.verbose('Alt 悬停修复：没有 LuaJIT FFI，跳过'); return end
+    pcall(ffi.cdef, [[
+typedef struct { long x; long y; } SM_POINT;
+int GetCursorPos(SM_POINT* p);
+int ScreenToClient(void* hwnd, SM_POINT* p);
+ ]])
+    local user32 = ffi.load('user32')
+    local A = UI._altfix
+    if A.hwnd == n and A.timer then return end
+    A.user32 = user32
+    A.ffi = ffi
+    A.pt = A.pt or ffi.new('SM_POINT')
+    A.hwnd = n
+    A.last = nil
+    A.feed = A.feed or function(x, y) on_mouse_pos(nil, { x = x, y = y }) end
+    if not A.timer then
+        A.timer = mp.add_periodic_timer(0.06, function() altfix_poll() end)
+    end
+    msg.verbose(string.format('Alt 悬停修复：光标轮询已启动 (hwnd=%s)', tostring(n)))
+end
+if not o.altfix_off then mp.observe_property('window-id', 'native', function(_, v)
+    if tonumber(v) then altfix_install(v) end
+end) end
 
 ----------------------------------------------------------------------
 -- 界面状态持久化（记住"是否保留浮窗"，新手不用每次重开）
