@@ -1,0 +1,1146 @@
+[   0.003][v][cplayer] mpv v0.41.0-dev-g41f6a6450 Copyright © 2000-2025 mpv/MPlayer/mplayer2 projects
+[   0.003][v][cplayer]  built on Dec 21 2025 19:30:47
+[   0.003][v][cplayer] libplacebo version: v7.358.0
+[   0.003][v][cplayer] FFmpeg version: f853d12
+[   0.003][v][cplayer] FFmpeg library versions:
+[   0.003][v][cplayer]    libavcodec      62.11.100
+[   0.003][v][cplayer]    libavdevice     62.1.100
+[   0.003][v][cplayer]    libavfilter     11.4.100
+[   0.003][v][cplayer]    libavformat     62.3.100
+[   0.003][v][cplayer]    libavutil       60.8.100
+[   0.003][v][cplayer]    libswresample   6.1.100
+[   0.003][v][cplayer]    libswscale      9.1.100
+[   0.003][v][cplayer] Configuration: -Ddefault_library=static -Dlibmpv=true -Dtests=true -Dgpl=true -Dffmpeg:gpl=enabled -Dffmpeg:tests=enabled -Dffmpeg:programs=enabled -Dffmpeg:sdl2=disabled -Dffmpeg:vulkan=auto -Dffmpeg:libdav1d=enabled -Dffmpeg:libjxl=enabled -Dffmpeg:libaom=enabled -Dlcms2:fastfloat=true -Dlcms2:jpeg=disabled -Dlcms2:tiff=disabled -Dlibass:test=enabled -Dlibjpeg-turbo:tests=disabled -Dlibusb:tests=false -Dlibusb:examples=false -Dlibplacebo:demos=false -Dlibplacebo:lcms=enabled -Dlibplacebo:shaderc=enabled -Dlibplacebo:tests=false -Dlibplacebo:vulkan=enabled -Dlibplacebo:d3d11=enabled -Dxxhash:inline-all=true -Dxxhash:cli=false -Dluajit:amalgam=true -Dd3d11=enabled -Dvulkan=enabled -Djavascript=enabled -Dwin32-smtc=enabled -Dlua=luajit -Ddrm=disabled -Dlibarchive=disabled -Drubberband=disabled -Dwayland=disabled -Dx11=disabled -Dwrap_mode=forcefallback
+[   0.003][v][cplayer] List of enabled features: build-date cplugins cuda-hwaccel cuda-interop d3d-hwaccel d3d11 d3d9-hwaccel debug direct3d dos-paths dxgi-debug-d3d11 ffmpeg ffnvcodec gl gl-win32 glob glob-win32 gpl iconv javascript jpeg lcms2 libass libavdevice libdl libplacebo luajit shaderc spirv-cross uchardet vector vk-khr-display vulkan wasapi win32 win32-desktop win32-executable win32-smtc win32-threads zlib
+[   0.003][v][cplayer] Command line options: '--player-operation-mode=pseudo-gui' '--vo=null' '--ao=null' '--pause' '--save-position-on-quit=no' '--start=0' '--input-ipc-server=\\.\pipe\sm-e20b' '--log-file=C:\Users\Frisk\Documents\Source_Marker_United\_tmp\e20b.log' 'E:\OBS_Recorder\2026-12-27 21-19-35.mkv'
+[   0.003][v][cplayer] mpv v0.41.0-dev-g41f6a6450 Copyright © 2000-2025 mpv/MPlayer/mplayer2 projects
+[   0.003][v][cplayer]  built on Dec 21 2025 19:30:47
+[   0.003][v][cplayer] libplacebo version: v7.358.0
+[   0.003][v][cplayer] FFmpeg version: f853d12
+[   0.003][v][cplayer] FFmpeg library versions:
+[   0.003][v][cplayer]    libavcodec      62.11.100
+[   0.003][v][cplayer]    libavdevice     62.1.100
+[   0.003][v][cplayer]    libavfilter     11.4.100
+[   0.003][v][cplayer]    libavformat     62.3.100
+[   0.003][v][cplayer]    libavutil       60.8.100
+[   0.003][v][cplayer]    libswresample   6.1.100
+[   0.003][v][cplayer]    libswscale      9.1.100
+[   0.003][v][cplayer] Configuration: -Ddefault_library=static -Dlibmpv=true -Dtests=true -Dgpl=true -Dffmpeg:gpl=enabled -Dffmpeg:tests=enabled -Dffmpeg:programs=enabled -Dffmpeg:sdl2=disabled -Dffmpeg:vulkan=auto -Dffmpeg:libdav1d=enabled -Dffmpeg:libjxl=enabled -Dffmpeg:libaom=enabled -Dlcms2:fastfloat=true -Dlcms2:jpeg=disabled -Dlcms2:tiff=disabled -Dlibass:test=enabled -Dlibjpeg-turbo:tests=disabled -Dlibusb:tests=false -Dlibusb:examples=false -Dlibplacebo:demos=false -Dlibplacebo:lcms=enabled -Dlibplacebo:shaderc=enabled -Dlibplacebo:tests=false -Dlibplacebo:vulkan=enabled -Dlibplacebo:d3d11=enabled -Dxxhash:inline-all=true -Dxxhash:cli=false -Dluajit:amalgam=true -Dd3d11=enabled -Dvulkan=enabled -Djavascript=enabled -Dwin32-smtc=enabled -Dlua=luajit -Ddrm=disabled -Dlibarchive=disabled -Drubberband=disabled -Dwayland=disabled -Dx11=disabled -Dwrap_mode=forcefallback
+[   0.003][v][cplayer] List of enabled features: build-date cplugins cuda-hwaccel cuda-interop d3d-hwaccel d3d11 d3d9-hwaccel debug direct3d dos-paths dxgi-debug-d3d11 ffmpeg ffnvcodec gl gl-win32 glob glob-win32 gpl iconv javascript jpeg lcms2 libass libavdevice libdl libplacebo luajit shaderc spirv-cross uchardet vector vk-khr-display vulkan wasapi win32 win32-desktop win32-executable win32-smtc win32-threads zlib
+[   0.003][d][global] home path: '' -> 'C:/Users/Frisk/Documents/Source_Marker_United/source-marker-united-1.2.0-alpha-r60/mpv-player/portable_config'
+[   0.003][d][global] user path: '~~home/' -> 'C:/Users/Frisk/Documents/Source_Marker_United/source-marker-united-1.2.0-alpha-r60/mpv-player/portable_config'
+[   0.003][d][global] user path: '~~old_home/' -> ''
+[   0.003][d][global] config path: 'encoding-profiles.conf' -/-> 'C:/Users/Frisk/Documents/Source_Marker_United/source-marker-united-1.2.0-alpha-r60/mpv-player/portable_config/encoding-profiles.conf'
+[   0.003][d][global] config path: 'mpv.conf' -> 'C:/Users/Frisk/Documents/Source_Marker_United/source-marker-united-1.2.0-alpha-r60/mpv-player/portable_config/mpv.conf'
+[   0.003][d][global] config path: 'config' -/-> 'C:/Users/Frisk/Documents/Source_Marker_United/source-marker-united-1.2.0-alpha-r60/mpv-player/portable_config/config'
+[   0.003][v][cplayer] Reading config file C:/Users/Frisk/Documents/Source_Marker_United/source-marker-united-1.2.0-alpha-r60/mpv-player/portable_config/mpv.conf
+[   0.003][v][file] Opening C:/Users/Frisk/Documents/Source_Marker_United/source-marker-united-1.2.0-alpha-r60/mpv-player/portable_config/mpv.conf
+[   0.003][d][file] resize stream to 131072 bytes, drop 0 bytes
+[   0.003][d][file] Stream opened successfully.
+[   0.004][v][cplayer] Applying profile 'default'...
+[   0.004][v][cplayer] Setting option 'hr-seek' = 'yes' (flags = 4)
+[   0.004][v][cplayer] Setting option 'osd-level' = '2' (flags = 4)
+[   0.004][v][cplayer] Setting option 'osd-duration' = '2000' (flags = 4)
+[   0.004][v][cplayer] Setting option 'script-opts' = 'source-markers-panel=yes' (flags = 4)
+[   0.004][v][cplayer] Setting option 'osc' = 'no' (flags = 4)
+[   0.004][v][cplayer] Setting option 'player-operation-mode' = 'pseudo-gui' (flags = 8)
+[   0.004][v][cplayer] Setting option 'vo' = 'null' (flags = 8)
+[   0.004][v][cplayer] Setting option 'ao' = 'null' (flags = 8)
+[   0.004][v][cplayer] Setting option 'pause' = '' (flags = 8)
+[   0.004][v][cplayer] Setting option 'save-position-on-quit' = 'no' (flags = 8)
+[   0.004][v][cplayer] Setting option 'start' = '0' (flags = 8)
+[   0.004][v][cplayer] Setting option 'input-ipc-server' = '\\.\pipe\sm-e20b' (flags = 8)
+[   0.004][v][cplayer] Setting option 'log-file' = 'C:\Users\Frisk\Documents\Source_Marker_United\_tmp\e20b.log' (flags = 8)
+[   0.004][v][cplayer] Applying profile 'builtin-pseudo-gui'...
+[   0.004][v][cplayer] Setting option 'terminal' = 'no' (flags = 260)
+[   0.004][v][cplayer] Setting option 'force-window' = 'yes' (flags = 260)
+[   0.004][v][cplayer] Setting option 'idle' = 'once' (flags = 260)
+[   0.004][v][cplayer] Setting option 'screenshot-dir' = '~~desktop/' (flags = 260)
+[   0.004][v][cplayer] Applying profile 'pseudo-gui'...
+[   0.004][v][cplayer] Setting option 'player-operation-mode' = 'pseudo-gui' (flags = 4)
+[   0.004][d][global] config path: 'input.conf' -/-> 'C:/Users/Frisk/Documents/Source_Marker_United/source-marker-united-1.2.0-alpha-r60/mpv-player/portable_config/input.conf'
+[   0.004][d][ytdl_hook] Loading lua script @ytdl_hook.lua...
+[   0.004][d][stats] Loading lua script @stats.lua...
+[   0.004][d][console] Loading lua script @console.lua...
+[   0.004][d][auto_profiles] Loading lua script @auto_profiles.lua...
+[   0.005][d][select] Loading lua script @select.lua...
+[   0.005][d][positioning] Loading lua script @positioning.lua...
+[   0.005][d][commands] Loading lua script @commands.lua...
+[   0.005][v][clipboard] Initialized win32 clipboard backend.
+[   0.005][d][global] config path: 'scripts' -> 'C:/Users/Frisk/Documents/Source_Marker_United/source-marker-united-1.2.0-alpha-r60/mpv-player/portable_config/scripts'
+[   0.005][d][source_markers] Loading lua script C:/Users/Frisk/Documents/Source_Marker_United/source-marker-united-1.2.0-alpha-r60/mpv-player/portable_config/scripts/source-markers.lua...
+[   0.005][v][cplayer] Waiting for scripts...
+[   0.005][d][console] loading mp.defaults
+[   0.005][d][ytdl_hook] loading mp.defaults
+[   0.005][d][auto_profiles] loading mp.defaults
+[   0.005][d][select] loading mp.defaults
+[   0.005][v][ipc] Starting IPC master
+[   0.005][d][positioning] loading mp.defaults
+[   0.005][d][stats] loading mp.defaults
+[   0.005][d][commands] loading mp.defaults
+[   0.005][d][source_markers] loading mp.defaults
+[   0.006][d][ytdl_hook] loading @ytdl_hook.lua
+[   0.006][d][select] loading @select.lua
+[   0.006][d][auto_profiles] loading @auto_profiles.lua
+[   0.006][d][console] loading @console.lua
+[   0.006][d][stats] loading @stats.lua
+[   0.006][d][commands] loading @commands.lua
+[   0.006][d][source_markers] loading file C:/Users/Frisk/Documents/Source_Marker_United/source-marker-united-1.2.0-alpha-r60/mpv-player/portable_config/scripts/source-markers.lua
+[   0.006][d][positioning] loading @positioning.lua
+[   0.006][d][positioning] reading options for positioning
+[   0.006][d][select] reading options for select
+[   0.006][d][global] config path: 'script-opts/positioning.conf' -/-> 'C:/Users/Frisk/Documents/Source_Marker_United/source-marker-united-1.2.0-alpha-r60/mpv-player/portable_config/script-opts/positioning.conf'
+[   0.006][d][positioning] script-opts/positioning.conf not found.
+[   0.006][d][global] config path: 'script-opts/select.conf' -/-> 'C:/Users/Frisk/Documents/Source_Marker_United/source-marker-united-1.2.0-alpha-r60/mpv-player/portable_config/script-opts/select.conf'
+[   0.006][d][select] script-opts/select.conf not found.
+[   0.006][d][global] config path: 'lua-settings/positioning.conf' -/-> 'C:/Users/Frisk/Documents/Source_Marker_United/source-marker-united-1.2.0-alpha-r60/mpv-player/portable_config/lua-settings/positioning.conf'
+[   0.006][d][positioning] lua-settings/positioning.conf not found.
+[   0.006][d][global] config path: 'lua-settings/select.conf' -/-> 'C:/Users/Frisk/Documents/Source_Marker_United/source-marker-united-1.2.0-alpha-r60/mpv-player/portable_config/lua-settings/select.conf'
+[   0.006][d][select] lua-settings/select.conf not found.
+[   0.006][d][ytdl_hook] reading options for ytdl_hook
+[   0.006][d][cplayer] Run command: define-section, flags=64, args=[name="input_positioning", contents="", flags="default"]
+[   0.006][d][cplayer] Run command: enable-section, flags=64, args=[name="input_positioning", flags="allow-hide-cursor+allow-vo-dragging"]
+[   0.006][d][cplayer] Run command: define-section, flags=64, args=[name="input_select", contents="", flags="default"]
+[   0.006][d][global] config path: 'script-opts/ytdl_hook.conf' -/-> 'C:/Users/Frisk/Documents/Source_Marker_United/source-marker-united-1.2.0-alpha-r60/mpv-player/portable_config/script-opts/ytdl_hook.conf'
+[   0.006][d][ytdl_hook] script-opts/ytdl_hook.conf not found.
+[   0.006][d][cplayer] Run command: define-section, flags=64, args=[name="input_forced_positioning", contents="", flags="force"]
+[   0.006][d][cplayer] Run command: enable-section, flags=64, args=[name="input_select", flags="allow-hide-cursor+allow-vo-dragging"]
+[   0.006][d][cplayer] Run command: enable-section, flags=64, args=[name="input_forced_positioning", flags="allow-hide-cursor+allow-vo-dragging"]
+[   0.006][d][cplayer] Run command: define-section, flags=64, args=[name="input_forced_select", contents="", flags="force"]
+[   0.006][d][global] config path: 'lua-settings/ytdl_hook.conf' -/-> 'C:/Users/Frisk/Documents/Source_Marker_United/source-marker-united-1.2.0-alpha-r60/mpv-player/portable_config/lua-settings/ytdl_hook.conf'
+[   0.006][d][ytdl_hook] lua-settings/ytdl_hook.conf not found.
+[   0.006][d][cplayer] Run command: enable-section, flags=64, args=[name="input_forced_select", flags="allow-hide-cursor+allow-vo-dragging"]
+[   0.006][d][commands] reading options for commands
+[   0.006][d][global] config path: 'script-opts/commands.conf' -/-> 'C:/Users/Frisk/Documents/Source_Marker_United/source-marker-united-1.2.0-alpha-r60/mpv-player/portable_config/script-opts/commands.conf'
+[   0.006][d][commands] script-opts/commands.conf not found.
+[   0.006][d][global] config path: 'lua-settings/commands.conf' -/-> 'C:/Users/Frisk/Documents/Source_Marker_United/source-marker-united-1.2.0-alpha-r60/mpv-player/portable_config/lua-settings/commands.conf'
+[   0.006][d][commands] lua-settings/commands.conf not found.
+[   0.006][d][cplayer] Run command: define-section, flags=64, args=[name="input_commands", contents="", flags="default"]
+[   0.006][d][cplayer] Run command: enable-section, flags=64, args=[name="input_commands", flags="allow-hide-cursor+allow-vo-dragging"]
+[   0.006][d][cplayer] Run command: define-section, flags=64, args=[name="input_forced_commands", contents="", flags="force"]
+[   0.006][d][cplayer] Run command: enable-section, flags=64, args=[name="input_forced_commands", flags="allow-hide-cursor+allow-vo-dragging"]
+[   0.007][v][ipc] Listening to IPC pipe.
+[   0.007][d][stats] reading options for stats
+[   0.007][d][global] config path: 'script-opts/stats.conf' -/-> 'C:/Users/Frisk/Documents/Source_Marker_United/source-marker-united-1.2.0-alpha-r60/mpv-player/portable_config/script-opts/stats.conf'
+[   0.007][d][stats] script-opts/stats.conf not found.
+[   0.007][d][global] config path: 'lua-settings/stats.conf' -/-> 'C:/Users/Frisk/Documents/Source_Marker_United/source-marker-united-1.2.0-alpha-r60/mpv-player/portable_config/lua-settings/stats.conf'
+[   0.007][d][stats] lua-settings/stats.conf not found.
+[   0.007][d][console] reading options for console
+[   0.007][d][global] config path: 'script-opts/console.conf' -/-> 'C:/Users/Frisk/Documents/Source_Marker_United/source-marker-united-1.2.0-alpha-r60/mpv-player/portable_config/script-opts/console.conf'
+[   0.007][d][console] script-opts/console.conf not found.
+[   0.007][d][auto_profiles] Destroying client handle...
+[   0.007][d][global] config path: 'lua-settings/console.conf' -/-> 'C:/Users/Frisk/Documents/Source_Marker_United/source-marker-united-1.2.0-alpha-r60/mpv-player/portable_config/lua-settings/console.conf'
+[   0.007][d][console] lua-settings/console.conf not found.
+[   0.007][d][cplayer] Run command: define-section, flags=64, args=[name="input_console", contents="", flags="default"]
+[   0.007][d][cplayer] Run command: enable-section, flags=64, args=[name="input_console", flags="allow-hide-cursor+allow-vo-dragging"]
+[   0.007][d][cplayer] Run command: define-section, flags=64, args=[name="input_forced_console", contents="", flags="force"]
+[   0.007][d][cplayer] Run command: enable-section, flags=64, args=[name="input_forced_console", flags="allow-hide-cursor+allow-vo-dragging"]
+[   0.007][d][cplayer] Run command: define-section, flags=64, args=[name="input_stats", contents="", flags="default"]
+[   0.007][d][cplayer] Run command: enable-section, flags=64, args=[name="input_stats", flags="allow-hide-cursor+allow-vo-dragging"]
+[   0.007][d][cplayer] Run command: define-section, flags=64, args=[name="input_forced_stats", contents="", flags="force"]
+[   0.007][d][cplayer] Run command: enable-section, flags=64, args=[name="input_forced_stats", flags="allow-hide-cursor+allow-vo-dragging"]
+[   0.010][d][source_markers] reading options for source-markers
+[   0.010][d][global] config path: 'script-opts/source-markers.conf' -> 'C:/Users/Frisk/Documents/Source_Marker_United/source-marker-united-1.2.0-alpha-r60/mpv-player/portable_config/script-opts/source-markers.conf'
+[   0.011][v][source_markers] Opened config file script-opts/source-markers.conf.
+[   0.011][d][global] config path: 'script-opts/source-markers-keys.conf' -> 'C:/Users/Frisk/Documents/Source_Marker_United/source-marker-united-1.2.0-alpha-r60/mpv-player/portable_config/script-opts/source-markers-keys.conf'
+[   0.011][i][source_markers] 键位覆盖表：C:/Users/Frisk/Documents/Source_Marker_United/source-marker-united-1.2.0-alpha-r60/mpv-player/portable_config/script-opts/source-markers-keys.conf（0 条生效，0 行看不懂）
+[   0.011][d][cplayer] Run command: define-section, flags=64, args=[name="sm_tl_click", contents="mbtn_left script-binding source_markers/tl-click\nmbtn_left_dbl script-binding source_markers/tl-dbl", flags="force"]
+[   0.011][d][cplayer] Run command: define-section, flags=64, args=[name="sm_tl_grab_any", contents="mbtn_left script-binding source_markers/tl-drop", flags="force"]
+[   0.011][d][cplayer] Run command: define-section, flags=64, args=[name="sm_tl_grab_keys", contents="SPACE script-binding source_markers/tl-drop\nENTER script-binding source_markers/tl-drop\nLEFT script-binding source_markers/tl-drop\nRIGHT script-binding source_markers/tl-drop\nUP script-binding source_markers/tl-drop\nDOWN script-binding source_markers/tl-drop\nPGUP script-binding source_markers/tl-drop\nPGDWN script-binding source_markers/tl-drop", flags="force"]
+[   0.011][d][cplayer] Run command: keybind, flags=64, args=[name="MBTN_LEFT_DBL", cmd="ignore", comment=""]
+[   0.011][d][global] user path: '~~home/source-markers-ui.json' -> 'C:/Users/Frisk/Documents/Source_Marker_United/source-marker-united-1.2.0-alpha-r60/mpv-player/portable_config/source-markers-ui.json'
+[   0.012][d][global] user path: '~~home/marker-colors.json' -> 'C:/Users/Frisk/Documents/Source_Marker_United/source-marker-united-1.2.0-alpha-r60/mpv-player/portable_config/marker-colors.json'
+[   0.012][i][source_markers] 颜色表来源：共享表 C:/Users/Frisk/Documents/Source_Marker_United/source-marker-united-1.2.0-alpha-r60/mpv-player/portable_config/marker-colors.json
+[   0.012][i][source_markers] 标记模式绑定：已关闭（处理 31 个键；remove_key_binding=function）
+[   0.012][d][global] config path: 'fonts' -/-> 'C:/Users/Frisk/Documents/Source_Marker_United/source-marker-united-1.2.0-alpha-r60/mpv-player/portable_config/fonts'
+[   0.012][d][osd/libass] ASS library version: 0x1704000 (runtime 0x1704000)
+[   0.012][v][osd/libass] libass API version: 0x1704000
+[   0.012][v][osd/libass] libass source: meson, commit: cbb743215bad0fe202477e569fe8005545258ccd
+[   0.012][v][osd/libass] Shaper: FriBidi 1.0.16 (SIMPLE) HarfBuzz-ng 12.2.0 (COMPLEX)
+[   0.012][d][global] config path: 'subfont.ttf' -/-> 'C:/Users/Frisk/Documents/Source_Marker_United/source-marker-united-1.2.0-alpha-r60/mpv-player/portable_config/subfont.ttf'
+[   0.012][d][global] config path: 'fonts.conf' -/-> 'C:/Users/Frisk/Documents/Source_Marker_United/source-marker-united-1.2.0-alpha-r60/mpv-player/portable_config/fonts.conf'
+[   0.012][v][osd/libass] Setting up fonts...
+[   0.014][v][osd/libass] Using font provider directwrite (with GDI)
+[   0.014][v][osd/libass] Done.
+[   0.014][d][cplayer] Run command: define-section, flags=64, args=[name="sm_bar_prev_marker", contents="mbtn_left script-binding source_markers/bar-prev-marker", flags="force"]
+[   0.014][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_bar_prev_marker", flags=""]
+[   0.014][d][cplayer] Run command: define-section, flags=64, args=[name="sm_bar_next_marker", contents="mbtn_left script-binding source_markers/bar-next-marker", flags="force"]
+[   0.014][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_bar_next_marker", flags=""]
+[   0.014][d][cplayer] Run command: define-section, flags=64, args=[name="sm_bar_back1", contents="mbtn_left script-binding source_markers/bar-back1", flags="force"]
+[   0.014][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_bar_back1", flags=""]
+[   0.014][d][cplayer] Run command: define-section, flags=64, args=[name="sm_bar_play", contents="mbtn_left script-binding source_markers/bar-play", flags="force"]
+[   0.014][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_bar_play", flags=""]
+[   0.014][d][cplayer] Run command: define-section, flags=64, args=[name="sm_bar_fwd1", contents="mbtn_left script-binding source_markers/bar-fwd1", flags="force"]
+[   0.014][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_bar_fwd1", flags=""]
+[   0.014][d][cplayer] Run command: define-section, flags=64, args=[name="sm_bar_shot", contents="mbtn_left script-binding source_markers/bar-shot", flags="force"]
+[   0.014][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_bar_shot", flags=""]
+[   0.014][v][source_markers] 控制栏按钮框：osd=1280x720 prev-marker=449,663,32,32 add=484,663,32,32,off next-marker=519,663,32,32 in-set=554,663,32,32,off out-set=589,663,32,32,off goto-in=624,663,32,32,off back1=659,663,32,32 play=694,663,32,32 fwd1=729,663,32,32 goto-out=764,663,32,32,off shot=799,663,32,32
+[   0.014][d][global] config path: 'fonts' -/-> 'C:/Users/Frisk/Documents/Source_Marker_United/source-marker-united-1.2.0-alpha-r60/mpv-player/portable_config/fonts'
+[   0.014][d][osd/libass] ASS library version: 0x1704000 (runtime 0x1704000)
+[   0.014][v][osd/libass] libass API version: 0x1704000
+[   0.014][v][osd/libass] libass source: meson, commit: cbb743215bad0fe202477e569fe8005545258ccd
+[   0.014][v][osd/libass] Shaper: FriBidi 1.0.16 (SIMPLE) HarfBuzz-ng 12.2.0 (COMPLEX)
+[   0.014][d][global] config path: 'subfont.ttf' -/-> 'C:/Users/Frisk/Documents/Source_Marker_United/source-marker-united-1.2.0-alpha-r60/mpv-player/portable_config/subfont.ttf'
+[   0.014][d][global] config path: 'fonts.conf' -/-> 'C:/Users/Frisk/Documents/Source_Marker_United/source-marker-united-1.2.0-alpha-r60/mpv-player/portable_config/fonts.conf'
+[   0.014][v][osd/libass] Setting up fonts...
+[   0.016][v][osd/libass] Using font provider directwrite (with GDI)
+[   0.016][v][osd/libass] Done.
+[   0.016][d][cplayer] Run command: disable-section, flags=64, args=[name="sm_tl_click"]
+[   0.016][v][source_markers] 徽标：x=1212 y=674 bw=37 bh=28 行=1 字号=15 [只读]
+[   0.016][d][cplayer] Run command: disable-section, flags=64, args=[name="sm_badge_hit"]
+[   0.016][d][global] config path: 'fonts' -/-> 'C:/Users/Frisk/Documents/Source_Marker_United/source-marker-united-1.2.0-alpha-r60/mpv-player/portable_config/fonts'
+[   0.016][d][osd/libass] ASS library version: 0x1704000 (runtime 0x1704000)
+[   0.016][v][osd/libass] libass API version: 0x1704000
+[   0.016][v][osd/libass] libass source: meson, commit: cbb743215bad0fe202477e569fe8005545258ccd
+[   0.016][v][osd/libass] Shaper: FriBidi 1.0.16 (SIMPLE) HarfBuzz-ng 12.2.0 (COMPLEX)
+[   0.016][d][global] config path: 'subfont.ttf' -/-> 'C:/Users/Frisk/Documents/Source_Marker_United/source-marker-united-1.2.0-alpha-r60/mpv-player/portable_config/subfont.ttf'
+[   0.016][d][global] config path: 'fonts.conf' -/-> 'C:/Users/Frisk/Documents/Source_Marker_United/source-marker-united-1.2.0-alpha-r60/mpv-player/portable_config/fonts.conf'
+[   0.016][v][osd/libass] Setting up fonts...
+[   0.017][v][osd/libass] Using font provider directwrite (with GDI)
+[   0.017][v][osd/libass] Done.
+[   0.017][i][source_markers] 标记模式：启动默认 start_marker_mode=false（只读）；F10 开关（M 打标记 / Shift+M 下一个 / Ctrl+Shift+M 上一个 / Del 删除 / Enter 从入点播放）；注意：用户自定义 input.conf 的优先级更高，会盖掉这些裸键
+[   0.017][v][cplayer] Set property: hr-seek="yes" -> 1
+[   0.018][v][source_markers] 键位目录探测：source=%s | get_script_directory=%s | config-dir=%s | options/config-dir=%s @C:/Users/Frisk/Documents/Source_Marker_United/source-marker-united-1.2.0-alpha-r60/mpv-player/portable_config/scripts/source-markers.lua   
+[   0.019][i][source_markers] 键位检查：错误 0 / 警告 0 / 提示 28
+[   0.019][v][source_markers] 键位提示：RIGHT ← mpv 默认：seek  5（本插件会盖过它）
+[   0.019][v][source_markers] 键位提示：LEFT ← mpv 默认：seek -5（本插件会盖过它）
+[   0.019][v][source_markers] 键位提示：SHIFT+RIGHT ← mpv 默认：no-osd seek  1 exact（本插件会盖过它）
+[   0.019][v][source_markers] 键位提示：SHIFT+LEFT ← mpv 默认：no-osd seek -1 exact（本插件会盖过它）
+[   0.019][v][source_markers] 键位提示：ALT+- ← mpv 默认：add video-zoom  -0.1（本插件会盖过它）
+[   0.019][v][source_markers] 键位提示：ESC ← mpv 默认：set fullscreen no（本插件会盖过它）
+[   0.019][v][source_markers] 键位提示：ENTER ← mpv 默认：playlist-next（本插件会盖过它）
+[   0.019][v][source_markers] 键位提示：O ← mpv 默认：no-osd cycle-values osd-level 3 1（本插件会盖过它）
+[   0.019][v][source_markers] 键位提示：O ← mpv 默认：show-progress（本插件会盖过它）
+[   0.019][v][source_markers] 键位提示：I ← mpv 默认：script-binding stats/display-stats（本插件会盖过它）
+[   0.019][v][source_markers] 键位提示：I ← mpv 默认：script-binding stats/display-stats-toggle（本插件会盖过它）
+[   0.019][v][source_markers] 键位提示：0 ← mpv 默认：add volume 2（本插件会盖过它）
+[   0.019][v][source_markers] 键位提示：M ← mpv 默认：cycle mute（本插件会盖过它）
+[   0.019][v][source_markers] 键位提示：1 ← mpv 默认：add contrast -1（本插件会盖过它）
+[   0.019][v][source_markers] 键位提示：2 ← mpv 默认：add contrast 1（本插件会盖过它）
+[   0.019][v][source_markers] 键位提示：3 ← mpv 默认：add brightness -1（本插件会盖过它）
+[   0.019][v][source_markers] 键位提示：4 ← mpv 默认：add brightness 1（本插件会盖过它）
+[   0.019][v][source_markers] 键位提示：5 ← mpv 默认：add gamma -1（本插件会盖过它）
+[   0.019][v][source_markers] 键位提示：6 ← mpv 默认：add gamma 1（本插件会盖过它）
+[   0.019][v][source_markers] 键位提示：7 ← mpv 默认：add saturation -1（本插件会盖过它）
+[   0.019][v][source_markers] 键位提示：ALT+0 ← mpv 默认：set window-scale 0.5（本插件会盖过它）
+[   0.019][v][source_markers] 键位提示：T ← mpv 默认：add sub-pos +1（本插件会盖过它）
+[   0.019][v][source_markers] 键位提示：T ← mpv 默认：cycle ontop（本插件会盖过它）
+[   0.019][v][source_markers] 键位提示：DEL ← mpv 默认：script-binding osc/visibility（本插件会盖过它）
+[   0.019][v][source_markers] 键位提示：ESC ← 脚本 encode：quit 4（与它重叠，按各自优先级取一个）
+[   0.019][v][source_markers] 键位提示：ENTER ← 脚本 sm_tl_grab_keys：script-binding source_markers/tl-drop（与它重叠，按各自优先级取一个）
+[   0.019][v][source_markers] 键位提示：LEFT ← 脚本 sm_tl_grab_keys：script-binding source_markers/tl-drop（与它重叠，按各自优先级取一个）
+[   0.019][v][source_markers] 键位提示：RIGHT ← 脚本 sm_tl_grab_keys：script-binding source_markers/tl-drop（与它重叠，按各自优先级取一个）
+[   0.019][i][source_markers] source-markers 1.2.0-alpha r60 已加载：26 个快捷键（F1 帮助 / F2 按钮面板）；sidecar=true（隐藏=true）；time_format=ms；正文输入=mp.input（播放器内输入框）
+[   0.019][v][cplayer] Done loading scripts.
+[   0.019][d][global] state path: 'watch_later' -> 'C:/Users/Frisk/Documents/Source_Marker_United/source-marker-united-1.2.0-alpha-r60/mpv-player/portable_config/watch_later'
+[   0.019][v][cplayer] Running hook: auto_profiles/on_before_start_file
+[   0.019][v][cplayer] Failed sending hook command auto_profiles/on_before_start_file. Removing hook.
+[   0.019][d][global] state path: 'watch_later' -> 'C:/Users/Frisk/Documents/Source_Marker_United/source-marker-united-1.2.0-alpha-r60/mpv-player/portable_config/watch_later'
+[   0.019][v][cplayer] Running hook: auto_profiles/on_load
+[   0.019][v][cplayer] Failed sending hook command auto_profiles/on_load. Removing hook.
+[   0.019][v][cplayer] Running hook: ytdl_hook/on_load
+[   0.019][v][cplayer] Running hook: ytdl_hook/on_load
+[   0.019][v][ytdl_hook] playlist hook
+[   0.019][d][cplayer] Run command: disable-section, flags=64, args=[name="sm_bar_back1"]
+[   0.019][d][cplayer] Run command: disable-section, flags=64, args=[name="sm_bar_fwd1"]
+[   0.019][d][cplayer] Run command: disable-section, flags=64, args=[name="sm_bar_play"]
+[   0.019][d][cplayer] Run command: disable-section, flags=64, args=[name="sm_bar_next_marker"]
+[   0.019][d][cplayer] Run command: disable-section, flags=64, args=[name="sm_bar_shot"]
+[   0.019][d][cplayer] Run command: disable-section, flags=64, args=[name="sm_bar_prev_marker"]
+[   0.019][v][file] Opening E:\OBS_Recorder\2026-12-27 21-19-35.mkv
+[   0.020][d][file] resize stream to 131072 bytes, drop 0 bytes
+[   0.020][d][file] Stream opened successfully.
+[   0.020][v][demux] Trying demuxers for level=normal.
+[   0.020][d][demux] Trying demuxer: directory (force-level: normal)
+[   0.020][d][cplayer] Run command: define-section, flags=64, args=[name="sm_bar_prev_marker", contents="mbtn_left script-binding source_markers/bar-prev-marker", flags="force"]
+[   0.020][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_bar_prev_marker", flags=""]
+[   0.020][d][cplayer] Run command: define-section, flags=64, args=[name="sm_bar_next_marker", contents="mbtn_left script-binding source_markers/bar-next-marker", flags="force"]
+[   0.020][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_bar_next_marker", flags=""]
+[   0.020][d][cplayer] Run command: define-section, flags=64, args=[name="sm_bar_back1", contents="mbtn_left script-binding source_markers/bar-back1", flags="force"]
+[   0.020][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_bar_back1", flags=""]
+[   0.020][d][cplayer] Run command: define-section, flags=64, args=[name="sm_bar_play", contents="mbtn_left script-binding source_markers/bar-play", flags="force"]
+[   0.020][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_bar_play", flags=""]
+[   0.020][d][cplayer] Run command: define-section, flags=64, args=[name="sm_bar_fwd1", contents="mbtn_left script-binding source_markers/bar-fwd1", flags="force"]
+[   0.020][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_bar_fwd1", flags=""]
+[   0.020][d][cplayer] Run command: define-section, flags=64, args=[name="sm_bar_shot", contents="mbtn_left script-binding source_markers/bar-shot", flags="force"]
+[   0.020][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_bar_shot", flags=""]
+[   0.020][d][demux] Trying demuxer: disc (force-level: normal)
+[   0.020][d][demux] Trying demuxer: edl (force-level: normal)
+[   0.020][d][cplayer] Run command: disable-section, flags=64, args=[name="sm_tl_click"]
+[   0.020][d][demux] Trying demuxer: cue (force-level: normal)
+[   0.020][d][demux] Trying demuxer: rawaudio (force-level: normal)
+[   0.020][d][demux] Trying demuxer: rawvideo (force-level: normal)
+[   0.020][v][source_markers] 徽标：x=1212 y=674 bw=37 bh=28 行=1 字号=15 [只读]
+[   0.020][d][demux] Trying demuxer: mkv (force-level: normal)
+[   0.020][d][cplayer] Run command: disable-section, flags=64, args=[name="sm_badge_hit"]
+[   0.020][d][mkv] Found the head...
+[   0.020][d][mkv] + a segment...
+[   0.020][d][cplayer] Run command: disable-section, flags=64, args=[name="sm_bar_back1"]
+[   0.020][d][cplayer] Run command: disable-section, flags=64, args=[name="sm_bar_fwd1"]
+[   0.020][d][cplayer] Run command: disable-section, flags=64, args=[name="sm_bar_play"]
+[   0.020][d][cplayer] Run command: disable-section, flags=64, args=[name="sm_bar_next_marker"]
+[   0.020][d][cplayer] Run command: disable-section, flags=64, args=[name="sm_bar_shot"]
+[   0.020][d][cplayer] Run command: disable-section, flags=64, args=[name="sm_bar_prev_marker"]
+[   0.020][d][mkv] Parsing seek head...
+[   0.020][d][mkv] |+ segment information...
+[   0.020][d][mkv] float 5927134.000000
+[   0.020][d][mkv] | + muxing app: Lavf62.12.102
+[   0.020][d][mkv] | + writing app: Lavf62.12.102
+[   0.020][d][mkv] | + timecode scale: 1000000
+[   0.020][d][mkv] | + duration: 5927.134s
+[   0.020][d][mkv] | + segment uid 12 7e 64 64 0c f0 b0 2c 86 ff 91 a9 df 21 5f 19
+[   0.020][d][mkv] |+ segment tracks...
+[   0.020][d][mkv] float 48000.000000
+[   0.020][d][mkv] float 48000.000000
+[   0.020][d][mkv] float 48000.000000
+[   0.020][d][mkv] float 48000.000000
+[   0.020][d][mkv] | + a track...
+[   0.020][d][mkv] |  + Track number: 1
+[   0.020][d][mkv] |  + Track type: Video
+[   0.020][d][mkv] |  + Video track
+[   0.020][d][mkv] |   + Pixel width: 1920
+[   0.020][d][mkv] |   + Pixel height: 1080
+[   0.020][d][mkv] |    + Matrix: bt.709
+[   0.020][d][mkv] |    + ChromaLocation: mpeg1/jpeg
+[   0.020][d][mkv] |    + Primaries: bt.709
+[   0.020][d][mkv] |    + Gamma: srgb
+[   0.020][d][mkv] |    + Levels: full
+[   0.020][d][mkv] |  + Codec ID: V_MPEG4/ISO/AVC
+[   0.020][d][mkv] |  + CodecPrivate, length 52
+[   0.020][d][mkv] |  + Language: und
+[   0.020][d][mkv] |  + Default flag: 0
+[   0.020][d][mkv] |  + Default duration: 16.667ms ( = 60.000 fps)
+[   0.020][d][mkv] | + a track...
+[   0.020][d][mkv] |  + Track number: 2
+[   0.020][d][mkv] |  + Name: mixed
+[   0.020][d][mkv] |  + Track type: Audio
+[   0.020][d][mkv] |  + Audio track
+[   0.020][d][mkv] |   + Sampling frequency: 48000.000000
+[   0.020][d][mkv] |   + Channels: 2
+[   0.020][d][mkv] |  + Codec ID: A_AAC
+[   0.020][d][mkv] |  + CodecPrivate, length 5
+[   0.020][d][mkv] |  + Language: und
+[   0.020][d][mkv] |  + Default flag: 0
+[   0.020][d][mkv] | + a track...
+[   0.020][d][mkv] |  + Track number: 3
+[   0.020][d][mkv] |  + Name: in-game
+[   0.020][d][mkv] |  + Track type: Audio
+[   0.020][d][mkv] |  + Audio track
+[   0.020][d][mkv] |   + Sampling frequency: 48000.000000
+[   0.020][d][mkv] |   + Channels: 2
+[   0.020][d][mkv] |  + Codec ID: A_AAC
+[   0.020][d][mkv] |  + CodecPrivate, length 5
+[   0.020][d][mkv] |  + Language: und
+[   0.020][d][mkv] |  + Default flag: 0
+[   0.020][d][mkv] | + a track...
+[   0.020][d][mkv] |  + Track number: 4
+[   0.020][d][mkv] |  + Name: voice
+[   0.020][d][mkv] |  + Track type: Audio
+[   0.020][d][mkv] |  + Audio track
+[   0.020][d][mkv] |   + Sampling frequency: 48000.000000
+[   0.020][d][mkv] |   + Channels: 2
+[   0.020][d][mkv] |  + Codec ID: A_AAC
+[   0.020][d][mkv] |  + CodecPrivate, length 5
+[   0.020][d][mkv] |  + Language: und
+[   0.020][d][mkv] |  + Default flag: 0
+[   0.020][d][mkv] | + a track...
+[   0.020][d][mkv] |  + Track number: 5
+[   0.020][d][mkv] |  + Name: my mic
+[   0.020][d][mkv] |  + Track type: Audio
+[   0.020][d][mkv] |  + Audio track
+[   0.020][d][mkv] |   + Sampling frequency: 48000.000000
+[   0.020][d][mkv] |   + Channels: 2
+[   0.020][d][mkv] |  + Codec ID: A_AAC
+[   0.020][d][mkv] |  + CodecPrivate, length 5
+[   0.020][d][mkv] |  + Language: und
+[   0.020][d][mkv] |  + Default flag: 0
+[   0.020][d][mkv] |+ found cluster
+[   0.020][v][mkv] Deferring reading cues.
+[   0.020][v][mkv] All headers are parsed!
+[   0.020][d][cplayer] Run command: define-section, flags=64, args=[name="sm_bar_prev_marker", contents="mbtn_left script-binding source_markers/bar-prev-marker", flags="force"]
+[   0.020][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_bar_prev_marker", flags=""]
+[   0.020][d][cplayer] Run command: define-section, flags=64, args=[name="sm_bar_next_marker", contents="mbtn_left script-binding source_markers/bar-next-marker", flags="force"]
+[   0.020][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_bar_next_marker", flags=""]
+[   0.020][v][demux] Detected file format: Matroska
+[   0.020][d][cplayer] Run command: define-section, flags=64, args=[name="sm_bar_back1", contents="mbtn_left script-binding source_markers/bar-back1", flags="force"]
+[   0.020][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_bar_back1", flags=""]
+[   0.020][v][cplayer] Opening done: E:\OBS_Recorder\2026-12-27 21-19-35.mkv
+[   0.020][d][cplayer] Run command: define-section, flags=64, args=[name="sm_bar_play", contents="mbtn_left script-binding source_markers/bar-play", flags="force"]
+[   0.020][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_bar_play", flags=""]
+[   0.021][v][find_files] Loading external files in E:\OBS_Recorder\
+[   0.021][d][global] config path: 'sub' -/-> 'C:/Users/Frisk/Documents/Source_Marker_United/source-marker-united-1.2.0-alpha-r60/mpv-player/portable_config/sub'
+[   0.021][v][file] Opening E:\OBS_Recorder\2026-12-27 21-19-35.srt
+[   0.021][d][cplayer] Run command: define-section, flags=64, args=[name="sm_bar_fwd1", contents="mbtn_left script-binding source_markers/bar-fwd1", flags="force"]
+[   0.021][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_bar_fwd1", flags=""]
+[   0.021][d][cplayer] Run command: define-section, flags=64, args=[name="sm_bar_shot", contents="mbtn_left script-binding source_markers/bar-shot", flags="force"]
+[   0.021][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_bar_shot", flags=""]
+[   0.022][d][file] resize stream to 131072 bytes, drop 0 bytes
+[   0.022][d][file] Stream opened successfully.
+[   0.022][v][demux] Trying demuxers for level=normal.
+[   0.022][d][demux] Trying demuxer: directory (force-level: normal)
+[   0.022][d][demux] Trying demuxer: disc (force-level: normal)
+[   0.022][d][demux] Trying demuxer: edl (force-level: normal)
+[   0.022][d][demux] Trying demuxer: cue (force-level: normal)
+[   0.022][d][demux] Trying demuxer: rawaudio (force-level: normal)
+[   0.022][d][demux] Trying demuxer: rawvideo (force-level: normal)
+[   0.022][d][demux] Trying demuxer: mkv (force-level: normal)
+[   0.022][d][demux] Trying demuxer: lavf (force-level: normal)
+[   0.022][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_tl_click", flags=""]
+[   0.022][v][source_markers] 时间轴：范围 0.000~5927.134 ｜ 画布 x 112..1167 ｜ 行数 54 ｜ 大刻度 900.0000s×5段 ｜ 标签on 首标=00:00 ｜ 入=无 出=无 ｜ 播放头=无 ｜ 几何 tc=557,18 标签行=578 基线=621 概览=625 概览x=112,1167 码宽=108/108 概览k=0.4710 概览p=0.4710 环心距min=22
+[   0.022][d][cplayer] Run command: define-section, flags=64, args=[name="input_source_markers", contents="Alt+= nonscalable script-binding source_markers/tl-zoom-in-Alt\nAlt+- nonscalable script-binding source_markers/tl-zoom-out-Alt\nAlt+0 nonscalable script-binding source_markers/tl-reset-Alt0\nwheel_up nonscalable script-binding source_markers/tl-wheel-wheelup\nwheel_down nonscalable script-binding source_markers/tl-wheel-wheeldown\nCtrl+wheel_up nonscalable script-binding source_markers/tl-wheel-Ctrlwheelup\nCtrl+wheel_down nonscalable script-binding source_markers/tl-wheel-Ctrlwheeldown\nShift+wheel_up nonscalable script-binding source_markers/tl-wheel-Shiftwheelup\nShift+wheel_down nonscalable script-binding source_markers/tl-wheel-Shiftwheeldown\nAlt+wheel_up nonscalable script-binding source_markers/tl-wheel-Altwheelup\nAlt+wheel_down nonscalable script-binding source_markers/tl-wheel-Altwheeldown\nShift+Alt+wheel_up nonscalable script-binding source_markers/tl-wheel-ShiftAltwheelup\nShift+Alt+wheel_down nonscalable script-binding source_markers/tl-wheel-ShiftAltwheeldown\nESC nonscalable script-binding source_markers/tl-grab-cancel\nctrl+alt+d nonscalable script-binding source_markers/sm-dbg-toggle\nF11 nonscalable script-binding source_markers/tl-fullscreen\nMBTN_LEFT_DBL nonscalable script-binding source_markers/tl-dbl\nCtrl+0 nonscalable script-binding source_markers/color-0\nCtrl+1 nonscalable script-binding source_markers/color-1\nCtrl+2 nonscalable script-binding source_markers/color-2\nCtrl+3 nonscalable script-binding source_markers/color-3\nCtrl+4 nonscalable script-binding source_markers/color-4\nCtrl+5 nonscalable script-binding source_markers/color-5\nCtrl+6 nonscalable script-binding source_markers/color-6\nCtrl+7 nonscalable script-binding source_markers/color-7\nCtrl+l nonscalable script-binding source_markers/toggle-list\nAlt+n nonscalable script-binding source_markers/next\nAlt+p nonscalable script-binding source_markers/prev\nAlt+g nonscalable script-binding source_markers/goto-prompt\nCtrl+e nonscalable script-binding source_markers/export-prompt\nCtrl+Shift+e nonscalable script-binding source_markers/export-stamped\nCtrl+Alt+e nonscalable script-binding source_markers/export-as\nCtrl+i nonscalable script-binding source_markers/import-prompt\nF1 nonscalable script-binding source_markers/help\nF2 nonscalable script-binding source_markers/toggle-panel\nAlt+F2 nonscalable script-binding source_markers/panel-min\nAlt+F3 nonscalable script-binding source_markers/panel-grab\nF3 nonscalable script-binding source_markers/switch-osd\nF10 nonscalable script-binding source_markers/marker-mode\n", flags="default"]
+[   0.022][d][cplayer] Run command: enable-section, flags=64, args=[name="input_source_markers", flags="allow-hide-cursor+allow-vo-dragging"]
+[   0.022][d][cplayer] Run command: define-section, flags=64, args=[name="input_forced_source_markers", contents="", flags="force"]
+[   0.022][d][cplayer] Run command: enable-section, flags=64, args=[name="input_forced_source_markers", flags="allow-hide-cursor+allow-vo-dragging"]
+[   0.026][v][lavf] Found 'srt' at score=100 size=2048.
+[   0.032][v][lavf] avformat_find_stream_info() finished after 138842 bytes.
+[   0.032][v][lavf] demuxer read all data; closing stream
+[   0.032][v][demux] Detected file format: srt (libavformat)
+[   0.032][v][cplayer] Running hook: auto_profiles/on_preloaded
+[   0.032][v][cplayer] Failed sending hook command auto_profiles/on_preloaded. Removing hook.
+[   0.032][v][cplayer] Running hook: ytdl_hook/on_preloaded
+[   0.032][v][mkv] select track 0
+[   0.032][v][mkv] select track 1
+[   0.032][v][lavf] select track 0
+[   0.032][v][lavf] refresh track 0 (sub)
+[   0.032][v][lavf] refresh seek to -10.000000
+[   0.032][i][cplayer] ● Video  --vid=1  (h264 1920x1080 60 fps)
+[   0.032][i][cplayer] ● Audio  --aid=1  'mixed' (aac 2ch 48000 Hz)
+[   0.032][i][cplayer] ○ Audio  --aid=2  'in-game' (aac 2ch 48000 Hz)
+[   0.032][i][cplayer] ○ Audio  --aid=3  'voice' (aac 2ch 48000 Hz)
+[   0.032][i][cplayer] ○ Audio  --aid=4  'my mic' (aac 2ch 48000 Hz)
+[   0.032][i][cplayer] ● Subs   --sid=1  'srt' (subrip) [external]
+[   0.032][v][vd] Container reported FPS: 60.000002
+[   0.032][v][vd] Codec list:
+[   0.032][v][vd]     h264 - H.264 / AVC / MPEG-4 AVC / MPEG-4 part 10
+[   0.032][v][vd] Opening decoder h264
+[   0.032][v][vd] No hardware decoding requested.
+[   0.032][v][vd] Using software decoding.
+[   0.033][v][vd] Detected 16 logical cores.
+[   0.033][v][vd] Requesting 16 threads for decoding.
+[   0.038][d][ffmpeg/video] h264: Reinit context to 1920x1088, pix_fmt: yuvj444p
+[   0.038][d][vd] DR parameter change to 1920x1090 yuv444p align=64
+[   0.038][d][vd] Allocating new (host-cached) DR image...
+[   0.038][d][vd] ...failed..
+[   0.038][v][vd] DR failed - disabling.
+[   0.050][v][vd] Selected decoder: h264 - H.264 / AVC / MPEG-4 AVC / MPEG-4 part 10
+[   0.050][v][vf] User filter list:
+[   0.050][v][vf]   (empty)
+[   0.050][v][ad] Codec list:
+[   0.050][v][ad]     aac - AAC (Advanced Audio Coding)
+[   0.050][v][ad]     aac_fixed (aac) - AAC (Advanced Audio Coding)
+[   0.050][v][ad] Opening decoder aac
+[   0.050][v][ad] Requesting 1 threads for decoding.
+[   0.051][v][ad] Selected decoder: aac - AAC (Advanced Audio Coding)
+[   0.051][v][af] User filter list:
+[   0.051][v][af]   (empty)
+[   0.051][v][sub/ass] Using subtitle decoder srt
+[   0.051][d][global] config path: 'fonts' -/-> 'C:/Users/Frisk/Documents/Source_Marker_United/source-marker-united-1.2.0-alpha-r60/mpv-player/portable_config/fonts'
+[   0.051][d][sub/ass] ASS library version: 0x1704000 (runtime 0x1704000)
+[   0.051][v][sub/ass] libass API version: 0x1704000
+[   0.051][v][sub/ass] libass source: meson, commit: cbb743215bad0fe202477e569fe8005545258ccd
+[   0.051][v][sub/ass] Shaper: FriBidi 1.0.16 (SIMPLE) HarfBuzz-ng 12.2.0 (COMPLEX)
+[   0.052][d][global] config path: 'subfont.ttf' -/-> 'C:/Users/Frisk/Documents/Source_Marker_United/source-marker-united-1.2.0-alpha-r60/mpv-player/portable_config/subfont.ttf'
+[   0.052][d][global] config path: 'fonts.conf' -/-> 'C:/Users/Frisk/Documents/Source_Marker_United/source-marker-united-1.2.0-alpha-r60/mpv-player/portable_config/fonts.conf'
+[   0.052][v][sub/ass] Setting up fonts...
+[   0.052][v][sub/ass] Using font provider directwrite (with GDI)
+[   0.052][v][sub/ass] Done.
+[   0.052][v][cplayer] Starting playback...
+[   0.052][v][mkv] queuing seek to 0.000000
+[   0.052][v][lavf] queuing seek to 0.000000 (cascade)
+[   0.052][v][lavf] execute seek (to 0.000000 flags 0)
+[   0.052][v][mkv] execute seek (to 0.000000 flags 32)
+[   0.052][v][lavf] seek done
+[   0.052][v][mkv] Seeking to 5016459123 to read header element 0x1c53bb6b.
+[   0.052][v][file] stream level seek from 131072 to 5016459123
+[   0.053][v][cplayer] hr-seek, skipping to 0.000000
+[   0.053][v][mkv] Parsing cues...
+[   0.053][v][lavf] queuing seek to 0.000000
+[   0.053][v][lavf] execute seek (to 0.000000 flags 0)
+[   0.053][v][lavf] seek done
+[   0.053][v][file] stream level seek from 5016491523 to 1146
+[   0.053][v][mkv] seek done
+[   0.059][v][lavf] EOF reached.
+[   0.059][v][af] [in] 48000Hz stereo 2ch floatp
+[   0.059][v][af] [userspeed] 48000Hz stereo 2ch floatp
+[   0.059][v][af] [userspeed] (disabled)
+[   0.059][v][af] [convert] 48000Hz stereo 2ch floatp
+[   0.059][d][ffmpeg/video] h264: Reinit context to 1920x1088, pix_fmt: yuvj444p
+[   0.114][v][vd] Using software decoding.
+[   0.114][v][vd] Decoder format: 1920x1080 yuv444p bt.709/bt.709/srgb/full/auto CL=mpeg2/4/h264 crop=1920x1080+0+0 A=none
+[   0.114][v][vd] Using container aspect ratio.
+[   0.114][v][vf] [in] 1920x1080 yuv444p bt.709/bt.709/srgb/full/display CL=mpeg1/jpeg crop=1920x1080+0+0 A=none
+[   0.114][v][vf] [userdeint] 1920x1080 yuv444p bt.709/bt.709/srgb/full/display CL=mpeg1/jpeg crop=1920x1080+0+0 A=none
+[   0.114][v][vf] [userdeint] (disabled)
+[   0.114][v][vf] [autovflip] 1920x1080 yuv444p bt.709/bt.709/srgb/full/display CL=mpeg1/jpeg crop=1920x1080+0+0 A=none
+[   0.114][v][vf] [autovflip] (disabled)
+[   0.114][v][vf] [autorotate] 1920x1080 yuv444p bt.709/bt.709/srgb/full/display CL=mpeg1/jpeg crop=1920x1080+0+0 A=none
+[   0.114][v][vf] [autorotate] (disabled)
+[   0.114][v][vf] [convert] 1920x1080 yuv444p bt.709/bt.709/srgb/full/display CL=mpeg1/jpeg crop=1920x1080+0+0 A=none
+[   0.114][v][vf] [convert] (disabled)
+[   0.114][v][vf] [out] 1920x1080 yuv444p bt.709/bt.709/srgb/full/display CL=mpeg1/jpeg crop=1920x1080+0+0 A=none
+[   0.114][d][global] config path: 'fonts' -/-> 'C:/Users/Frisk/Documents/Source_Marker_United/source-marker-united-1.2.0-alpha-r60/mpv-player/portable_config/fonts'
+[   0.114][d][osd/libass] ASS library version: 0x1704000 (runtime 0x1704000)
+[   0.114][v][osd/libass] libass API version: 0x1704000
+[   0.114][v][osd/libass] libass source: meson, commit: cbb743215bad0fe202477e569fe8005545258ccd
+[   0.114][v][osd/libass] Shaper: FriBidi 1.0.16 (SIMPLE) HarfBuzz-ng 12.2.0 (COMPLEX)
+[   0.114][d][global] config path: 'subfont.ttf' -/-> 'C:/Users/Frisk/Documents/Source_Marker_United/source-marker-united-1.2.0-alpha-r60/mpv-player/portable_config/subfont.ttf'
+[   0.114][d][global] config path: 'fonts.conf' -/-> 'C:/Users/Frisk/Documents/Source_Marker_United/source-marker-united-1.2.0-alpha-r60/mpv-player/portable_config/fonts.conf'
+[   0.114][v][osd/libass] Setting up fonts...
+[   0.115][v][osd/libass] Using font provider directwrite (with GDI)
+[   0.115][v][osd/libass] Done.
+[   0.116][v][ao] Trying audio driver 'null'
+[   0.116][v][ao/null] requested format: 48000 Hz, stereo channels, floatp
+[   0.116][v][ao/null] Channel layouts:
+[   0.116][v][ao/null]  - anything
+[   0.116][v][ao/null] result: stereo
+[   0.116][v][ao/null] device buffer: 9472 samples.
+[   0.116][v][ao/null] using soft-buffer of 9600 samples.
+[   0.116][i][cplayer] AO: [null] 48000Hz stereo 2ch floatp
+[   0.116][v][cplayer] AO: Description: Null audio output
+[   0.116][v][af] [convert] (disabled)
+[   0.116][v][af] [out] 48000Hz stereo 2ch floatp
+[   0.116][i][cplayer] VO: [null] 1920x1080 yuv444p
+[   0.116][v][cplayer] VO: Description: Null video output
+[   0.116][v][vo/null] reconfig to 1920x1080 yuv444p bt.709/bt.709/srgb/full/display CL=mpeg1/jpeg crop=1920x1080+0+0 A=none
+[   0.116][v][cplayer] first video frame after restart shown
+[   0.117][v][cplayer] audio ready
+[   0.117][d][cplayer] starting video playback
+[   0.117][v][cplayer] starting audio playback
+[   0.117][v][cplayer] playback restart complete @ 0.000000, audio=playing, video=playing (paused)
+[   0.117][i][source_markers] 已载入 86 个标记：E:\OBS_Recorder\2026-12-27 21-19-35.mpv-autosave.json
+[   0.117][v][source_markers] 只读启动：已 notify「只读模式：按 F10 进入标记模式」（在已载入提示之后，停 5 s）
+[   0.118][d][global] config path: 'fonts' -/-> 'C:/Users/Frisk/Documents/Source_Marker_United/source-marker-united-1.2.0-alpha-r60/mpv-player/portable_config/fonts'
+[   0.118][d][osd/libass] ASS library version: 0x1704000 (runtime 0x1704000)
+[   0.118][v][osd/libass] libass API version: 0x1704000
+[   0.118][v][osd/libass] libass source: meson, commit: cbb743215bad0fe202477e569fe8005545258ccd
+[   0.118][v][osd/libass] Shaper: FriBidi 1.0.16 (SIMPLE) HarfBuzz-ng 12.2.0 (COMPLEX)
+[   0.118][d][global] config path: 'subfont.ttf' -/-> 'C:/Users/Frisk/Documents/Source_Marker_United/source-marker-united-1.2.0-alpha-r60/mpv-player/portable_config/subfont.ttf'
+[   0.118][d][global] config path: 'fonts.conf' -/-> 'C:/Users/Frisk/Documents/Source_Marker_United/source-marker-united-1.2.0-alpha-r60/mpv-player/portable_config/fonts.conf'
+[   0.118][v][osd/libass] Setting up fonts...
+[   0.119][v][osd/libass] Using font provider directwrite (with GDI)
+[   0.119][v][osd/libass] Done.
+[   0.119][d][cplayer] Run command: disable-section, flags=64, args=[name="sm_bar_back1"]
+[   0.119][d][cplayer] Run command: disable-section, flags=64, args=[name="sm_bar_fwd1"]
+[   0.119][d][cplayer] Run command: disable-section, flags=64, args=[name="sm_bar_play"]
+[   0.119][d][cplayer] Run command: disable-section, flags=64, args=[name="sm_bar_next_marker"]
+[   0.119][d][cplayer] Run command: disable-section, flags=64, args=[name="sm_bar_shot"]
+[   0.119][d][cplayer] Run command: disable-section, flags=64, args=[name="sm_bar_prev_marker"]
+[   0.120][d][cplayer] Run command: define-section, flags=64, args=[name="sm_bar_prev_marker", contents="mbtn_left script-binding source_markers/bar-prev-marker", flags="force"]
+[   0.120][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_bar_prev_marker", flags=""]
+[   0.120][d][cplayer] Run command: define-section, flags=64, args=[name="sm_bar_next_marker", contents="mbtn_left script-binding source_markers/bar-next-marker", flags="force"]
+[   0.120][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_bar_next_marker", flags=""]
+[   0.120][d][cplayer] Run command: define-section, flags=64, args=[name="sm_bar_back1", contents="mbtn_left script-binding source_markers/bar-back1", flags="force"]
+[   0.120][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_bar_back1", flags=""]
+[   0.120][d][cplayer] Run command: define-section, flags=64, args=[name="sm_bar_play", contents="mbtn_left script-binding source_markers/bar-play", flags="force"]
+[   0.120][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_bar_play", flags=""]
+[   0.120][d][cplayer] Run command: define-section, flags=64, args=[name="sm_bar_fwd1", contents="mbtn_left script-binding source_markers/bar-fwd1", flags="force"]
+[   0.120][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_bar_fwd1", flags=""]
+[   0.120][d][cplayer] Run command: define-section, flags=64, args=[name="sm_bar_shot", contents="mbtn_left script-binding source_markers/bar-shot", flags="force"]
+[   0.120][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_bar_shot", flags=""]
+[   0.121][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_tl_click", flags=""]
+[   0.121][v][source_markers] 时间轴：范围 0.000~5927.134 ｜ 画布 x 112..1167 ｜ 行数 220 ｜ 大刻度 900.0000s×5段 ｜ 标签on 首标=00:00 ｜ 入=无 出=无 ｜ 播放头=0.000 吸帧=关 帧宽=0.0px 头x=113 ｜ 几何 tc=557,18 标签行=578 基线=621 概览=625 概览x=112,1167 码宽=108/108 概览k=0.4256 概览p=0.4256 环心距min=22
+[   0.123][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_tl_click", flags=""]
+[   0.123][v][source_markers] 时间轴：范围 0.000~5927.134 ｜ 画布 x 112..1167 ｜ 行数 220 ｜ 大刻度 900.0000s×5段 ｜ 标签on 首标=00:00 ｜ 入=无 出=无 ｜ 播放头=0.000 吸帧=关 帧宽=0.0px 头x=113 ｜ 几何 tc=557,18 标签行=578 基线=621 概览=625 概览x=112,1167 码宽=108/108 概览k=0.4256 概览p=0.4256 环心距min=22
+[   0.127][v][SystemMediaTransportControls] format error: %s: 0x%x - %ls
+[   0.128][v][SystemMediaTransportControls] format error: %s: 0x%x - %ls
+[   0.130][v][SystemMediaTransportControls] format error: %s: 0x%x - %ls
+[   8.182][v][ipc_0] Client connected
+[   8.219][d][cplayer] Run command: script-message, flags=64, args=[args="goto", args="19"]
+[   8.219][v][cplayer] Set property: hr-seek="yes" -> 1
+[   8.219][d][cplayer] Run command: seek, flags=64, args=[target="1266.982919", flags="absolute+exact", legacy="unused"]
+[   8.219][v][mkv] queuing seek to 1266.982919
+[   8.219][v][lavf] queuing seek to 1266.982919
+[   8.219][v][lavf] execute seek (to 1266.982919 flags 0)
+[   8.219][v][mkv] execute seek (to 1266.982919 flags 32)
+[   8.219][v][lavf] seek done
+[   8.219][v][file] stream level seek from 621371 to 921575537
+[   8.219][v][mkv] seek done
+[   8.221][v][cplayer] hr-seek, skipping to 1266.982919
+[   8.224][v][lavf] EOF reached.
+[   8.224][d][ffmpeg/video] h264: Reinit context to 1920x1088, pix_fmt: yuvj444p
+[   8.256][v][vd] Decoder format: 1920x1080 yuv444p bt.709/bt.709/srgb/full/auto CL=mpeg2/4/h264 crop=1920x1080+0+0 A=none
+[   8.257][v][vd] Using container aspect ratio.
+[   8.257][i][source_markers] 跳到 19/86：t=1266.983（跳前播放头=1266.983）
+[   8.262][d][cplayer] Run command: disable-section, flags=64, args=[name="sm_bar_back1"]
+[   8.262][d][cplayer] Run command: disable-section, flags=64, args=[name="sm_bar_fwd1"]
+[   8.263][d][cplayer] Run command: disable-section, flags=64, args=[name="sm_bar_play"]
+[   8.263][d][cplayer] Run command: disable-section, flags=64, args=[name="sm_bar_next_marker"]
+[   8.263][d][cplayer] Run command: disable-section, flags=64, args=[name="sm_bar_shot"]
+[   8.264][d][cplayer] Run command: disable-section, flags=64, args=[name="sm_bar_prev_marker"]
+[   8.267][d][cplayer] Run command: define-section, flags=64, args=[name="sm_bar_prev_marker", contents="mbtn_left script-binding source_markers/bar-prev-marker", flags="force"]
+[   8.267][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_bar_prev_marker", flags=""]
+[   8.267][d][cplayer] Run command: define-section, flags=64, args=[name="sm_bar_next_marker", contents="mbtn_left script-binding source_markers/bar-next-marker", flags="force"]
+[   8.268][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_bar_next_marker", flags=""]
+[   8.268][d][cplayer] Run command: define-section, flags=64, args=[name="sm_bar_back1", contents="mbtn_left script-binding source_markers/bar-back1", flags="force"]
+[   8.268][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_bar_back1", flags=""]
+[   8.268][d][cplayer] Run command: define-section, flags=64, args=[name="sm_bar_play", contents="mbtn_left script-binding source_markers/bar-play", flags="force"]
+[   8.270][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_bar_play", flags=""]
+[   8.270][d][cplayer] Run command: define-section, flags=64, args=[name="sm_bar_fwd1", contents="mbtn_left script-binding source_markers/bar-fwd1", flags="force"]
+[   8.270][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_bar_fwd1", flags=""]
+[   8.271][d][cplayer] Run command: define-section, flags=64, args=[name="sm_bar_shot", contents="mbtn_left script-binding source_markers/bar-shot", flags="force"]
+[   8.271][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_bar_shot", flags=""]
+[   8.280][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_tl_click", flags=""]
+[   8.281][v][source_markers] 时间轴：范围 0.000~5927.134 ｜ 画布 x 112..1167 ｜ 行数 220 ｜ 大刻度 900.0000s×5段 ｜ 标签on 首标=00:00 ｜ 入=无 出=无 ｜ 播放头=1266.983 吸帧=关 帧宽=0.0px 头x=338 ｜ 几何 tc=557,18 标签行=578 基线=621 概览=625 概览x=112,1167 码宽=108/108 概览k=0.4256 概览p=0.4256 环心距min=22
+[   8.281][v][source_markers] 徽标：x=1212 y=674 bw=37 bh=28 行=1 字号=15 [只读]
+[   8.283][d][cplayer] Run command: disable-section, flags=64, args=[name="sm_badge_hit"]
+[   8.292][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_tl_click", flags=""]
+[   8.295][v][source_markers] 时间轴：范围 0.000~5927.134 ｜ 画布 x 112..1167 ｜ 行数 220 ｜ 大刻度 900.0000s×5段 ｜ 标签on 首标=00:00 ｜ 入=无 出=无 ｜ 播放头=1266.983 吸帧=关 帧宽=0.0px 头x=338 ｜ 几何 tc=557,18 标签行=578 基线=621 概览=625 概览x=112,1167 码宽=108/108 概览k=0.4256 概览p=0.4256 环心距min=22
+[   8.313][v][cplayer] first video frame after restart shown
+[   8.314][v][cplayer] audio ready
+[   8.314][d][cplayer] starting video playback
+[   8.314][v][cplayer] starting audio playback
+[   8.314][v][cplayer] playback restart complete @ 1266.983000, audio=playing, video=playing (paused)
+[   8.316][v][SystemMediaTransportControls] format error: %s: 0x%x - %ls
+[   8.363][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_tl_click", flags=""]
+[   8.363][v][source_markers] 时间轴：范围 0.000~5927.134 ｜ 画布 x 112..1167 ｜ 行数 220 ｜ 大刻度 900.0000s×5段 ｜ 标签on 首标=00:00 ｜ 入=无 出=无 ｜ 播放头=1266.983 吸帧=关 帧宽=0.0px 头x=338 ｜ 几何 tc=557,18 标签行=578 基线=621 概览=625 概览x=112,1167 码宽=108/108 概览k=0.4256 概览p=0.4256 环心距min=22
+[   8.670][v][ipc_0] Client disconnected
+[   8.670][d][ipc_0] Destroying client handle...
+[  10.384][v][ipc_1] Client connected
+[  10.418][d][cplayer] Run command: script-message, flags=64, args=[args="next"]
+[  10.418][i][source_markers] next 计算：播放头=1266.983（帧 76019）→ 目标序号=20（共 86 条）
+[  10.418][v][cplayer] Set property: hr-seek="yes" -> 1
+[  10.418][d][cplayer] Run command: seek, flags=64, args=[target="1338.499582", flags="absolute+exact", legacy="unused"]
+[  10.418][v][mkv] queuing seek to 1338.499582
+[  10.418][v][lavf] queuing seek to 1338.499582
+[  10.418][v][lavf] execute seek (to 1338.499582 flags 0)
+[  10.418][v][mkv] execute seek (to 1338.499582 flags 32)
+[  10.418][v][lavf] seek done
+[  10.418][v][file] stream level seek from 922614183 to 973993547
+[  10.418][v][mkv] seek done
+[  10.420][v][cplayer] hr-seek, skipping to 1338.499582
+[  10.423][v][lavf] EOF reached.
+[  10.423][d][ffmpeg/video] h264: Reinit context to 1920x1088, pix_fmt: yuvj444p
+[  10.439][v][vd] Decoder format: 1920x1080 yuv444p bt.709/bt.709/srgb/full/auto CL=mpeg2/4/h264 crop=1920x1080+0+0 A=none
+[  10.439][v][vd] Using container aspect ratio.
+[  10.439][i][source_markers] 跳到 20/86：t=1338.508（跳前播放头=1338.500）
+[  10.442][d][cplayer] Run command: disable-section, flags=64, args=[name="sm_bar_back1"]
+[  10.442][d][cplayer] Run command: disable-section, flags=64, args=[name="sm_bar_fwd1"]
+[  10.442][d][cplayer] Run command: disable-section, flags=64, args=[name="sm_bar_play"]
+[  10.445][d][cplayer] Run command: disable-section, flags=64, args=[name="sm_bar_next_marker"]
+[  10.447][d][cplayer] Run command: disable-section, flags=64, args=[name="sm_bar_shot"]
+[  10.447][d][cplayer] Run command: disable-section, flags=64, args=[name="sm_bar_prev_marker"]
+[  10.449][d][cplayer] Run command: define-section, flags=64, args=[name="sm_bar_prev_marker", contents="mbtn_left script-binding source_markers/bar-prev-marker", flags="force"]
+[  10.449][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_bar_prev_marker", flags=""]
+[  10.450][d][cplayer] Run command: define-section, flags=64, args=[name="sm_bar_next_marker", contents="mbtn_left script-binding source_markers/bar-next-marker", flags="force"]
+[  10.457][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_bar_next_marker", flags=""]
+[  10.457][d][cplayer] Run command: define-section, flags=64, args=[name="sm_bar_back1", contents="mbtn_left script-binding source_markers/bar-back1", flags="force"]
+[  10.457][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_bar_back1", flags=""]
+[  10.458][d][cplayer] Run command: define-section, flags=64, args=[name="sm_bar_play", contents="mbtn_left script-binding source_markers/bar-play", flags="force"]
+[  10.458][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_bar_play", flags=""]
+[  10.458][d][cplayer] Run command: define-section, flags=64, args=[name="sm_bar_fwd1", contents="mbtn_left script-binding source_markers/bar-fwd1", flags="force"]
+[  10.458][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_bar_fwd1", flags=""]
+[  10.458][d][cplayer] Run command: define-section, flags=64, args=[name="sm_bar_shot", contents="mbtn_left script-binding source_markers/bar-shot", flags="force"]
+[  10.464][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_bar_shot", flags=""]
+[  10.475][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_tl_click", flags=""]
+[  10.476][v][source_markers] 时间轴：范围 0.000~5927.134 ｜ 画布 x 112..1167 ｜ 行数 220 ｜ 大刻度 900.0000s×5段 ｜ 标签on 首标=00:00 ｜ 入=无 出=无 ｜ 播放头=1338.500 吸帧=关 帧宽=0.0px 头x=351 ｜ 几何 tc=557,18 标签行=578 基线=621 概览=625 概览x=112,1167 码宽=108/108 概览k=0.4256 概览p=0.4256 环心距min=22
+[  10.477][v][source_markers] 徽标：x=1212 y=674 bw=37 bh=28 行=1 字号=15 [只读]
+[  10.479][d][cplayer] Run command: disable-section, flags=64, args=[name="sm_badge_hit"]
+[  10.490][v][cplayer] first video frame after restart shown
+[  10.492][v][cplayer] audio ready
+[  10.492][d][cplayer] starting video playback
+[  10.492][v][cplayer] starting audio playback
+[  10.492][v][cplayer] playback restart complete @ 1338.500000, audio=playing, video=playing (paused)
+[  10.492][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_tl_click", flags=""]
+[  10.492][v][source_markers] 时间轴：范围 0.000~5927.134 ｜ 画布 x 112..1167 ｜ 行数 220 ｜ 大刻度 900.0000s×5段 ｜ 标签on 首标=00:00 ｜ 入=无 出=无 ｜ 播放头=1338.500 吸帧=关 帧宽=0.0px 头x=351 ｜ 几何 tc=557,18 标签行=578 基线=621 概览=625 概览x=112,1167 码宽=108/108 概览k=0.4256 概览p=0.4256 环心距min=22
+[  10.494][v][SystemMediaTransportControls] format error: %s: 0x%x - %ls
+[  10.542][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_tl_click", flags=""]
+[  10.542][v][source_markers] 时间轴：范围 0.000~5927.134 ｜ 画布 x 112..1167 ｜ 行数 220 ｜ 大刻度 900.0000s×5段 ｜ 标签on 首标=00:00 ｜ 入=无 出=无 ｜ 播放头=1338.500 吸帧=关 帧宽=0.0px 头x=351 ｜ 几何 tc=557,18 标签行=578 基线=621 概览=625 概览x=112,1167 码宽=108/108 概览k=0.4256 概览p=0.4256 环心距min=22
+[  10.864][v][ipc_1] Client disconnected
+[  10.864][d][ipc_1] Destroying client handle...
+[  12.672][v][ipc_2] Client connected
+[  12.706][d][cplayer] Run command: script-message, flags=64, args=[args="next"]
+[  12.706][i][source_markers] next 计算：播放头=1338.500（帧 80310）→ 目标序号=21（共 86 条）
+[  12.706][v][cplayer] Set property: hr-seek="yes" -> 1
+[  12.706][d][cplayer] Run command: seek, flags=64, args=[target="1462.799574", flags="absolute+exact", legacy="unused"]
+[  12.706][v][mkv] queuing seek to 1462.799574
+[  12.706][v][lavf] queuing seek to 1462.799574
+[  12.706][v][lavf] execute seek (to 1462.799574 flags 0)
+[  12.706][v][mkv] execute seek (to 1462.799574 flags 32)
+[  12.706][v][lavf] seek done
+[  12.706][v][file] stream level seek from 976046152 to 1054508090
+[  12.706][v][mkv] seek done
+[  12.708][v][cplayer] hr-seek, skipping to 1462.799574
+[  12.710][v][lavf] EOF reached.
+[  12.711][d][ffmpeg/video] h264: Reinit context to 1920x1088, pix_fmt: yuvj444p
+[  12.731][v][vd] Decoder format: 1920x1080 yuv444p bt.709/bt.709/srgb/full/auto CL=mpeg2/4/h264 crop=1920x1080+0+0 A=none
+[  12.732][v][vd] Using container aspect ratio.
+[  12.732][i][source_markers] 跳到 21/86：t=1462.792（跳前播放头=1462.800）
+[  12.735][d][cplayer] Run command: disable-section, flags=64, args=[name="sm_bar_back1"]
+[  12.737][d][cplayer] Run command: disable-section, flags=64, args=[name="sm_bar_fwd1"]
+[  12.738][d][cplayer] Run command: disable-section, flags=64, args=[name="sm_bar_play"]
+[  12.738][d][cplayer] Run command: disable-section, flags=64, args=[name="sm_bar_next_marker"]
+[  12.738][d][cplayer] Run command: disable-section, flags=64, args=[name="sm_bar_shot"]
+[  12.740][d][cplayer] Run command: disable-section, flags=64, args=[name="sm_bar_prev_marker"]
+[  12.742][d][cplayer] Run command: define-section, flags=64, args=[name="sm_bar_prev_marker", contents="mbtn_left script-binding source_markers/bar-prev-marker", flags="force"]
+[  12.743][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_bar_prev_marker", flags=""]
+[  12.743][d][cplayer] Run command: define-section, flags=64, args=[name="sm_bar_next_marker", contents="mbtn_left script-binding source_markers/bar-next-marker", flags="force"]
+[  12.743][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_bar_next_marker", flags=""]
+[  12.746][d][cplayer] Run command: define-section, flags=64, args=[name="sm_bar_back1", contents="mbtn_left script-binding source_markers/bar-back1", flags="force"]
+[  12.746][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_bar_back1", flags=""]
+[  12.747][d][cplayer] Run command: define-section, flags=64, args=[name="sm_bar_play", contents="mbtn_left script-binding source_markers/bar-play", flags="force"]
+[  12.747][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_bar_play", flags=""]
+[  12.748][d][cplayer] Run command: define-section, flags=64, args=[name="sm_bar_fwd1", contents="mbtn_left script-binding source_markers/bar-fwd1", flags="force"]
+[  12.749][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_bar_fwd1", flags=""]
+[  12.749][d][cplayer] Run command: define-section, flags=64, args=[name="sm_bar_shot", contents="mbtn_left script-binding source_markers/bar-shot", flags="force"]
+[  12.749][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_bar_shot", flags=""]
+[  12.757][v][cplayer] first video frame after restart shown
+[  12.758][v][cplayer] audio ready
+[  12.758][d][cplayer] starting video playback
+[  12.758][v][cplayer] starting audio playback
+[  12.758][v][cplayer] playback restart complete @ 1462.800000, audio=playing, video=playing (paused)
+[  12.759][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_tl_click", flags=""]
+[  12.759][v][source_markers] 时间轴：范围 0.000~5927.134 ｜ 画布 x 112..1167 ｜ 行数 220 ｜ 大刻度 900.0000s×5段 ｜ 标签on 首标=00:00 ｜ 入=无 出=无 ｜ 播放头=1462.800 吸帧=关 帧宽=0.0px 头x=373 ｜ 几何 tc=557,18 标签行=578 基线=621 概览=625 概览x=112,1167 码宽=108/108 概览k=0.4256 概览p=0.4256 环心距min=22
+[  12.759][v][source_markers] 徽标：x=1212 y=674 bw=37 bh=28 行=1 字号=15 [只读]
+[  12.759][d][cplayer] Run command: disable-section, flags=64, args=[name="sm_badge_hit"]
+[  12.760][v][SystemMediaTransportControls] format error: %s: 0x%x - %ls
+[  12.760][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_tl_click", flags=""]
+[  12.761][v][source_markers] 时间轴：范围 0.000~5927.134 ｜ 画布 x 112..1167 ｜ 行数 220 ｜ 大刻度 900.0000s×5段 ｜ 标签on 首标=00:00 ｜ 入=无 出=无 ｜ 播放头=1462.800 吸帧=关 帧宽=0.0px 头x=373 ｜ 几何 tc=557,18 标签行=578 基线=621 概览=625 概览x=112,1167 码宽=108/108 概览k=0.4256 概览p=0.4256 环心距min=22
+[  13.156][v][ipc_2] Client disconnected
+[  13.156][d][ipc_2] Destroying client handle...
+[  14.963][v][ipc_3] Client connected
+[  14.997][d][cplayer] Run command: script-message, flags=64, args=[args="next"]
+[  14.997][i][source_markers] next 计算：播放头=1462.800（帧 87768）→ 目标序号=22（共 86 条）
+[  14.997][v][cplayer] Set property: hr-seek="yes" -> 1
+[  14.997][d][cplayer] Run command: seek, flags=64, args=[target="1495.982905", flags="absolute+exact", legacy="unused"]
+[  14.997][v][mkv] queuing seek to 1495.982905
+[  14.997][v][lavf] queuing seek to 1495.982905
+[  14.997][v][lavf] execute seek (to 1495.982905 flags 0)
+[  14.997][v][mkv] execute seek (to 1495.982905 flags 32)
+[  14.997][v][lavf] seek done
+[  14.997][v][file] stream level seek from 1055769233 to 1067273633
+[  14.997][v][mkv] seek done
+[  14.999][v][cplayer] hr-seek, skipping to 1495.982905
+[  15.001][v][lavf] EOF reached.
+[  15.001][d][ffmpeg/video] h264: Reinit context to 1920x1088, pix_fmt: yuvj444p
+[  15.020][v][vd] Decoder format: 1920x1080 yuv444p bt.709/bt.709/srgb/full/auto CL=mpeg2/4/h264 crop=1920x1080+0+0 A=none
+[  15.020][v][vd] Using container aspect ratio.
+[  15.020][i][source_markers] 跳到 22/86：t=1495.991（跳前播放头=1495.983）
+[  15.023][d][cplayer] Run command: disable-section, flags=64, args=[name="sm_bar_back1"]
+[  15.024][d][cplayer] Run command: disable-section, flags=64, args=[name="sm_bar_fwd1"]
+[  15.026][d][cplayer] Run command: disable-section, flags=64, args=[name="sm_bar_play"]
+[  15.026][d][cplayer] Run command: disable-section, flags=64, args=[name="sm_bar_next_marker"]
+[  15.028][d][cplayer] Run command: disable-section, flags=64, args=[name="sm_bar_shot"]
+[  15.028][d][cplayer] Run command: disable-section, flags=64, args=[name="sm_bar_prev_marker"]
+[  15.031][d][cplayer] Run command: define-section, flags=64, args=[name="sm_bar_prev_marker", contents="mbtn_left script-binding source_markers/bar-prev-marker", flags="force"]
+[  15.032][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_bar_prev_marker", flags=""]
+[  15.034][d][cplayer] Run command: define-section, flags=64, args=[name="sm_bar_next_marker", contents="mbtn_left script-binding source_markers/bar-next-marker", flags="force"]
+[  15.035][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_bar_next_marker", flags=""]
+[  15.035][d][cplayer] Run command: define-section, flags=64, args=[name="sm_bar_back1", contents="mbtn_left script-binding source_markers/bar-back1", flags="force"]
+[  15.035][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_bar_back1", flags=""]
+[  15.036][d][cplayer] Run command: define-section, flags=64, args=[name="sm_bar_play", contents="mbtn_left script-binding source_markers/bar-play", flags="force"]
+[  15.037][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_bar_play", flags=""]
+[  15.037][d][cplayer] Run command: define-section, flags=64, args=[name="sm_bar_fwd1", contents="mbtn_left script-binding source_markers/bar-fwd1", flags="force"]
+[  15.037][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_bar_fwd1", flags=""]
+[  15.038][v][cplayer] first video frame after restart shown
+[  15.038][d][cplayer] Run command: define-section, flags=64, args=[name="sm_bar_shot", contents="mbtn_left script-binding source_markers/bar-shot", flags="force"]
+[  15.039][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_bar_shot", flags=""]
+[  15.039][v][cplayer] audio ready
+[  15.039][d][cplayer] starting video playback
+[  15.039][v][cplayer] starting audio playback
+[  15.039][v][cplayer] playback restart complete @ 1495.983000, audio=playing, video=playing (paused)
+[  15.041][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_tl_click", flags=""]
+[  15.041][v][source_markers] 时间轴：范围 0.000~5927.134 ｜ 画布 x 112..1167 ｜ 行数 220 ｜ 大刻度 900.0000s×5段 ｜ 标签on 首标=00:00 ｜ 入=无 出=无 ｜ 播放头=1495.983 吸帧=关 帧宽=0.0px 头x=379 ｜ 几何 tc=557,18 标签行=578 基线=621 概览=625 概览x=112,1167 码宽=108/108 概览k=0.4256 概览p=0.4256 环心距min=22
+[  15.041][v][source_markers] 徽标：x=1212 y=674 bw=37 bh=28 行=1 字号=15 [只读]
+[  15.041][d][cplayer] Run command: disable-section, flags=64, args=[name="sm_badge_hit"]
+[  15.042][v][SystemMediaTransportControls] format error: %s: 0x%x - %ls
+[  15.043][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_tl_click", flags=""]
+[  15.043][v][source_markers] 时间轴：范围 0.000~5927.134 ｜ 画布 x 112..1167 ｜ 行数 220 ｜ 大刻度 900.0000s×5段 ｜ 标签on 首标=00:00 ｜ 入=无 出=无 ｜ 播放头=1495.983 吸帧=关 帧宽=0.0px 头x=379 ｜ 几何 tc=557,18 标签行=578 基线=621 概览=625 概览x=112,1167 码宽=108/108 概览k=0.4256 概览p=0.4256 环心距min=22
+[  15.433][v][ipc_3] Client disconnected
+[  15.433][d][ipc_3] Destroying client handle...
+[  17.240][v][ipc_4] Client connected
+[  17.276][d][cplayer] Run command: script-message, flags=64, args=[args="next"]
+[  17.276][i][source_markers] next 计算：播放头=1495.983（帧 89759）→ 目标序号=23（共 86 条）
+[  17.276][v][cplayer] Set property: hr-seek="yes" -> 1
+[  17.276][d][cplayer] Run command: seek, flags=64, args=[target="1587.066232", flags="absolute+exact", legacy="unused"]
+[  17.276][v][mkv] queuing seek to 1587.066232
+[  17.276][v][lavf] queuing seek to 1587.066232
+[  17.276][v][lavf] execute seek (to 1587.066232 flags 0)
+[  17.276][v][mkv] execute seek (to 1587.066232 flags 32)
+[  17.276][v][lavf] seek done
+[  17.276][v][file] stream level seek from 1068701188 to 1119738505
+[  17.276][v][mkv] seek done
+[  17.278][v][cplayer] hr-seek, skipping to 1587.066232
+[  17.280][v][lavf] EOF reached.
+[  17.280][d][ffmpeg/video] h264: Reinit context to 1920x1088, pix_fmt: yuvj444p
+[  17.297][v][vd] Decoder format: 1920x1080 yuv444p bt.709/bt.709/srgb/full/auto CL=mpeg2/4/h264 crop=1920x1080+0+0 A=none
+[  17.297][v][vd] Using container aspect ratio.
+[  17.297][i][source_markers] 跳到 23/86：t=1587.067（跳前播放头=1587.066）
+[  17.299][d][cplayer] Run command: disable-section, flags=64, args=[name="sm_bar_back1"]
+[  17.300][d][cplayer] Run command: disable-section, flags=64, args=[name="sm_bar_fwd1"]
+[  17.301][d][cplayer] Run command: disable-section, flags=64, args=[name="sm_bar_play"]
+[  17.301][d][cplayer] Run command: disable-section, flags=64, args=[name="sm_bar_next_marker"]
+[  17.305][d][cplayer] Run command: disable-section, flags=64, args=[name="sm_bar_shot"]
+[  17.306][d][cplayer] Run command: disable-section, flags=64, args=[name="sm_bar_prev_marker"]
+[  17.310][d][cplayer] Run command: define-section, flags=64, args=[name="sm_bar_prev_marker", contents="mbtn_left script-binding source_markers/bar-prev-marker", flags="force"]
+[  17.310][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_bar_prev_marker", flags=""]
+[  17.310][d][cplayer] Run command: define-section, flags=64, args=[name="sm_bar_next_marker", contents="mbtn_left script-binding source_markers/bar-next-marker", flags="force"]
+[  17.310][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_bar_next_marker", flags=""]
+[  17.310][d][cplayer] Run command: define-section, flags=64, args=[name="sm_bar_back1", contents="mbtn_left script-binding source_markers/bar-back1", flags="force"]
+[  17.310][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_bar_back1", flags=""]
+[  17.310][d][cplayer] Run command: define-section, flags=64, args=[name="sm_bar_play", contents="mbtn_left script-binding source_markers/bar-play", flags="force"]
+[  17.310][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_bar_play", flags=""]
+[  17.310][d][cplayer] Run command: define-section, flags=64, args=[name="sm_bar_fwd1", contents="mbtn_left script-binding source_markers/bar-fwd1", flags="force"]
+[  17.310][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_bar_fwd1", flags=""]
+[  17.310][d][cplayer] Run command: define-section, flags=64, args=[name="sm_bar_shot", contents="mbtn_left script-binding source_markers/bar-shot", flags="force"]
+[  17.310][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_bar_shot", flags=""]
+[  17.312][v][cplayer] first video frame after restart shown
+[  17.312][v][cplayer] audio ready
+[  17.312][d][cplayer] starting video playback
+[  17.312][v][cplayer] starting audio playback
+[  17.312][v][cplayer] playback restart complete @ 1587.067000, audio=playing, video=playing (paused)
+[  17.313][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_tl_click", flags=""]
+[  17.313][v][source_markers] 时间轴：范围 0.000~5927.134 ｜ 画布 x 112..1167 ｜ 行数 220 ｜ 大刻度 900.0000s×5段 ｜ 标签on 首标=00:00 ｜ 入=无 出=无 ｜ 播放头=1587.067 吸帧=关 帧宽=0.0px 头x=395 ｜ 几何 tc=557,18 标签行=578 基线=621 概览=625 概览x=112,1167 码宽=108/108 概览k=0.4256 概览p=0.4256 环心距min=22
+[  17.313][v][source_markers] 徽标：x=1212 y=674 bw=37 bh=28 行=1 字号=15 [只读]
+[  17.314][d][cplayer] Run command: disable-section, flags=64, args=[name="sm_badge_hit"]
+[  17.314][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_tl_click", flags=""]
+[  17.315][v][source_markers] 时间轴：范围 0.000~5927.134 ｜ 画布 x 112..1167 ｜ 行数 220 ｜ 大刻度 900.0000s×5段 ｜ 标签on 首标=00:00 ｜ 入=无 出=无 ｜ 播放头=1587.067 吸帧=关 帧宽=0.0px 头x=395 ｜ 几何 tc=557,18 标签行=578 基线=621 概览=625 概览x=112,1167 码宽=108/108 概览k=0.4256 概览p=0.4256 环心距min=22
+[  17.315][v][SystemMediaTransportControls] format error: %s: 0x%x - %ls
+[  17.711][v][ipc_4] Client disconnected
+[  17.711][d][ipc_4] Destroying client handle...
+[  19.515][v][ipc_5] Client connected
+[  19.546][d][cplayer] Run command: script-message, flags=64, args=[args="prev"]
+[  19.546][i][source_markers] prev 计算：播放头=1587.067（帧 95224）→ 目标序号=22（共 86 条）
+[  19.547][v][cplayer] Set property: hr-seek="yes" -> 1
+[  19.547][d][cplayer] Run command: seek, flags=64, args=[target="1495.982905", flags="absolute+exact", legacy="unused"]
+[  19.547][v][mkv] queuing seek to 1495.982905
+[  19.547][v][lavf] queuing seek to 1495.982905
+[  19.547][v][lavf] execute seek (to 1495.982905 flags 0)
+[  19.547][v][mkv] execute seek (to 1495.982905 flags 32)
+[  19.547][v][lavf] seek done
+[  19.547][v][file] stream level seek from 1121901193 to 1067273633
+[  19.547][v][mkv] seek done
+[  19.550][v][cplayer] hr-seek, skipping to 1495.982905
+[  19.550][i][source_markers] 跳到 22/86：t=1495.991（跳前播放头=1495.983）
+[  19.552][v][lavf] EOF reached.
+[  19.553][d][ffmpeg/video] h264: Reinit context to 1920x1088, pix_fmt: yuvj444p
+[  19.571][v][vd] Decoder format: 1920x1080 yuv444p bt.709/bt.709/srgb/full/auto CL=mpeg2/4/h264 crop=1920x1080+0+0 A=none
+[  19.571][v][vd] Using container aspect ratio.
+[  19.573][d][cplayer] Run command: disable-section, flags=64, args=[name="sm_bar_back1"]
+[  19.573][d][cplayer] Run command: disable-section, flags=64, args=[name="sm_bar_fwd1"]
+[  19.574][d][cplayer] Run command: disable-section, flags=64, args=[name="sm_bar_play"]
+[  19.575][d][cplayer] Run command: disable-section, flags=64, args=[name="sm_bar_next_marker"]
+[  19.578][d][cplayer] Run command: disable-section, flags=64, args=[name="sm_bar_shot"]
+[  19.578][d][cplayer] Run command: disable-section, flags=64, args=[name="sm_bar_prev_marker"]
+[  19.580][d][cplayer] Run command: define-section, flags=64, args=[name="sm_bar_prev_marker", contents="mbtn_left script-binding source_markers/bar-prev-marker", flags="force"]
+[  19.580][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_bar_prev_marker", flags=""]
+[  19.581][d][cplayer] Run command: define-section, flags=64, args=[name="sm_bar_next_marker", contents="mbtn_left script-binding source_markers/bar-next-marker", flags="force"]
+[  19.583][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_bar_next_marker", flags=""]
+[  19.584][d][cplayer] Run command: define-section, flags=64, args=[name="sm_bar_back1", contents="mbtn_left script-binding source_markers/bar-back1", flags="force"]
+[  19.585][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_bar_back1", flags=""]
+[  19.586][d][cplayer] Run command: define-section, flags=64, args=[name="sm_bar_play", contents="mbtn_left script-binding source_markers/bar-play", flags="force"]
+[  19.587][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_bar_play", flags=""]
+[  19.587][d][cplayer] Run command: define-section, flags=64, args=[name="sm_bar_fwd1", contents="mbtn_left script-binding source_markers/bar-fwd1", flags="force"]
+[  19.588][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_bar_fwd1", flags=""]
+[  19.588][d][cplayer] Run command: define-section, flags=64, args=[name="sm_bar_shot", contents="mbtn_left script-binding source_markers/bar-shot", flags="force"]
+[  19.591][v][cplayer] first video frame after restart shown
+[  19.591][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_bar_shot", flags=""]
+[  19.592][v][cplayer] audio ready
+[  19.592][d][cplayer] starting video playback
+[  19.592][v][cplayer] starting audio playback
+[  19.592][v][cplayer] playback restart complete @ 1495.983000, audio=playing, video=playing (paused)
+[  19.594][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_tl_click", flags=""]
+[  19.594][v][source_markers] 时间轴：范围 0.000~5927.134 ｜ 画布 x 112..1167 ｜ 行数 220 ｜ 大刻度 900.0000s×5段 ｜ 标签on 首标=00:00 ｜ 入=无 出=无 ｜ 播放头=1495.983 吸帧=关 帧宽=0.0px 头x=379 ｜ 几何 tc=557,18 标签行=578 基线=621 概览=625 概览x=112,1167 码宽=108/108 概览k=0.4256 概览p=0.4256 环心距min=22
+[  19.594][v][source_markers] 徽标：x=1212 y=674 bw=37 bh=28 行=1 字号=15 [只读]
+[  19.594][d][cplayer] Run command: disable-section, flags=64, args=[name="sm_badge_hit"]
+[  19.595][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_tl_click", flags=""]
+[  19.595][v][source_markers] 时间轴：范围 0.000~5927.134 ｜ 画布 x 112..1167 ｜ 行数 220 ｜ 大刻度 900.0000s×5段 ｜ 标签on 首标=00:00 ｜ 入=无 出=无 ｜ 播放头=1495.983 吸帧=关 帧宽=0.0px 头x=379 ｜ 几何 tc=557,18 标签行=578 基线=621 概览=625 概览x=112,1167 码宽=108/108 概览k=0.4256 概览p=0.4256 环心距min=22
+[  19.595][v][SystemMediaTransportControls] format error: %s: 0x%x - %ls
+[  19.990][v][ipc_5] Client disconnected
+[  19.990][d][ipc_5] Destroying client handle...
+[  21.799][v][ipc_6] Client connected
+[  21.830][d][cplayer] Run command: script-message, flags=64, args=[args="prev"]
+[  21.830][i][source_markers] prev 计算：播放头=1495.983（帧 89759）→ 目标序号=21（共 86 条）
+[  21.830][v][cplayer] Set property: hr-seek="yes" -> 1
+[  21.830][d][cplayer] Run command: seek, flags=64, args=[target="1462.799574", flags="absolute+exact", legacy="unused"]
+[  21.830][v][mkv] queuing seek to 1462.799574
+[  21.830][v][lavf] queuing seek to 1462.799574
+[  21.830][v][lavf] execute seek (to 1462.799574 flags 0)
+[  21.830][v][mkv] execute seek (to 1462.799574 flags 32)
+[  21.830][v][lavf] seek done
+[  21.830][v][file] stream level seek from 1068701188 to 1054508090
+[  21.830][v][mkv] seek done
+[  21.832][v][cplayer] hr-seek, skipping to 1462.799574
+[  21.834][v][lavf] EOF reached.
+[  21.835][d][ffmpeg/video] h264: Reinit context to 1920x1088, pix_fmt: yuvj444p
+[  21.855][v][vd] Decoder format: 1920x1080 yuv444p bt.709/bt.709/srgb/full/auto CL=mpeg2/4/h264 crop=1920x1080+0+0 A=none
+[  21.855][v][vd] Using container aspect ratio.
+[  21.855][i][source_markers] 跳到 21/86：t=1462.792（跳前播放头=1462.800）
+[  21.857][d][cplayer] Run command: disable-section, flags=64, args=[name="sm_bar_back1"]
+[  21.858][d][cplayer] Run command: disable-section, flags=64, args=[name="sm_bar_fwd1"]
+[  21.858][d][cplayer] Run command: disable-section, flags=64, args=[name="sm_bar_play"]
+[  21.858][d][cplayer] Run command: disable-section, flags=64, args=[name="sm_bar_next_marker"]
+[  21.858][d][cplayer] Run command: disable-section, flags=64, args=[name="sm_bar_shot"]
+[  21.859][d][cplayer] Run command: disable-section, flags=64, args=[name="sm_bar_prev_marker"]
+[  21.864][d][cplayer] Run command: define-section, flags=64, args=[name="sm_bar_prev_marker", contents="mbtn_left script-binding source_markers/bar-prev-marker", flags="force"]
+[  21.864][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_bar_prev_marker", flags=""]
+[  21.866][d][cplayer] Run command: define-section, flags=64, args=[name="sm_bar_next_marker", contents="mbtn_left script-binding source_markers/bar-next-marker", flags="force"]
+[  21.866][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_bar_next_marker", flags=""]
+[  21.867][d][cplayer] Run command: define-section, flags=64, args=[name="sm_bar_back1", contents="mbtn_left script-binding source_markers/bar-back1", flags="force"]
+[  21.867][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_bar_back1", flags=""]
+[  21.869][d][cplayer] Run command: define-section, flags=64, args=[name="sm_bar_play", contents="mbtn_left script-binding source_markers/bar-play", flags="force"]
+[  21.869][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_bar_play", flags=""]
+[  21.870][d][cplayer] Run command: define-section, flags=64, args=[name="sm_bar_fwd1", contents="mbtn_left script-binding source_markers/bar-fwd1", flags="force"]
+[  21.870][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_bar_fwd1", flags=""]
+[  21.871][d][cplayer] Run command: define-section, flags=64, args=[name="sm_bar_shot", contents="mbtn_left script-binding source_markers/bar-shot", flags="force"]
+[  21.872][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_bar_shot", flags=""]
+[  21.879][v][cplayer] first video frame after restart shown
+[  21.881][v][cplayer] audio ready
+[  21.881][d][cplayer] starting video playback
+[  21.881][v][cplayer] starting audio playback
+[  21.881][v][cplayer] playback restart complete @ 1462.800000, audio=playing, video=playing (paused)
+[  21.881][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_tl_click", flags=""]
+[  21.881][v][source_markers] 时间轴：范围 0.000~5927.134 ｜ 画布 x 112..1167 ｜ 行数 220 ｜ 大刻度 900.0000s×5段 ｜ 标签on 首标=00:00 ｜ 入=无 出=无 ｜ 播放头=1462.800 吸帧=关 帧宽=0.0px 头x=373 ｜ 几何 tc=557,18 标签行=578 基线=621 概览=625 概览x=112,1167 码宽=108/108 概览k=0.4256 概览p=0.4256 环心距min=22
+[  21.881][v][source_markers] 徽标：x=1212 y=674 bw=37 bh=28 行=1 字号=15 [只读]
+[  21.881][d][cplayer] Run command: disable-section, flags=64, args=[name="sm_badge_hit"]
+[  21.882][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_tl_click", flags=""]
+[  21.882][v][source_markers] 时间轴：范围 0.000~5927.134 ｜ 画布 x 112..1167 ｜ 行数 220 ｜ 大刻度 900.0000s×5段 ｜ 标签on 首标=00:00 ｜ 入=无 出=无 ｜ 播放头=1462.800 吸帧=关 帧宽=0.0px 头x=373 ｜ 几何 tc=557,18 标签行=578 基线=621 概览=625 概览x=112,1167 码宽=108/108 概览k=0.4256 概览p=0.4256 环心距min=22
+[  21.883][v][SystemMediaTransportControls] format error: %s: 0x%x - %ls
+[  22.270][v][ipc_6] Client disconnected
+[  22.270][d][ipc_6] Destroying client handle...
+[  24.071][v][ipc_7] Client connected
+[  24.103][d][cplayer] Run command: script-message, flags=64, args=[args="prev"]
+[  24.103][i][source_markers] prev 计算：播放头=1462.800（帧 87768）→ 目标序号=20（共 86 条）
+[  24.103][v][cplayer] Set property: hr-seek="yes" -> 1
+[  24.103][d][cplayer] Run command: seek, flags=64, args=[target="1338.499582", flags="absolute+exact", legacy="unused"]
+[  24.103][v][mkv] queuing seek to 1338.499582
+[  24.103][v][lavf] queuing seek to 1338.499582
+[  24.103][v][lavf] execute seek (to 1338.499582 flags 0)
+[  24.103][v][mkv] execute seek (to 1338.499582 flags 32)
+[  24.103][v][lavf] seek done
+[  24.103][v][file] stream level seek from 1055769233 to 973993547
+[  24.103][v][mkv] seek done
+[  24.105][v][cplayer] hr-seek, skipping to 1338.499582
+[  24.108][v][lavf] EOF reached.
+[  24.108][d][ffmpeg/video] h264: Reinit context to 1920x1088, pix_fmt: yuvj444p
+[  24.124][v][vd] Decoder format: 1920x1080 yuv444p bt.709/bt.709/srgb/full/auto CL=mpeg2/4/h264 crop=1920x1080+0+0 A=none
+[  24.124][v][vd] Using container aspect ratio.
+[  24.124][i][source_markers] 跳到 20/86：t=1338.508（跳前播放头=1338.500）
+[  24.127][d][cplayer] Run command: disable-section, flags=64, args=[name="sm_bar_back1"]
+[  24.127][d][cplayer] Run command: disable-section, flags=64, args=[name="sm_bar_fwd1"]
+[  24.127][d][cplayer] Run command: disable-section, flags=64, args=[name="sm_bar_play"]
+[  24.132][d][cplayer] Run command: disable-section, flags=64, args=[name="sm_bar_next_marker"]
+[  24.132][d][cplayer] Run command: disable-section, flags=64, args=[name="sm_bar_shot"]
+[  24.133][d][cplayer] Run command: disable-section, flags=64, args=[name="sm_bar_prev_marker"]
+[  24.134][d][cplayer] Run command: define-section, flags=64, args=[name="sm_bar_prev_marker", contents="mbtn_left script-binding source_markers/bar-prev-marker", flags="force"]
+[  24.134][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_bar_prev_marker", flags=""]
+[  24.135][d][cplayer] Run command: define-section, flags=64, args=[name="sm_bar_next_marker", contents="mbtn_left script-binding source_markers/bar-next-marker", flags="force"]
+[  24.142][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_bar_next_marker", flags=""]
+[  24.142][d][cplayer] Run command: define-section, flags=64, args=[name="sm_bar_back1", contents="mbtn_left script-binding source_markers/bar-back1", flags="force"]
+[  24.142][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_bar_back1", flags=""]
+[  24.143][d][cplayer] Run command: define-section, flags=64, args=[name="sm_bar_play", contents="mbtn_left script-binding source_markers/bar-play", flags="force"]
+[  24.143][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_bar_play", flags=""]
+[  24.143][d][cplayer] Run command: define-section, flags=64, args=[name="sm_bar_fwd1", contents="mbtn_left script-binding source_markers/bar-fwd1", flags="force"]
+[  24.143][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_bar_fwd1", flags=""]
+[  24.143][d][cplayer] Run command: define-section, flags=64, args=[name="sm_bar_shot", contents="mbtn_left script-binding source_markers/bar-shot", flags="force"]
+[  24.143][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_bar_shot", flags=""]
+[  24.156][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_tl_click", flags=""]
+[  24.157][v][source_markers] 时间轴：范围 0.000~5927.134 ｜ 画布 x 112..1167 ｜ 行数 220 ｜ 大刻度 900.0000s×5段 ｜ 标签on 首标=00:00 ｜ 入=无 出=无 ｜ 播放头=1338.500 吸帧=关 帧宽=0.0px 头x=351 ｜ 几何 tc=557,18 标签行=578 基线=621 概览=625 概览x=112,1167 码宽=108/108 概览k=0.4256 概览p=0.4256 环心距min=22
+[  24.160][v][source_markers] 徽标：x=1212 y=674 bw=37 bh=28 行=1 字号=15 [只读]
+[  24.160][d][cplayer] Run command: disable-section, flags=64, args=[name="sm_badge_hit"]
+[  24.170][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_tl_click", flags=""]
+[  24.176][v][source_markers] 时间轴：范围 0.000~5927.134 ｜ 画布 x 112..1167 ｜ 行数 220 ｜ 大刻度 900.0000s×5段 ｜ 标签on 首标=00:00 ｜ 入=无 出=无 ｜ 播放头=1338.500 吸帧=关 帧宽=0.0px 头x=351 ｜ 几何 tc=557,18 标签行=578 基线=621 概览=625 概览x=112,1167 码宽=108/108 概览k=0.4256 概览p=0.4256 环心距min=22
+[  24.176][v][cplayer] first video frame after restart shown
+[  24.178][v][cplayer] audio ready
+[  24.178][d][cplayer] starting video playback
+[  24.178][v][cplayer] starting audio playback
+[  24.178][v][cplayer] playback restart complete @ 1338.500000, audio=playing, video=playing (paused)
+[  24.180][v][SystemMediaTransportControls] format error: %s: 0x%x - %ls
+[  24.227][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_tl_click", flags=""]
+[  24.227][v][source_markers] 时间轴：范围 0.000~5927.134 ｜ 画布 x 112..1167 ｜ 行数 220 ｜ 大刻度 900.0000s×5段 ｜ 标签on 首标=00:00 ｜ 入=无 出=无 ｜ 播放头=1338.500 吸帧=关 帧宽=0.0px 头x=351 ｜ 几何 tc=557,18 标签行=578 基线=621 概览=625 概览x=112,1167 码宽=108/108 概览k=0.4256 概览p=0.4256 环心距min=22
+[  24.544][v][ipc_7] Client disconnected
+[  24.544][d][ipc_7] Destroying client handle...
+[  26.344][v][ipc_8] Client connected
+[  26.375][d][cplayer] Run command: script-message, flags=64, args=[args="prev"]
+[  26.376][i][source_markers] prev 计算：播放头=1338.500（帧 80310）→ 目标序号=19（共 86 条）
+[  26.376][v][cplayer] Set property: hr-seek="yes" -> 1
+[  26.376][d][cplayer] Run command: seek, flags=64, args=[target="1266.982919", flags="absolute+exact", legacy="unused"]
+[  26.376][v][mkv] queuing seek to 1266.982919
+[  26.376][v][lavf] queuing seek to 1266.982919
+[  26.376][v][lavf] execute seek (to 1266.982919 flags 0)
+[  26.376][v][mkv] execute seek (to 1266.982919 flags 32)
+[  26.376][v][lavf] seek done
+[  26.376][v][file] stream level seek from 976046152 to 921575537
+[  26.376][v][mkv] seek done
+[  26.378][v][cplayer] hr-seek, skipping to 1266.982919
+[  26.380][v][lavf] EOF reached.
+[  26.380][d][ffmpeg/video] h264: Reinit context to 1920x1088, pix_fmt: yuvj444p
+[  26.411][v][vd] Decoder format: 1920x1080 yuv444p bt.709/bt.709/srgb/full/auto CL=mpeg2/4/h264 crop=1920x1080+0+0 A=none
+[  26.411][v][vd] Using container aspect ratio.
+[  26.411][i][source_markers] 跳到 19/86：t=1266.983（跳前播放头=1266.983）
+[  26.415][d][cplayer] Run command: disable-section, flags=64, args=[name="sm_bar_back1"]
+[  26.416][d][cplayer] Run command: disable-section, flags=64, args=[name="sm_bar_fwd1"]
+[  26.416][d][cplayer] Run command: disable-section, flags=64, args=[name="sm_bar_play"]
+[  26.417][d][cplayer] Run command: disable-section, flags=64, args=[name="sm_bar_next_marker"]
+[  26.417][d][cplayer] Run command: disable-section, flags=64, args=[name="sm_bar_shot"]
+[  26.418][d][cplayer] Run command: disable-section, flags=64, args=[name="sm_bar_prev_marker"]
+[  26.423][d][cplayer] Run command: define-section, flags=64, args=[name="sm_bar_prev_marker", contents="mbtn_left script-binding source_markers/bar-prev-marker", flags="force"]
+[  26.423][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_bar_prev_marker", flags=""]
+[  26.423][d][cplayer] Run command: define-section, flags=64, args=[name="sm_bar_next_marker", contents="mbtn_left script-binding source_markers/bar-next-marker", flags="force"]
+[  26.423][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_bar_next_marker", flags=""]
+[  26.423][d][cplayer] Run command: define-section, flags=64, args=[name="sm_bar_back1", contents="mbtn_left script-binding source_markers/bar-back1", flags="force"]
+[  26.426][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_bar_back1", flags=""]
+[  26.426][d][cplayer] Run command: define-section, flags=64, args=[name="sm_bar_play", contents="mbtn_left script-binding source_markers/bar-play", flags="force"]
+[  26.426][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_bar_play", flags=""]
+[  26.428][d][cplayer] Run command: define-section, flags=64, args=[name="sm_bar_fwd1", contents="mbtn_left script-binding source_markers/bar-fwd1", flags="force"]
+[  26.428][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_bar_fwd1", flags=""]
+[  26.428][d][cplayer] Run command: define-section, flags=64, args=[name="sm_bar_shot", contents="mbtn_left script-binding source_markers/bar-shot", flags="force"]
+[  26.428][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_bar_shot", flags=""]
+[  26.436][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_tl_click", flags=""]
+[  26.440][v][source_markers] 时间轴：范围 0.000~5927.134 ｜ 画布 x 112..1167 ｜ 行数 220 ｜ 大刻度 900.0000s×5段 ｜ 标签on 首标=00:00 ｜ 入=无 出=无 ｜ 播放头=1266.983 吸帧=关 帧宽=0.0px 头x=338 ｜ 几何 tc=557,18 标签行=578 基线=621 概览=625 概览x=112,1167 码宽=108/108 概览k=0.4256 概览p=0.4256 环心距min=22
+[  26.440][v][source_markers] 徽标：x=1212 y=674 bw=37 bh=28 行=1 字号=15 [只读]
+[  26.440][d][cplayer] Run command: disable-section, flags=64, args=[name="sm_badge_hit"]
+[  26.448][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_tl_click", flags=""]
+[  26.453][v][source_markers] 时间轴：范围 0.000~5927.134 ｜ 画布 x 112..1167 ｜ 行数 220 ｜ 大刻度 900.0000s×5段 ｜ 标签on 首标=00:00 ｜ 入=无 出=无 ｜ 播放头=1266.983 吸帧=关 帧宽=0.0px 头x=338 ｜ 几何 tc=557,18 标签行=578 基线=621 概览=625 概览x=112,1167 码宽=108/108 概览k=0.4256 概览p=0.4256 环心距min=22
+[  26.457][v][cplayer] first video frame after restart shown
+[  26.459][v][cplayer] audio ready
+[  26.459][d][cplayer] starting video playback
+[  26.459][v][cplayer] starting audio playback
+[  26.459][v][cplayer] playback restart complete @ 1266.983000, audio=playing, video=playing (paused)
+[  26.462][v][SystemMediaTransportControls] format error: %s: 0x%x - %ls
+[  26.821][v][ipc_8] Client disconnected
+[  26.821][d][ipc_8] Destroying client handle...
+[  28.617][v][ipc_9] Client connected
+[  28.651][d][cplayer] Run command: script-message, flags=64, args=[args="prev"]
+[  28.651][i][source_markers] prev 计算：播放头=1266.983（帧 76019）→ 目标序号=18（共 86 条）
+[  28.651][v][cplayer] Set property: hr-seek="yes" -> 1
+[  28.651][d][cplayer] Run command: seek, flags=64, args=[target="1195.549591", flags="absolute+exact", legacy="unused"]
+[  28.651][v][mkv] queuing seek to 1195.549591
+[  28.651][v][lavf] queuing seek to 1195.549591
+[  28.651][v][lavf] execute seek (to 1195.549591 flags 0)
+[  28.651][v][mkv] execute seek (to 1195.549591 flags 32)
+[  28.651][v][lavf] seek done
+[  28.651][v][file] stream level seek from 922614183 to 880588426
+[  28.651][v][mkv] seek done
+[  28.653][v][cplayer] hr-seek, skipping to 1195.549591
+[  28.655][v][lavf] EOF reached.
+[  28.655][d][ffmpeg/video] h264: Reinit context to 1920x1088, pix_fmt: yuvj444p
+[  28.680][v][vd] Decoder format: 1920x1080 yuv444p bt.709/bt.709/srgb/full/auto CL=mpeg2/4/h264 crop=1920x1080+0+0 A=none
+[  28.680][v][vd] Using container aspect ratio.
+[  28.680][i][source_markers] 跳到 18/86：t=1195.550（跳前播放头=1195.550）
+[  28.683][d][cplayer] Run command: disable-section, flags=64, args=[name="sm_bar_back1"]
+[  28.684][d][cplayer] Run command: disable-section, flags=64, args=[name="sm_bar_fwd1"]
+[  28.687][d][cplayer] Run command: disable-section, flags=64, args=[name="sm_bar_play"]
+[  28.687][d][cplayer] Run command: disable-section, flags=64, args=[name="sm_bar_next_marker"]
+[  28.687][d][cplayer] Run command: disable-section, flags=64, args=[name="sm_bar_shot"]
+[  28.689][d][cplayer] Run command: disable-section, flags=64, args=[name="sm_bar_prev_marker"]
+[  28.691][d][cplayer] Run command: define-section, flags=64, args=[name="sm_bar_prev_marker", contents="mbtn_left script-binding source_markers/bar-prev-marker", flags="force"]
+[  28.691][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_bar_prev_marker", flags=""]
+[  28.692][d][cplayer] Run command: define-section, flags=64, args=[name="sm_bar_next_marker", contents="mbtn_left script-binding source_markers/bar-next-marker", flags="force"]
+[  28.692][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_bar_next_marker", flags=""]
+[  28.692][d][cplayer] Run command: define-section, flags=64, args=[name="sm_bar_back1", contents="mbtn_left script-binding source_markers/bar-back1", flags="force"]
+[  28.692][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_bar_back1", flags=""]
+[  28.693][d][cplayer] Run command: define-section, flags=64, args=[name="sm_bar_play", contents="mbtn_left script-binding source_markers/bar-play", flags="force"]
+[  28.695][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_bar_play", flags=""]
+[  28.696][d][cplayer] Run command: define-section, flags=64, args=[name="sm_bar_fwd1", contents="mbtn_left script-binding source_markers/bar-fwd1", flags="force"]
+[  28.696][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_bar_fwd1", flags=""]
+[  28.697][d][cplayer] Run command: define-section, flags=64, args=[name="sm_bar_shot", contents="mbtn_left script-binding source_markers/bar-shot", flags="force"]
+[  28.698][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_bar_shot", flags=""]
+[  28.708][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_tl_click", flags=""]
+[  28.709][v][source_markers] 时间轴：范围 0.000~5927.134 ｜ 画布 x 112..1167 ｜ 行数 220 ｜ 大刻度 900.0000s×5段 ｜ 标签on 首标=00:00 ｜ 入=无 出=无 ｜ 播放头=1195.550 吸帧=关 帧宽=0.0px 头x=325 ｜ 几何 tc=557,18 标签行=578 基线=621 概览=625 概览x=112,1167 码宽=108/108 概览k=0.4256 概览p=0.4256 环心距min=22
+[  28.709][v][source_markers] 徽标：x=1212 y=674 bw=37 bh=28 行=1 字号=15 [只读]
+[  28.709][d][cplayer] Run command: disable-section, flags=64, args=[name="sm_badge_hit"]
+[  28.720][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_tl_click", flags=""]
+[  28.722][v][source_markers] 时间轴：范围 0.000~5927.134 ｜ 画布 x 112..1167 ｜ 行数 220 ｜ 大刻度 900.0000s×5段 ｜ 标签on 首标=00:00 ｜ 入=无 出=无 ｜ 播放头=1195.550 吸帧=关 帧宽=0.0px 头x=325 ｜ 几何 tc=557,18 标签行=578 基线=621 概览=625 概览x=112,1167 码宽=108/108 概览k=0.4256 概览p=0.4256 环心距min=22
+[  28.736][v][cplayer] first video frame after restart shown
+[  28.738][v][cplayer] audio ready
+[  28.738][d][cplayer] starting video playback
+[  28.738][v][cplayer] starting audio playback
+[  28.738][v][cplayer] playback restart complete @ 1195.550000, audio=playing, video=playing (paused)
+[  28.739][v][SystemMediaTransportControls] format error: %s: 0x%x - %ls
+[  28.786][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_tl_click", flags=""]
+[  28.786][v][source_markers] 时间轴：范围 0.000~5927.134 ｜ 画布 x 112..1167 ｜ 行数 220 ｜ 大刻度 900.0000s×5段 ｜ 标签on 首标=00:00 ｜ 入=无 出=无 ｜ 播放头=1195.550 吸帧=关 帧宽=0.0px 头x=325 ｜ 几何 tc=557,18 标签行=578 基线=621 概览=625 概览x=112,1167 码宽=108/108 概览k=0.4256 概览p=0.4256 环心距min=22
+[  29.102][v][ipc_9] Client disconnected
+[  29.102][d][ipc_9] Destroying client handle...
+[  30.892][v][ipc_10] Client connected
+[  30.925][d][cplayer] Run command: script-message, flags=64, args=[args="next"]
+[  30.925][i][source_markers] next 计算：播放头=1195.550（帧 71733）→ 目标序号=19（共 86 条）
+[  30.925][v][cplayer] Set property: hr-seek="yes" -> 1
+[  30.925][d][cplayer] Run command: seek, flags=64, args=[target="1266.982919", flags="absolute+exact", legacy="unused"]
+[  30.925][v][mkv] queuing seek to 1266.982919
+[  30.925][v][lavf] queuing seek to 1266.982919
+[  30.925][v][lavf] execute seek (to 1266.982919 flags 0)
+[  30.925][v][mkv] execute seek (to 1266.982919 flags 32)
+[  30.925][v][lavf] seek done
+[  30.925][v][file] stream level seek from 882186799 to 921575537
+[  30.925][v][mkv] seek done
+[  30.928][v][cplayer] hr-seek, skipping to 1266.982919
+[  30.930][v][lavf] EOF reached.
+[  30.930][d][ffmpeg/video] h264: Reinit context to 1920x1088, pix_fmt: yuvj444p
+[  30.961][v][vd] Decoder format: 1920x1080 yuv444p bt.709/bt.709/srgb/full/auto CL=mpeg2/4/h264 crop=1920x1080+0+0 A=none
+[  30.961][v][vd] Using container aspect ratio.
+[  30.961][i][source_markers] 跳到 19/86：t=1266.983（跳前播放头=1266.983）
+[  30.964][d][cplayer] Run command: disable-section, flags=64, args=[name="sm_bar_back1"]
+[  30.964][d][cplayer] Run command: disable-section, flags=64, args=[name="sm_bar_fwd1"]
+[  30.965][d][cplayer] Run command: disable-section, flags=64, args=[name="sm_bar_play"]
+[  30.966][d][cplayer] Run command: disable-section, flags=64, args=[name="sm_bar_next_marker"]
+[  30.967][d][cplayer] Run command: disable-section, flags=64, args=[name="sm_bar_shot"]
+[  30.968][d][cplayer] Run command: disable-section, flags=64, args=[name="sm_bar_prev_marker"]
+[  30.971][d][cplayer] Run command: define-section, flags=64, args=[name="sm_bar_prev_marker", contents="mbtn_left script-binding source_markers/bar-prev-marker", flags="force"]
+[  30.971][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_bar_prev_marker", flags=""]
+[  30.972][d][cplayer] Run command: define-section, flags=64, args=[name="sm_bar_next_marker", contents="mbtn_left script-binding source_markers/bar-next-marker", flags="force"]
+[  30.972][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_bar_next_marker", flags=""]
+[  30.972][d][cplayer] Run command: define-section, flags=64, args=[name="sm_bar_back1", contents="mbtn_left script-binding source_markers/bar-back1", flags="force"]
+[  30.973][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_bar_back1", flags=""]
+[  30.973][d][cplayer] Run command: define-section, flags=64, args=[name="sm_bar_play", contents="mbtn_left script-binding source_markers/bar-play", flags="force"]
+[  30.973][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_bar_play", flags=""]
+[  30.973][d][cplayer] Run command: define-section, flags=64, args=[name="sm_bar_fwd1", contents="mbtn_left script-binding source_markers/bar-fwd1", flags="force"]
+[  30.976][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_bar_fwd1", flags=""]
+[  30.976][d][cplayer] Run command: define-section, flags=64, args=[name="sm_bar_shot", contents="mbtn_left script-binding source_markers/bar-shot", flags="force"]
+[  30.979][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_bar_shot", flags=""]
+[  30.987][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_tl_click", flags=""]
+[  30.989][v][source_markers] 时间轴：范围 0.000~5927.134 ｜ 画布 x 112..1167 ｜ 行数 220 ｜ 大刻度 900.0000s×5段 ｜ 标签on 首标=00:00 ｜ 入=无 出=无 ｜ 播放头=1266.983 吸帧=关 帧宽=0.0px 头x=338 ｜ 几何 tc=557,18 标签行=578 基线=621 概览=625 概览x=112,1167 码宽=108/108 概览k=0.4256 概览p=0.4256 环心距min=22
+[  30.990][v][source_markers] 徽标：x=1212 y=674 bw=37 bh=28 行=1 字号=15 [只读]
+[  30.990][d][cplayer] Run command: disable-section, flags=64, args=[name="sm_badge_hit"]
+[  31.002][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_tl_click", flags=""]
+[  31.004][v][source_markers] 时间轴：范围 0.000~5927.134 ｜ 画布 x 112..1167 ｜ 行数 220 ｜ 大刻度 900.0000s×5段 ｜ 标签on 首标=00:00 ｜ 入=无 出=无 ｜ 播放头=1266.983 吸帧=关 帧宽=0.0px 头x=338 ｜ 几何 tc=557,18 标签行=578 基线=621 概览=625 概览x=112,1167 码宽=108/108 概览k=0.4256 概览p=0.4256 环心距min=22
+[  31.006][v][cplayer] first video frame after restart shown
+[  31.007][v][cplayer] audio ready
+[  31.007][d][cplayer] starting video playback
+[  31.007][v][cplayer] starting audio playback
+[  31.007][v][cplayer] playback restart complete @ 1266.983000, audio=playing, video=playing (paused)
+[  31.010][v][SystemMediaTransportControls] format error: %s: 0x%x - %ls
+[  31.370][v][ipc_10] Client disconnected
+[  31.370][d][ipc_10] Destroying client handle...
+[  33.060][v][ipc_11] Client connected
+[  33.091][d][cplayer] Run command: quit, flags=64, args=[code="0"]
+[  33.091][v][cplayer] EOF code: 5  
+[  33.091][d][ad] Uninit decoder.
+[  33.091][d][vd] Uninit decoder.
+[  33.105][d][cplayer] Terminating demuxers...
+[  33.105][d][cplayer] Done terminating demuxers.
+[  33.105][v][cplayer] finished playback, success (reason 3)
+[  33.105][v][cplayer] Running hook: ytdl_hook/on_after_end_file
+[  33.105][d][cplayer] Run command: del, flags=64, args=[name="user-data/mpv/ytdl/json-subprocess-result"]
+[  33.105][i][cplayer] Exiting... (Quit)
+[  33.105][d][cplayer] Run command: del, flags=64, args=[name="user-data/mpv/console"]
+[  33.105][d][cplayer] Run command: disable-section, flags=64, args=[name="sm_bar_back1"]
+[  33.105][d][ipc_11] Destroying client handle...
+[  33.105][d][cplayer] Run command: disable-section, flags=64, args=[name="sm_bar_fwd1"]
+[  33.105][d][cplayer] Run command: disable-section, flags=64, args=[name="sm_bar_play"]
+[  33.105][d][cplayer] Run command: disable-section, flags=64, args=[name="sm_bar_next_marker"]
+[  33.105][d][cplayer] Run command: disable-section, flags=64, args=[name="sm_bar_shot"]
+[  33.105][d][cplayer] Run command: disable-section, flags=64, args=[name="sm_bar_prev_marker"]
+[  33.105][d][positioning] Destroying client handle...
+[  33.105][d][select] Destroying client handle...
+[  33.105][d][commands] Destroying client handle...
+[  33.105][d][ytdl_hook] Destroying client handle...
+[  33.105][d][stats] Destroying client handle...
+[  33.105][d][console] Destroying client handle...
+[  33.105][d][cplayer] Run command: define-section, flags=64, args=[name="sm_bar_prev_marker", contents="mbtn_left script-binding source_markers/bar-prev-marker", flags="force"]
+[  33.105][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_bar_prev_marker", flags=""]
+[  33.105][d][cplayer] Run command: define-section, flags=64, args=[name="sm_bar_next_marker", contents="mbtn_left script-binding source_markers/bar-next-marker", flags="force"]
+[  33.105][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_bar_next_marker", flags=""]
+[  33.106][d][cplayer] Run command: define-section, flags=64, args=[name="sm_bar_back1", contents="mbtn_left script-binding source_markers/bar-back1", flags="force"]
+[  33.106][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_bar_back1", flags=""]
+[  33.106][d][cplayer] Run command: define-section, flags=64, args=[name="sm_bar_play", contents="mbtn_left script-binding source_markers/bar-play", flags="force"]
+[  33.106][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_bar_play", flags=""]
+[  33.106][d][cplayer] Run command: define-section, flags=64, args=[name="sm_bar_fwd1", contents="mbtn_left script-binding source_markers/bar-fwd1", flags="force"]
+[  33.106][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_bar_fwd1", flags=""]
+[  33.106][d][cplayer] Run command: define-section, flags=64, args=[name="sm_bar_shot", contents="mbtn_left script-binding source_markers/bar-shot", flags="force"]
+[  33.106][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_bar_shot", flags=""]
+[  33.106][d][cplayer] Run command: disable-section, flags=64, args=[name="sm_tl_click"]
+[  33.106][v][source_markers] 徽标：x=1212 y=674 bw=37 bh=28 行=1 字号=15 [只读]
+[  33.106][d][cplayer] Run command: disable-section, flags=64, args=[name="sm_badge_hit"]
+[  33.106][d][global] user path: '~~home/source-markers-ui.json' -> 'C:/Users/Frisk/Documents/Source_Marker_United/source-marker-united-1.2.0-alpha-r60/mpv-player/portable_config/source-markers-ui.json'
+[  33.107][d][SystemMediaTransportControls] Destroying client handle...
+[  33.108][d][source_markers] Destroying client handle...

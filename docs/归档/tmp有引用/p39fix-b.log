@@ -1,0 +1,1458 @@
+[   0.004][v][cplayer] mpv v0.41.0-dev-g41f6a6450 Copyright © 2000-2025 mpv/MPlayer/mplayer2 projects
+[   0.004][v][cplayer]  built on Dec 21 2025 19:30:47
+[   0.004][v][cplayer] libplacebo version: v7.358.0
+[   0.004][v][cplayer] FFmpeg version: f853d12
+[   0.004][v][cplayer] FFmpeg library versions:
+[   0.004][v][cplayer]    libavcodec      62.11.100
+[   0.004][v][cplayer]    libavdevice     62.1.100
+[   0.004][v][cplayer]    libavfilter     11.4.100
+[   0.004][v][cplayer]    libavformat     62.3.100
+[   0.004][v][cplayer]    libavutil       60.8.100
+[   0.004][v][cplayer]    libswresample   6.1.100
+[   0.004][v][cplayer]    libswscale      9.1.100
+[   0.004][v][cplayer] Configuration: -Ddefault_library=static -Dlibmpv=true -Dtests=true -Dgpl=true -Dffmpeg:gpl=enabled -Dffmpeg:tests=enabled -Dffmpeg:programs=enabled -Dffmpeg:sdl2=disabled -Dffmpeg:vulkan=auto -Dffmpeg:libdav1d=enabled -Dffmpeg:libjxl=enabled -Dffmpeg:libaom=enabled -Dlcms2:fastfloat=true -Dlcms2:jpeg=disabled -Dlcms2:tiff=disabled -Dlibass:test=enabled -Dlibjpeg-turbo:tests=disabled -Dlibusb:tests=false -Dlibusb:examples=false -Dlibplacebo:demos=false -Dlibplacebo:lcms=enabled -Dlibplacebo:shaderc=enabled -Dlibplacebo:tests=false -Dlibplacebo:vulkan=enabled -Dlibplacebo:d3d11=enabled -Dxxhash:inline-all=true -Dxxhash:cli=false -Dluajit:amalgam=true -Dd3d11=enabled -Dvulkan=enabled -Djavascript=enabled -Dwin32-smtc=enabled -Dlua=luajit -Ddrm=disabled -Dlibarchive=disabled -Drubberband=disabled -Dwayland=disabled -Dx11=disabled -Dwrap_mode=forcefallback
+[   0.004][v][cplayer] List of enabled features: build-date cplugins cuda-hwaccel cuda-interop d3d-hwaccel d3d11 d3d9-hwaccel debug direct3d dos-paths dxgi-debug-d3d11 ffmpeg ffnvcodec gl gl-win32 glob glob-win32 gpl iconv javascript jpeg lcms2 libass libavdevice libdl libplacebo luajit shaderc spirv-cross uchardet vector vk-khr-display vulkan wasapi win32 win32-desktop win32-executable win32-smtc win32-threads zlib
+[   0.004][v][cplayer] Command line options: '--player-operation-mode=pseudo-gui' '--force-window=yes' '--geometry=1280x720' '--pause' '--save-position-on-quit=no' '--start=3' '--input-ipc-server=\\.\pipe\sm-p39fb' '--log-file=C:\Users\Frisk\Documents\Source_Marker_United\_tmp\p39fix-b.log' 'C:\Users\Frisk\Documents\Source_Marker_United\reference\标尺素材-30s-30fps.mp4'
+[   0.004][v][cplayer] mpv v0.41.0-dev-g41f6a6450 Copyright © 2000-2025 mpv/MPlayer/mplayer2 projects
+[   0.004][v][cplayer]  built on Dec 21 2025 19:30:47
+[   0.004][v][cplayer] libplacebo version: v7.358.0
+[   0.004][v][cplayer] FFmpeg version: f853d12
+[   0.004][v][cplayer] FFmpeg library versions:
+[   0.004][v][cplayer]    libavcodec      62.11.100
+[   0.004][v][cplayer]    libavdevice     62.1.100
+[   0.004][v][cplayer]    libavfilter     11.4.100
+[   0.004][v][cplayer]    libavformat     62.3.100
+[   0.004][v][cplayer]    libavutil       60.8.100
+[   0.004][v][cplayer]    libswresample   6.1.100
+[   0.004][v][cplayer]    libswscale      9.1.100
+[   0.004][v][cplayer] Configuration: -Ddefault_library=static -Dlibmpv=true -Dtests=true -Dgpl=true -Dffmpeg:gpl=enabled -Dffmpeg:tests=enabled -Dffmpeg:programs=enabled -Dffmpeg:sdl2=disabled -Dffmpeg:vulkan=auto -Dffmpeg:libdav1d=enabled -Dffmpeg:libjxl=enabled -Dffmpeg:libaom=enabled -Dlcms2:fastfloat=true -Dlcms2:jpeg=disabled -Dlcms2:tiff=disabled -Dlibass:test=enabled -Dlibjpeg-turbo:tests=disabled -Dlibusb:tests=false -Dlibusb:examples=false -Dlibplacebo:demos=false -Dlibplacebo:lcms=enabled -Dlibplacebo:shaderc=enabled -Dlibplacebo:tests=false -Dlibplacebo:vulkan=enabled -Dlibplacebo:d3d11=enabled -Dxxhash:inline-all=true -Dxxhash:cli=false -Dluajit:amalgam=true -Dd3d11=enabled -Dvulkan=enabled -Djavascript=enabled -Dwin32-smtc=enabled -Dlua=luajit -Ddrm=disabled -Dlibarchive=disabled -Drubberband=disabled -Dwayland=disabled -Dx11=disabled -Dwrap_mode=forcefallback
+[   0.004][v][cplayer] List of enabled features: build-date cplugins cuda-hwaccel cuda-interop d3d-hwaccel d3d11 d3d9-hwaccel debug direct3d dos-paths dxgi-debug-d3d11 ffmpeg ffnvcodec gl gl-win32 glob glob-win32 gpl iconv javascript jpeg lcms2 libass libavdevice libdl libplacebo luajit shaderc spirv-cross uchardet vector vk-khr-display vulkan wasapi win32 win32-desktop win32-executable win32-smtc win32-threads zlib
+[   0.004][d][global] home path: '' -> 'C:/Users/Frisk/Documents/Source_Marker_United/source-marker-united-1.2.0-alpha-r60/mpv-player/portable_config'
+[   0.004][d][global] user path: '~~home/' -> 'C:/Users/Frisk/Documents/Source_Marker_United/source-marker-united-1.2.0-alpha-r60/mpv-player/portable_config'
+[   0.004][d][global] user path: '~~old_home/' -> ''
+[   0.004][d][global] config path: 'encoding-profiles.conf' -/-> 'C:/Users/Frisk/Documents/Source_Marker_United/source-marker-united-1.2.0-alpha-r60/mpv-player/portable_config/encoding-profiles.conf'
+[   0.004][d][global] config path: 'mpv.conf' -> 'C:/Users/Frisk/Documents/Source_Marker_United/source-marker-united-1.2.0-alpha-r60/mpv-player/portable_config/mpv.conf'
+[   0.004][d][global] config path: 'config' -/-> 'C:/Users/Frisk/Documents/Source_Marker_United/source-marker-united-1.2.0-alpha-r60/mpv-player/portable_config/config'
+[   0.004][v][cplayer] Reading config file C:/Users/Frisk/Documents/Source_Marker_United/source-marker-united-1.2.0-alpha-r60/mpv-player/portable_config/mpv.conf
+[   0.004][v][file] Opening C:/Users/Frisk/Documents/Source_Marker_United/source-marker-united-1.2.0-alpha-r60/mpv-player/portable_config/mpv.conf
+[   0.004][d][file] resize stream to 131072 bytes, drop 0 bytes
+[   0.004][d][file] Stream opened successfully.
+[   0.004][v][cplayer] Applying profile 'default'...
+[   0.004][v][cplayer] Setting option 'hr-seek' = 'yes' (flags = 4)
+[   0.004][v][cplayer] Setting option 'osd-level' = '2' (flags = 4)
+[   0.004][v][cplayer] Setting option 'osd-duration' = '2000' (flags = 4)
+[   0.004][v][cplayer] Setting option 'script-opts' = 'source-markers-panel=yes' (flags = 4)
+[   0.004][v][cplayer] Setting option 'osc' = 'no' (flags = 4)
+[   0.004][v][cplayer] Setting option 'player-operation-mode' = 'pseudo-gui' (flags = 8)
+[   0.004][v][cplayer] Setting option 'force-window' = 'yes' (flags = 8)
+[   0.004][v][cplayer] Setting option 'geometry' = '1280x720' (flags = 8)
+[   0.004][v][cplayer] Setting option 'pause' = '' (flags = 8)
+[   0.004][v][cplayer] Setting option 'save-position-on-quit' = 'no' (flags = 8)
+[   0.004][v][cplayer] Setting option 'start' = '3' (flags = 8)
+[   0.004][v][cplayer] Setting option 'input-ipc-server' = '\\.\pipe\sm-p39fb' (flags = 8)
+[   0.004][v][cplayer] Setting option 'log-file' = 'C:\Users\Frisk\Documents\Source_Marker_United\_tmp\p39fix-b.log' (flags = 8)
+[   0.004][v][cplayer] Applying profile 'builtin-pseudo-gui'...
+[   0.004][v][cplayer] Setting option 'terminal' = 'no' (flags = 260)
+[   0.004][v][cplayer] Setting option 'idle' = 'once' (flags = 260)
+[   0.004][v][cplayer] Setting option 'screenshot-dir' = '~~desktop/' (flags = 260)
+[   0.004][v][cplayer] Applying profile 'pseudo-gui'...
+[   0.004][v][cplayer] Setting option 'player-operation-mode' = 'pseudo-gui' (flags = 4)
+[   0.006][d][global] config path: 'input.conf' -/-> 'C:/Users/Frisk/Documents/Source_Marker_United/source-marker-united-1.2.0-alpha-r60/mpv-player/portable_config/input.conf'
+[   0.006][d][ytdl_hook] Loading lua script @ytdl_hook.lua...
+[   0.006][d][stats] Loading lua script @stats.lua...
+[   0.006][d][console] Loading lua script @console.lua...
+[   0.006][d][auto_profiles] Loading lua script @auto_profiles.lua...
+[   0.006][d][select] Loading lua script @select.lua...
+[   0.006][d][positioning] Loading lua script @positioning.lua...
+[   0.006][d][commands] Loading lua script @commands.lua...
+[   0.006][v][clipboard] Initialized win32 clipboard backend.
+[   0.006][d][global] config path: 'scripts' -> 'C:/Users/Frisk/Documents/Source_Marker_United/source-marker-united-1.2.0-alpha-r60/mpv-player/portable_config/scripts'
+[   0.006][d][source_markers] Loading lua script C:/Users/Frisk/Documents/Source_Marker_United/source-marker-united-1.2.0-alpha-r60/mpv-player/portable_config/scripts/source-markers.lua...
+[   0.007][v][cplayer] Waiting for scripts...
+[   0.007][d][select] loading mp.defaults
+[   0.007][d][auto_profiles] loading mp.defaults
+[   0.007][d][ytdl_hook] loading mp.defaults
+[   0.007][d][positioning] loading mp.defaults
+[   0.007][d][commands] loading mp.defaults
+[   0.007][v][ipc] Starting IPC master
+[   0.007][d][stats] loading mp.defaults
+[   0.007][d][console] loading mp.defaults
+[   0.007][d][source_markers] loading mp.defaults
+[   0.007][d][ytdl_hook] loading @ytdl_hook.lua
+[   0.007][d][select] loading @select.lua
+[   0.007][d][positioning] loading @positioning.lua
+[   0.007][d][auto_profiles] loading @auto_profiles.lua
+[   0.007][d][source_markers] loading file C:/Users/Frisk/Documents/Source_Marker_United/source-marker-united-1.2.0-alpha-r60/mpv-player/portable_config/scripts/source-markers.lua
+[   0.007][d][commands] loading @commands.lua
+[   0.007][d][console] loading @console.lua
+[   0.007][d][positioning] reading options for positioning
+[   0.007][d][global] config path: 'script-opts/positioning.conf' -/-> 'C:/Users/Frisk/Documents/Source_Marker_United/source-marker-united-1.2.0-alpha-r60/mpv-player/portable_config/script-opts/positioning.conf'
+[   0.007][d][positioning] script-opts/positioning.conf not found.
+[   0.007][d][global] config path: 'lua-settings/positioning.conf' -/-> 'C:/Users/Frisk/Documents/Source_Marker_United/source-marker-united-1.2.0-alpha-r60/mpv-player/portable_config/lua-settings/positioning.conf'
+[   0.007][d][positioning] lua-settings/positioning.conf not found.
+[   0.007][d][stats] loading @stats.lua
+[   0.008][d][select] reading options for select
+[   0.008][d][global] config path: 'script-opts/select.conf' -/-> 'C:/Users/Frisk/Documents/Source_Marker_United/source-marker-united-1.2.0-alpha-r60/mpv-player/portable_config/script-opts/select.conf'
+[   0.008][d][select] script-opts/select.conf not found.
+[   0.008][d][global] config path: 'lua-settings/select.conf' -/-> 'C:/Users/Frisk/Documents/Source_Marker_United/source-marker-united-1.2.0-alpha-r60/mpv-player/portable_config/lua-settings/select.conf'
+[   0.008][d][select] lua-settings/select.conf not found.
+[   0.008][v][ipc] Listening to IPC pipe.
+[   0.008][d][ytdl_hook] reading options for ytdl_hook
+[   0.008][d][global] config path: 'script-opts/ytdl_hook.conf' -/-> 'C:/Users/Frisk/Documents/Source_Marker_United/source-marker-united-1.2.0-alpha-r60/mpv-player/portable_config/script-opts/ytdl_hook.conf'
+[   0.008][d][ytdl_hook] script-opts/ytdl_hook.conf not found.
+[   0.008][d][global] config path: 'lua-settings/ytdl_hook.conf' -/-> 'C:/Users/Frisk/Documents/Source_Marker_United/source-marker-united-1.2.0-alpha-r60/mpv-player/portable_config/lua-settings/ytdl_hook.conf'
+[   0.008][d][ytdl_hook] lua-settings/ytdl_hook.conf not found.
+[   0.008][d][cplayer] Run command: define-section, flags=64, args=[name="input_positioning", contents="", flags="default"]
+[   0.008][d][cplayer] Run command: enable-section, flags=64, args=[name="input_positioning", flags="allow-hide-cursor+allow-vo-dragging"]
+[   0.008][d][cplayer] Run command: define-section, flags=64, args=[name="input_forced_positioning", contents="", flags="force"]
+[   0.008][d][commands] reading options for commands
+[   0.008][d][cplayer] Run command: define-section, flags=64, args=[name="input_select", contents="", flags="default"]
+[   0.008][d][cplayer] Run command: enable-section, flags=64, args=[name="input_forced_positioning", flags="allow-hide-cursor+allow-vo-dragging"]
+[   0.008][d][global] config path: 'script-opts/commands.conf' -/-> 'C:/Users/Frisk/Documents/Source_Marker_United/source-marker-united-1.2.0-alpha-r60/mpv-player/portable_config/script-opts/commands.conf'
+[   0.008][d][commands] script-opts/commands.conf not found.
+[   0.008][d][cplayer] Run command: enable-section, flags=64, args=[name="input_select", flags="allow-hide-cursor+allow-vo-dragging"]
+[   0.008][d][global] config path: 'lua-settings/commands.conf' -/-> 'C:/Users/Frisk/Documents/Source_Marker_United/source-marker-united-1.2.0-alpha-r60/mpv-player/portable_config/lua-settings/commands.conf'
+[   0.008][d][commands] lua-settings/commands.conf not found.
+[   0.008][d][cplayer] Run command: define-section, flags=64, args=[name="input_forced_select", contents="", flags="force"]
+[   0.008][d][cplayer] Run command: enable-section, flags=64, args=[name="input_forced_select", flags="allow-hide-cursor+allow-vo-dragging"]
+[   0.008][d][cplayer] Run command: define-section, flags=64, args=[name="input_commands", contents="", flags="default"]
+[   0.008][d][cplayer] Run command: enable-section, flags=64, args=[name="input_commands", flags="allow-hide-cursor+allow-vo-dragging"]
+[   0.008][d][cplayer] Run command: define-section, flags=64, args=[name="input_forced_commands", contents="", flags="force"]
+[   0.008][d][cplayer] Run command: enable-section, flags=64, args=[name="input_forced_commands", flags="allow-hide-cursor+allow-vo-dragging"]
+[   0.008][d][console] reading options for console
+[   0.008][d][global] config path: 'script-opts/console.conf' -/-> 'C:/Users/Frisk/Documents/Source_Marker_United/source-marker-united-1.2.0-alpha-r60/mpv-player/portable_config/script-opts/console.conf'
+[   0.008][d][console] script-opts/console.conf not found.
+[   0.008][d][global] config path: 'lua-settings/console.conf' -/-> 'C:/Users/Frisk/Documents/Source_Marker_United/source-marker-united-1.2.0-alpha-r60/mpv-player/portable_config/lua-settings/console.conf'
+[   0.008][d][console] lua-settings/console.conf not found.
+[   0.008][d][stats] reading options for stats
+[   0.008][d][global] config path: 'script-opts/stats.conf' -/-> 'C:/Users/Frisk/Documents/Source_Marker_United/source-marker-united-1.2.0-alpha-r60/mpv-player/portable_config/script-opts/stats.conf'
+[   0.008][d][stats] script-opts/stats.conf not found.
+[   0.008][d][auto_profiles] Destroying client handle...
+[   0.008][d][global] config path: 'lua-settings/stats.conf' -/-> 'C:/Users/Frisk/Documents/Source_Marker_United/source-marker-united-1.2.0-alpha-r60/mpv-player/portable_config/lua-settings/stats.conf'
+[   0.008][d][stats] lua-settings/stats.conf not found.
+[   0.009][d][cplayer] Run command: define-section, flags=64, args=[name="input_console", contents="", flags="default"]
+[   0.009][d][cplayer] Run command: enable-section, flags=64, args=[name="input_console", flags="allow-hide-cursor+allow-vo-dragging"]
+[   0.009][d][cplayer] Run command: define-section, flags=64, args=[name="input_forced_console", contents="", flags="force"]
+[   0.009][d][cplayer] Run command: enable-section, flags=64, args=[name="input_forced_console", flags="allow-hide-cursor+allow-vo-dragging"]
+[   0.009][d][cplayer] Run command: define-section, flags=64, args=[name="input_stats", contents="", flags="default"]
+[   0.009][d][cplayer] Run command: enable-section, flags=64, args=[name="input_stats", flags="allow-hide-cursor+allow-vo-dragging"]
+[   0.009][d][cplayer] Run command: define-section, flags=64, args=[name="input_forced_stats", contents="", flags="force"]
+[   0.009][d][cplayer] Run command: enable-section, flags=64, args=[name="input_forced_stats", flags="allow-hide-cursor+allow-vo-dragging"]
+[   0.012][d][source_markers] reading options for source-markers
+[   0.012][d][global] config path: 'script-opts/source-markers.conf' -> 'C:/Users/Frisk/Documents/Source_Marker_United/source-marker-united-1.2.0-alpha-r60/mpv-player/portable_config/script-opts/source-markers.conf'
+[   0.012][v][source_markers] Opened config file script-opts/source-markers.conf.
+[   0.012][d][global] config path: 'script-opts/source-markers-keys.conf' -> 'C:/Users/Frisk/Documents/Source_Marker_United/source-marker-united-1.2.0-alpha-r60/mpv-player/portable_config/script-opts/source-markers-keys.conf'
+[   0.012][i][source_markers] 键位覆盖表：C:/Users/Frisk/Documents/Source_Marker_United/source-marker-united-1.2.0-alpha-r60/mpv-player/portable_config/script-opts/source-markers-keys.conf（0 条生效，0 行看不懂）
+[   0.012][d][cplayer] Run command: define-section, flags=64, args=[name="sm_tl_click", contents="mbtn_left script-binding source_markers/tl-click\nmbtn_left_dbl script-binding source_markers/tl-dbl", flags="force"]
+[   0.012][d][cplayer] Run command: define-section, flags=64, args=[name="sm_tl_grab_any", contents="mbtn_left script-binding source_markers/tl-drop", flags="force"]
+[   0.012][d][cplayer] Run command: define-section, flags=64, args=[name="sm_tl_grab_keys", contents="SPACE script-binding source_markers/tl-drop\nENTER script-binding source_markers/tl-drop\nLEFT script-binding source_markers/tl-drop\nRIGHT script-binding source_markers/tl-drop\nUP script-binding source_markers/tl-drop\nDOWN script-binding source_markers/tl-drop\nPGUP script-binding source_markers/tl-drop\nPGDWN script-binding source_markers/tl-drop", flags="force"]
+[   0.012][d][cplayer] Run command: keybind, flags=64, args=[name="MBTN_LEFT_DBL", cmd="ignore", comment=""]
+[   0.013][d][global] user path: '~~home/source-markers-ui.json' -> 'C:/Users/Frisk/Documents/Source_Marker_United/source-marker-united-1.2.0-alpha-r60/mpv-player/portable_config/source-markers-ui.json'
+[   0.013][d][global] user path: '~~home/marker-colors.json' -> 'C:/Users/Frisk/Documents/Source_Marker_United/source-marker-united-1.2.0-alpha-r60/mpv-player/portable_config/marker-colors.json'
+[   0.013][i][source_markers] 颜色表来源：共享表 C:/Users/Frisk/Documents/Source_Marker_United/source-marker-united-1.2.0-alpha-r60/mpv-player/portable_config/marker-colors.json
+[   0.013][i][source_markers] 标记模式绑定：已关闭（处理 31 个键；remove_key_binding=function）
+[   0.013][d][global] config path: 'fonts' -/-> 'C:/Users/Frisk/Documents/Source_Marker_United/source-marker-united-1.2.0-alpha-r60/mpv-player/portable_config/fonts'
+[   0.013][d][osd/libass] ASS library version: 0x1704000 (runtime 0x1704000)
+[   0.013][v][osd/libass] libass API version: 0x1704000
+[   0.013][v][osd/libass] libass source: meson, commit: cbb743215bad0fe202477e569fe8005545258ccd
+[   0.013][v][osd/libass] Shaper: FriBidi 1.0.16 (SIMPLE) HarfBuzz-ng 12.2.0 (COMPLEX)
+[   0.013][d][global] config path: 'subfont.ttf' -/-> 'C:/Users/Frisk/Documents/Source_Marker_United/source-marker-united-1.2.0-alpha-r60/mpv-player/portable_config/subfont.ttf'
+[   0.013][d][global] config path: 'fonts.conf' -/-> 'C:/Users/Frisk/Documents/Source_Marker_United/source-marker-united-1.2.0-alpha-r60/mpv-player/portable_config/fonts.conf'
+[   0.013][v][osd/libass] Setting up fonts...
+[   0.015][v][osd/libass] Using font provider directwrite (with GDI)
+[   0.015][v][osd/libass] Done.
+[   0.015][d][cplayer] Run command: define-section, flags=64, args=[name="sm_bar_prev_marker", contents="mbtn_left script-binding source_markers/bar-prev-marker", flags="force"]
+[   0.015][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_bar_prev_marker", flags=""]
+[   0.015][d][cplayer] Run command: define-section, flags=64, args=[name="sm_bar_next_marker", contents="mbtn_left script-binding source_markers/bar-next-marker", flags="force"]
+[   0.015][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_bar_next_marker", flags=""]
+[   0.015][d][cplayer] Run command: define-section, flags=64, args=[name="sm_bar_back1", contents="mbtn_left script-binding source_markers/bar-back1", flags="force"]
+[   0.015][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_bar_back1", flags=""]
+[   0.015][d][cplayer] Run command: define-section, flags=64, args=[name="sm_bar_play", contents="mbtn_left script-binding source_markers/bar-play", flags="force"]
+[   0.015][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_bar_play", flags=""]
+[   0.015][d][cplayer] Run command: define-section, flags=64, args=[name="sm_bar_fwd1", contents="mbtn_left script-binding source_markers/bar-fwd1", flags="force"]
+[   0.015][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_bar_fwd1", flags=""]
+[   0.015][d][cplayer] Run command: define-section, flags=64, args=[name="sm_bar_shot", contents="mbtn_left script-binding source_markers/bar-shot", flags="force"]
+[   0.015][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_bar_shot", flags=""]
+[   0.015][v][source_markers] 控制栏按钮框：osd=1280x720 prev-marker=449,663,32,32 add=484,663,32,32,off next-marker=519,663,32,32 in-set=554,663,32,32,off out-set=589,663,32,32,off goto-in=624,663,32,32,off back1=659,663,32,32 play=694,663,32,32 fwd1=729,663,32,32 goto-out=764,663,32,32,off shot=799,663,32,32
+[   0.015][d][global] config path: 'fonts' -/-> 'C:/Users/Frisk/Documents/Source_Marker_United/source-marker-united-1.2.0-alpha-r60/mpv-player/portable_config/fonts'
+[   0.015][d][osd/libass] ASS library version: 0x1704000 (runtime 0x1704000)
+[   0.015][v][osd/libass] libass API version: 0x1704000
+[   0.015][v][osd/libass] libass source: meson, commit: cbb743215bad0fe202477e569fe8005545258ccd
+[   0.015][v][osd/libass] Shaper: FriBidi 1.0.16 (SIMPLE) HarfBuzz-ng 12.2.0 (COMPLEX)
+[   0.016][d][global] config path: 'subfont.ttf' -/-> 'C:/Users/Frisk/Documents/Source_Marker_United/source-marker-united-1.2.0-alpha-r60/mpv-player/portable_config/subfont.ttf'
+[   0.016][d][global] config path: 'fonts.conf' -/-> 'C:/Users/Frisk/Documents/Source_Marker_United/source-marker-united-1.2.0-alpha-r60/mpv-player/portable_config/fonts.conf'
+[   0.016][v][osd/libass] Setting up fonts...
+[   0.017][v][osd/libass] Using font provider directwrite (with GDI)
+[   0.017][v][osd/libass] Done.
+[   0.017][d][cplayer] Run command: disable-section, flags=64, args=[name="sm_tl_click"]
+[   0.017][v][source_markers] 徽标：x=1212 y=674 bw=37 bh=28 行=1 字号=15 [只读]
+[   0.017][d][cplayer] Run command: disable-section, flags=64, args=[name="sm_badge_hit"]
+[   0.017][d][global] config path: 'fonts' -/-> 'C:/Users/Frisk/Documents/Source_Marker_United/source-marker-united-1.2.0-alpha-r60/mpv-player/portable_config/fonts'
+[   0.017][d][osd/libass] ASS library version: 0x1704000 (runtime 0x1704000)
+[   0.017][v][osd/libass] libass API version: 0x1704000
+[   0.017][v][osd/libass] libass source: meson, commit: cbb743215bad0fe202477e569fe8005545258ccd
+[   0.017][v][osd/libass] Shaper: FriBidi 1.0.16 (SIMPLE) HarfBuzz-ng 12.2.0 (COMPLEX)
+[   0.017][d][global] config path: 'subfont.ttf' -/-> 'C:/Users/Frisk/Documents/Source_Marker_United/source-marker-united-1.2.0-alpha-r60/mpv-player/portable_config/subfont.ttf'
+[   0.017][d][global] config path: 'fonts.conf' -/-> 'C:/Users/Frisk/Documents/Source_Marker_United/source-marker-united-1.2.0-alpha-r60/mpv-player/portable_config/fonts.conf'
+[   0.017][v][osd/libass] Setting up fonts...
+[   0.018][v][osd/libass] Using font provider directwrite (with GDI)
+[   0.018][v][osd/libass] Done.
+[   0.018][i][source_markers] 标记模式：启动默认 start_marker_mode=false（只读）；F10 开关（M 打标记 / Shift+M 下一个 / Ctrl+Shift+M 上一个 / Del 删除 / Enter 从入点播放）；注意：用户自定义 input.conf 的优先级更高，会盖掉这些裸键
+[   0.018][v][cplayer] Set property: hr-seek="yes" -> 1
+[   0.018][v][source_markers] 键位目录探测：source=%s | get_script_directory=%s | config-dir=%s | options/config-dir=%s @C:/Users/Frisk/Documents/Source_Marker_United/source-marker-united-1.2.0-alpha-r60/mpv-player/portable_config/scripts/source-markers.lua   
+[   0.020][i][source_markers] 键位检查：错误 0 / 警告 0 / 提示 28
+[   0.020][v][source_markers] 键位提示：RIGHT ← mpv 默认：seek  5（本插件会盖过它）
+[   0.020][v][source_markers] 键位提示：LEFT ← mpv 默认：seek -5（本插件会盖过它）
+[   0.020][v][source_markers] 键位提示：SHIFT+RIGHT ← mpv 默认：no-osd seek  1 exact（本插件会盖过它）
+[   0.020][v][source_markers] 键位提示：SHIFT+LEFT ← mpv 默认：no-osd seek -1 exact（本插件会盖过它）
+[   0.020][v][source_markers] 键位提示：ALT+- ← mpv 默认：add video-zoom  -0.1（本插件会盖过它）
+[   0.020][v][source_markers] 键位提示：ESC ← mpv 默认：set fullscreen no（本插件会盖过它）
+[   0.020][v][source_markers] 键位提示：ENTER ← mpv 默认：playlist-next（本插件会盖过它）
+[   0.020][v][source_markers] 键位提示：O ← mpv 默认：no-osd cycle-values osd-level 3 1（本插件会盖过它）
+[   0.020][v][source_markers] 键位提示：O ← mpv 默认：show-progress（本插件会盖过它）
+[   0.020][v][source_markers] 键位提示：I ← mpv 默认：script-binding stats/display-stats（本插件会盖过它）
+[   0.020][v][source_markers] 键位提示：I ← mpv 默认：script-binding stats/display-stats-toggle（本插件会盖过它）
+[   0.020][v][source_markers] 键位提示：0 ← mpv 默认：add volume 2（本插件会盖过它）
+[   0.020][v][source_markers] 键位提示：M ← mpv 默认：cycle mute（本插件会盖过它）
+[   0.020][v][source_markers] 键位提示：1 ← mpv 默认：add contrast -1（本插件会盖过它）
+[   0.020][v][source_markers] 键位提示：2 ← mpv 默认：add contrast 1（本插件会盖过它）
+[   0.020][v][source_markers] 键位提示：3 ← mpv 默认：add brightness -1（本插件会盖过它）
+[   0.020][v][source_markers] 键位提示：4 ← mpv 默认：add brightness 1（本插件会盖过它）
+[   0.020][v][source_markers] 键位提示：5 ← mpv 默认：add gamma -1（本插件会盖过它）
+[   0.020][v][source_markers] 键位提示：6 ← mpv 默认：add gamma 1（本插件会盖过它）
+[   0.020][v][source_markers] 键位提示：7 ← mpv 默认：add saturation -1（本插件会盖过它）
+[   0.020][v][source_markers] 键位提示：ALT+0 ← mpv 默认：set window-scale 0.5（本插件会盖过它）
+[   0.020][v][source_markers] 键位提示：T ← mpv 默认：add sub-pos +1（本插件会盖过它）
+[   0.020][v][source_markers] 键位提示：T ← mpv 默认：cycle ontop（本插件会盖过它）
+[   0.020][v][source_markers] 键位提示：DEL ← mpv 默认：script-binding osc/visibility（本插件会盖过它）
+[   0.020][v][source_markers] 键位提示：ESC ← 脚本 encode：quit 4（与它重叠，按各自优先级取一个）
+[   0.020][v][source_markers] 键位提示：ENTER ← 脚本 sm_tl_grab_keys：script-binding source_markers/tl-drop（与它重叠，按各自优先级取一个）
+[   0.020][v][source_markers] 键位提示：LEFT ← 脚本 sm_tl_grab_keys：script-binding source_markers/tl-drop（与它重叠，按各自优先级取一个）
+[   0.020][v][source_markers] 键位提示：RIGHT ← 脚本 sm_tl_grab_keys：script-binding source_markers/tl-drop（与它重叠，按各自优先级取一个）
+[   0.020][i][source_markers] source-markers 1.2.0-alpha r60 已加载：26 个快捷键（F1 帮助 / F2 按钮面板）；sidecar=true（隐藏=true）；time_format=ms；正文输入=mp.input（播放器内输入框）
+[   0.020][v][cplayer] Done loading scripts.
+[   0.020][d][global] state path: 'watch_later' -> 'C:/Users/Frisk/Documents/Source_Marker_United/source-marker-united-1.2.0-alpha-r60/mpv-player/portable_config/watch_later'
+[   0.020][v][cplayer] Running hook: auto_profiles/on_before_start_file
+[   0.020][v][cplayer] Failed sending hook command auto_profiles/on_before_start_file. Removing hook.
+[   0.020][d][global] state path: 'watch_later' -> 'C:/Users/Frisk/Documents/Source_Marker_United/source-marker-united-1.2.0-alpha-r60/mpv-player/portable_config/watch_later'
+[   0.020][v][cplayer] Running hook: auto_profiles/on_load
+[   0.020][v][cplayer] Failed sending hook command auto_profiles/on_load. Removing hook.
+[   0.020][v][cplayer] Running hook: ytdl_hook/on_load
+[   0.020][v][cplayer] Running hook: ytdl_hook/on_load
+[   0.020][v][ytdl_hook] playlist hook
+[   0.020][d][cplayer] Run command: disable-section, flags=64, args=[name="sm_bar_prev_marker"]
+[   0.020][d][cplayer] Run command: disable-section, flags=64, args=[name="sm_bar_back1"]
+[   0.020][d][cplayer] Run command: disable-section, flags=64, args=[name="sm_bar_fwd1"]
+[   0.020][d][cplayer] Run command: disable-section, flags=64, args=[name="sm_bar_play"]
+[   0.020][d][cplayer] Run command: disable-section, flags=64, args=[name="sm_bar_next_marker"]
+[   0.020][d][cplayer] Run command: disable-section, flags=64, args=[name="sm_bar_shot"]
+[   0.021][v][file] Opening C:\Users\Frisk\Documents\Source_Marker_United\reference\标尺素材-30s-30fps.mp4
+[   0.021][d][file] resize stream to 131072 bytes, drop 0 bytes
+[   0.021][d][file] Stream opened successfully.
+[   0.021][v][demux] Trying demuxers for level=normal.
+[   0.021][d][demux] Trying demuxer: directory (force-level: normal)
+[   0.021][d][cplayer] Run command: define-section, flags=64, args=[name="sm_bar_prev_marker", contents="mbtn_left script-binding source_markers/bar-prev-marker", flags="force"]
+[   0.021][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_bar_prev_marker", flags=""]
+[   0.021][d][cplayer] Run command: define-section, flags=64, args=[name="sm_bar_next_marker", contents="mbtn_left script-binding source_markers/bar-next-marker", flags="force"]
+[   0.021][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_bar_next_marker", flags=""]
+[   0.021][d][cplayer] Run command: define-section, flags=64, args=[name="sm_bar_back1", contents="mbtn_left script-binding source_markers/bar-back1", flags="force"]
+[   0.021][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_bar_back1", flags=""]
+[   0.021][d][demux] Trying demuxer: disc (force-level: normal)
+[   0.021][d][cplayer] Run command: define-section, flags=64, args=[name="sm_bar_play", contents="mbtn_left script-binding source_markers/bar-play", flags="force"]
+[   0.021][d][demux] Trying demuxer: edl (force-level: normal)
+[   0.021][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_bar_play", flags=""]
+[   0.021][d][demux] Trying demuxer: cue (force-level: normal)
+[   0.021][d][cplayer] Run command: define-section, flags=64, args=[name="sm_bar_fwd1", contents="mbtn_left script-binding source_markers/bar-fwd1", flags="force"]
+[   0.021][d][demux] Trying demuxer: rawaudio (force-level: normal)
+[   0.021][d][demux] Trying demuxer: rawvideo (force-level: normal)
+[   0.021][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_bar_fwd1", flags=""]
+[   0.021][d][demux] Trying demuxer: mkv (force-level: normal)
+[   0.021][d][cplayer] Run command: define-section, flags=64, args=[name="sm_bar_shot", contents="mbtn_left script-binding source_markers/bar-shot", flags="force"]
+[   0.021][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_bar_shot", flags=""]
+[   0.021][d][demux] Trying demuxer: lavf (force-level: normal)
+[   0.021][d][cplayer] Run command: disable-section, flags=64, args=[name="sm_tl_click"]
+[   0.021][v][source_markers] 徽标：x=1212 y=674 bw=37 bh=28 行=1 字号=15 [只读]
+[   0.021][d][cplayer] Run command: disable-section, flags=64, args=[name="sm_badge_hit"]
+[   0.021][d][cplayer] Run command: disable-section, flags=64, args=[name="sm_bar_prev_marker"]
+[   0.021][d][cplayer] Run command: disable-section, flags=64, args=[name="sm_bar_back1"]
+[   0.021][d][cplayer] Run command: disable-section, flags=64, args=[name="sm_bar_fwd1"]
+[   0.021][d][cplayer] Run command: disable-section, flags=64, args=[name="sm_bar_play"]
+[   0.021][d][cplayer] Run command: disable-section, flags=64, args=[name="sm_bar_next_marker"]
+[   0.021][d][cplayer] Run command: disable-section, flags=64, args=[name="sm_bar_shot"]
+[   0.022][d][cplayer] Run command: define-section, flags=64, args=[name="sm_bar_prev_marker", contents="mbtn_left script-binding source_markers/bar-prev-marker", flags="force"]
+[   0.022][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_bar_prev_marker", flags=""]
+[   0.022][d][cplayer] Run command: define-section, flags=64, args=[name="sm_bar_next_marker", contents="mbtn_left script-binding source_markers/bar-next-marker", flags="force"]
+[   0.022][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_bar_next_marker", flags=""]
+[   0.022][d][cplayer] Run command: define-section, flags=64, args=[name="sm_bar_back1", contents="mbtn_left script-binding source_markers/bar-back1", flags="force"]
+[   0.022][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_bar_back1", flags=""]
+[   0.022][d][cplayer] Run command: define-section, flags=64, args=[name="sm_bar_play", contents="mbtn_left script-binding source_markers/bar-play", flags="force"]
+[   0.022][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_bar_play", flags=""]
+[   0.022][d][cplayer] Run command: define-section, flags=64, args=[name="sm_bar_fwd1", contents="mbtn_left script-binding source_markers/bar-fwd1", flags="force"]
+[   0.022][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_bar_fwd1", flags=""]
+[   0.022][d][cplayer] Run command: define-section, flags=64, args=[name="sm_bar_shot", contents="mbtn_left script-binding source_markers/bar-shot", flags="force"]
+[   0.022][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_bar_shot", flags=""]
+[   0.022][d][cplayer] Run command: disable-section, flags=64, args=[name="sm_tl_click"]
+[   0.022][d][cplayer] Run command: define-section, flags=64, args=[name="input_source_markers", contents="Alt+= nonscalable script-binding source_markers/tl-zoom-in-Alt\nAlt+- nonscalable script-binding source_markers/tl-zoom-out-Alt\nAlt+0 nonscalable script-binding source_markers/tl-reset-Alt0\nwheel_up nonscalable script-binding source_markers/tl-wheel-wheelup\nwheel_down nonscalable script-binding source_markers/tl-wheel-wheeldown\nCtrl+wheel_up nonscalable script-binding source_markers/tl-wheel-Ctrlwheelup\nCtrl+wheel_down nonscalable script-binding source_markers/tl-wheel-Ctrlwheeldown\nShift+wheel_up nonscalable script-binding source_markers/tl-wheel-Shiftwheelup\nShift+wheel_down nonscalable script-binding source_markers/tl-wheel-Shiftwheeldown\nAlt+wheel_up nonscalable script-binding source_markers/tl-wheel-Altwheelup\nAlt+wheel_down nonscalable script-binding source_markers/tl-wheel-Altwheeldown\nShift+Alt+wheel_up nonscalable script-binding source_markers/tl-wheel-ShiftAltwheelup\nShift+Alt+wheel_down nonscalable script-binding source_markers/tl-wheel-ShiftAltwheeldown\nESC nonscalable script-binding source_markers/tl-grab-cancel\nctrl+alt+d nonscalable script-binding source_markers/sm-dbg-toggle\nF11 nonscalable script-binding source_markers/tl-fullscreen\nMBTN_LEFT_DBL nonscalable script-binding source_markers/tl-dbl\nCtrl+0 nonscalable script-binding source_markers/color-0\nCtrl+1 nonscalable script-binding source_markers/color-1\nCtrl+2 nonscalable script-binding source_markers/color-2\nCtrl+3 nonscalable script-binding source_markers/color-3\nCtrl+4 nonscalable script-binding source_markers/color-4\nCtrl+5 nonscalable script-binding source_markers/color-5\nCtrl+6 nonscalable script-binding source_markers/color-6\nCtrl+7 nonscalable script-binding source_markers/color-7\nCtrl+l nonscalable script-binding source_markers/toggle-list\nAlt+n nonscalable script-binding source_markers/next\nAlt+p nonscalable script-binding source_markers/prev\nAlt+g nonscalable script-binding source_markers/goto-prompt\nCtrl+e nonscalable script-binding source_markers/export-prompt\nCtrl+Shift+e nonscalable script-binding source_markers/export-stamped\nCtrl+Alt+e nonscalable script-binding source_markers/export-as\nCtrl+i nonscalable script-binding source_markers/import-prompt\nF1 nonscalable script-binding source_markers/help\nF2 nonscalable script-binding source_markers/toggle-panel\nAlt+F2 nonscalable script-binding source_markers/panel-min\nAlt+F3 nonscalable script-binding source_markers/panel-grab\nF3 nonscalable script-binding source_markers/switch-osd\nF10 nonscalable script-binding source_markers/marker-mode\n", flags="default"]
+[   0.022][d][cplayer] Run command: enable-section, flags=64, args=[name="input_source_markers", flags="allow-hide-cursor+allow-vo-dragging"]
+[   0.022][d][cplayer] Run command: define-section, flags=64, args=[name="input_forced_source_markers", contents="", flags="force"]
+[   0.022][d][cplayer] Run command: enable-section, flags=64, args=[name="input_forced_source_markers", flags="allow-hide-cursor+allow-vo-dragging"]
+[   0.025][v][lavf] Found 'mov,mp4,m4a,3gp,3g2,mj2' at score=100 size=2048.
+[   0.026][v][file] stream level seek from 131072 to 3549918
+[   0.026][v][demux] Detected file format: mov,mp4,m4a,3gp,3g2,mj2 (libavformat)
+[   0.026][v][cplayer] Opening done: C:\Users\Frisk\Documents\Source_Marker_United\reference\标尺素材-30s-30fps.mp4
+[   0.026][v][find_files] Loading external files in C:\Users\Frisk\Documents\Source_Marker_United\reference\
+[   0.027][d][global] config path: 'sub' -/-> 'C:/Users/Frisk/Documents/Source_Marker_United/source-marker-united-1.2.0-alpha-r60/mpv-player/portable_config/sub'
+[   0.027][v][cplayer] Running hook: auto_profiles/on_preloaded
+[   0.027][v][cplayer] Failed sending hook command auto_profiles/on_preloaded. Removing hook.
+[   0.027][v][cplayer] Running hook: ytdl_hook/on_preloaded
+[   0.027][v][lavf] select track 0
+[   0.027][i][cplayer] ● Video  --vid=1  (h264 1280x720 30 fps) [default]
+[   0.027][v][vo/gpu-next] Probing for best GPU context.
+[   0.027][v][vo/gpu-next/auto] Initializing GPU context 'auto'
+[   0.027][v][vo/gpu-next/d3d11] Initializing GPU context 'd3d11'
+[   0.087][v][vo/gpu-next/d3d11] Using Direct3D 11 feature level 12_1
+[   0.087][v][vo/gpu-next/d3d11] Device Name: AMD Radeon (TM) 780M Graphics
+[   0.087][v][vo/gpu-next/d3d11] Device ID: 1002:15bf (rev c7)
+[   0.087][v][vo/gpu-next/d3d11] Subsystem ID: 103c:8c21
+[   0.087][v][vo/gpu-next/d3d11] LUID: 0000000000010bf3
+[   0.087][v][vo/gpu-next/d3d11] Initializing SPIR-V compiler 'shaderc'
+[   0.087][v][vo/gpu-next/d3d11] Using Direct3D 11.1 runtime
+[   0.087][v][vo/gpu-next/d3d11] Maximum Texture2D size: 16384x16384
+[   0.088][v][vo/gpu-next/d3d11] D3DCompiler version: 10.0.22000.2600
+[   0.102][v][vo/gpu-next/d3d11] Using DXGI 1.2+
+[   0.102][v][vo/gpu-next/d3d11] Queried output: \\.\DISPLAY1, 2560x1600 @ 8 bits, colorspace: RGB_FULL_G22_NONE_P709 (0)
+[   0.102][v][vo/gpu-next/d3d11] Selected swapchain format R8G8B8A8_UNORM (28), attempting to utilize it.
+[   0.103][v][vo/gpu-next/d3d11] Selected swapchain color space RGB_FULL_G22_NONE_P709 (0), attempting to utilize it.
+[   0.103][v][vo/gpu-next/d3d11] Swapchain capabilities for color space RGB_FULL_G22_NONE_P709 (0): normal: yes, overlay: yes
+[   0.103][v][vo/gpu-next/d3d11] Swapchain successfully configured to color space RGB_FULL_G22_NONE_P709 (0)!
+[   0.103][v][vo/gpu-next/d3d11] Using flip-model presentation
+[   0.103][v][vo/gpu-next/libplacebo] Initialized libplacebo v7.358.0 (API v358)
+[   0.103][v][vo/gpu-next/libplacebo] Using DXGI 1.2+
+[   0.103][v][vo/gpu-next/libplacebo] Using Direct3D 11 feature level 12_1
+[   0.103][v][vo/gpu-next/libplacebo] Direct3D 11 device properties:
+[   0.103][v][vo/gpu-next/libplacebo]     Device Name: AMD Radeon (TM) 780M Graphics
+[   0.103][v][vo/gpu-next/libplacebo]     Device ID: 1002:15bf (rev c7)
+[   0.103][v][vo/gpu-next/libplacebo]     Subsystem ID: 103c:8c21
+[   0.103][v][vo/gpu-next/libplacebo]     LUID: 0000000000010bf3
+[   0.103][v][vo/gpu-next/libplacebo]     Driver version: 32.0.32031.5009
+[   0.103][v][vo/gpu-next/libplacebo] shaderc SPIR-V version 1.6 rev 1
+[   0.103][v][vo/gpu-next/libplacebo] Initialized SPIR-V compiler 'shaderc'
+[   0.103][v][vo/gpu-next/libplacebo] Using Direct3D 11.4 runtime
+[   0.103][v][vo/gpu-next/libplacebo] D3DCompiler version: 10.0.22000.2600
+[   0.103][v][vo/gpu-next/libplacebo] GPU information:
+[   0.103][v][vo/gpu-next/libplacebo]     GLSL version: 450 (vulkan)
+[   0.103][v][vo/gpu-next/libplacebo]       max_shmem_size:            32768
+[   0.103][v][vo/gpu-next/libplacebo]       max_group_threads:         1024
+[   0.103][v][vo/gpu-next/libplacebo]       max_group_size[0]:         1024
+[   0.103][v][vo/gpu-next/libplacebo]       max_group_size[1]:         1024
+[   0.103][v][vo/gpu-next/libplacebo]       max_group_size[2]:         64
+[   0.103][v][vo/gpu-next/libplacebo]       subgroup_size:             0
+[   0.103][v][vo/gpu-next/libplacebo]       min_gather_offset:         -32
+[   0.103][v][vo/gpu-next/libplacebo]       max_gather_offset:         31
+[   0.103][v][vo/gpu-next/libplacebo]     Limits:
+[   0.103][v][vo/gpu-next/libplacebo]       thread_safe:               0
+[   0.103][v][vo/gpu-next/libplacebo]       callbacks:                 0
+[   0.103][v][vo/gpu-next/libplacebo]       max_buf_size:              134217728
+[   0.103][v][vo/gpu-next/libplacebo]       max_ubo_size:              65536
+[   0.103][v][vo/gpu-next/libplacebo]       max_ssbo_size:             134217728
+[   0.103][v][vo/gpu-next/libplacebo]       max_vbo_size:              134217728
+[   0.103][v][vo/gpu-next/libplacebo]       max_mapped_size:           0
+[   0.103][v][vo/gpu-next/libplacebo]       max_buffer_texels:         134217728
+[   0.103][v][vo/gpu-next/libplacebo]       align_host_ptr:            0
+[   0.103][v][vo/gpu-next/libplacebo]       host_cached:               0
+[   0.103][v][vo/gpu-next/libplacebo]       max_tex_1d_dim:            16384
+[   0.103][v][vo/gpu-next/libplacebo]       max_tex_2d_dim:            16384
+[   0.103][v][vo/gpu-next/libplacebo]       max_tex_3d_dim:            2048
+[   0.103][v][vo/gpu-next/libplacebo]       blittable_1d_3d:           1
+[   0.103][v][vo/gpu-next/libplacebo]       buf_transfer:              0
+[   0.103][v][vo/gpu-next/libplacebo]       align_tex_xfer_pitch:      1
+[   0.103][v][vo/gpu-next/libplacebo]       align_tex_xfer_offset:     32
+[   0.103][v][vo/gpu-next/libplacebo]       max_variable_comps:        0
+[   0.103][v][vo/gpu-next/libplacebo]       max_constants:             0
+[   0.103][v][vo/gpu-next/libplacebo]       max_pushc_size:            0
+[   0.103][v][vo/gpu-next/libplacebo]       align_vertex_stride:       1
+[   0.103][v][vo/gpu-next/libplacebo]       max_dispatch[0]:           65535
+[   0.103][v][vo/gpu-next/libplacebo]       max_dispatch[1]:           65535
+[   0.103][v][vo/gpu-next/libplacebo]       max_dispatch[2]:           65535
+[   0.103][v][vo/gpu-next/libplacebo]       fragment_queues:           1
+[   0.103][v][vo/gpu-next/libplacebo]       compute_queues:            1
+[   0.103][d][vo/gpu-next/libplacebo] GPU texture formats:
+[   0.103][d][vo/gpu-next/libplacebo]     NAME                 TYPE   SIZE COMP CAPS         EMU DEPTH         HOST_BITS     GLSL_TYPE  GLSL_FMT   FOURCC
+[   0.103][d][vo/gpu-next/libplacebo]     bgra4                UNORM  2    BGRA SsLRbB---HWG n   {4  4  4  4 } {4  4  4  4 }                       AR12  
+[   0.103][d][vo/gpu-next/libplacebo]     bgr5a1               UNORM  2    BGRA SsLRbB---HWG n   {5  5  5  1 } {5  5  5  1 }                       AR15  
+[   0.103][d][vo/gpu-next/libplacebo]     bgr565               UNORM  2    BGR  SsLRbB---HWG n   {5  6  5  0 } {5  6  5  0 }                       RG16  
+[   0.103][d][vo/gpu-next/libplacebo]     r8                   UNORM  1    R    SsLRbBVutHWG n   {8  0  0  0 } {8  0  0  0 } float      r8         R8    
+[   0.103][d][vo/gpu-next/libplacebo]     r8s                  SNORM  1    R    SsLRbBVutHWG n   {8  0  0  0 } {8  0  0  0 } float      r8_snorm         
+[   0.103][d][vo/gpu-next/libplacebo]     rg8                  UNORM  2    RG   SsLRbBVutHWG n   {8  8  0  0 } {8  8  0  0 } vec2       rg8        GR88  
+[   0.103][d][vo/gpu-next/libplacebo]     rg8s                 SNORM  2    RG   SsLRbBVutHWG n   {8  8  0  0 } {8  8  0  0 } vec2       rg8_snorm        
+[   0.103][d][vo/gpu-next/libplacebo]     rgba8                UNORM  4    RGBA SsLRbBVutHWG n   {8  8  8  8 } {8  8  8  8 } vec4       rgba8      AB24  
+[   0.103][d][vo/gpu-next/libplacebo]     rgba8s               SNORM  4    RGBA SsLRbBVutHWG n   {8  8  8  8 } {8  8  8  8 } vec4       rgba8_snorm       
+[   0.103][d][vo/gpu-next/libplacebo]     bgra8                UNORM  4    BGRA SsLRbBVutHWG n   {8  8  8  8 } {8  8  8  8 } vec4                  AR24  
+[   0.103][d][vo/gpu-next/libplacebo]     rgb10a2              UNORM  4    RGBA SsLRbBVutHWG n   {10 10 10 2 } {10 10 10 2 } vec4       rgb10_a2   AB30  
+[   0.103][d][vo/gpu-next/libplacebo]     rg11b10f             FLOAT  4    RGB  SsLRbBVutHWG n   {11 11 10 0 } {11 11 10 0 } vec3       r11f_g11f_b10f       
+[   0.103][d][vo/gpu-next/libplacebo]     r16                  UNORM  2    R    SsLRbBVutHWG n   {16 0  0  0 } {16 0  0  0 } float      r16        R16   
+[   0.103][d][vo/gpu-next/libplacebo]     r16hf                FLOAT  2    R    SsLRbBVutHWG n   {16 0  0  0 } {16 0  0  0 } float      r16f             
+[   0.103][d][vo/gpu-next/libplacebo]     r16s                 SNORM  2    R    SsLRbBVutHWG n   {16 0  0  0 } {16 0  0  0 } float      r16_snorm        
+[   0.103][d][vo/gpu-next/libplacebo]     rg16                 UNORM  4    RG   SsLRbBVutHWG n   {16 16 0  0 } {16 16 0  0 } vec2       rg16       GR32  
+[   0.103][d][vo/gpu-next/libplacebo]     rg16hf               FLOAT  4    RG   SsLRbBVutHWG n   {16 16 0  0 } {16 16 0  0 } vec2       rg16f            
+[   0.103][d][vo/gpu-next/libplacebo]     rg16s                SNORM  4    RG   SsLRbBVutHWG n   {16 16 0  0 } {16 16 0  0 } vec2       rg16_snorm       
+[   0.103][d][vo/gpu-next/libplacebo]     rgba16               UNORM  8    RGBA SsLRbBVutHWG n   {16 16 16 16} {16 16 16 16} vec4       rgba16     AB48  
+[   0.103][d][vo/gpu-next/libplacebo]     rgba16hf             FLOAT  8    RGBA SsLRbBVutHWG n   {16 16 16 16} {16 16 16 16} vec4       rgba16f    AB4H  
+[   0.103][d][vo/gpu-next/libplacebo]     rgba16s              SNORM  8    RGBA SsLRbBVutHWG n   {16 16 16 16} {16 16 16 16} vec4       rgba16_snorm       
+[   0.103][d][vo/gpu-next/libplacebo]     r32f                 FLOAT  4    R    SsLRbBVutHWG n   {32 0  0  0 } {32 0  0  0 } float      r32f             
+[   0.103][d][vo/gpu-next/libplacebo]     rg32f                FLOAT  8    RG   SsLRbBVutHWG n   {32 32 0  0 } {32 32 0  0 } vec2       rg32f            
+[   0.103][d][vo/gpu-next/libplacebo]     rgba32f              FLOAT  16   RGBA SsLRbBVutHWG n   {32 32 32 32} {32 32 32 32} vec4       rgba32f          
+[   0.103][d][vo/gpu-next/libplacebo]     bgrx8                UNORM  4    BGR  S-LRb-Vu-H-G n   {8  8  8  0 } {8  8  8  0 } vec3                        
+[   0.103][d][vo/gpu-next/libplacebo]     r8i                  SINT   1    R    -s-R-BVutHW- n   {8  0  0  0 } {8  0  0  0 } int        r8i              
+[   0.103][d][vo/gpu-next/libplacebo]     r8u                  UINT   1    R    -s-R-BVutHW- n   {8  0  0  0 } {8  0  0  0 } uint       r8ui             
+[   0.103][d][vo/gpu-next/libplacebo]     rg8i                 SINT   2    RG   -s-R-BVutHW- n   {8  8  0  0 } {8  8  0  0 } ivec2      rg8i             
+[   0.103][d][vo/gpu-next/libplacebo]     rg8u                 UINT   2    RG   -s-R-BVutHW- n   {8  8  0  0 } {8  8  0  0 } uvec2      rg8ui            
+[   0.103][d][vo/gpu-next/libplacebo]     rgba8i               SINT   4    RGBA -s-R-BVutHW- n   {8  8  8  8 } {8  8  8  8 } ivec4      rgba8i           
+[   0.103][d][vo/gpu-next/libplacebo]     rgba8u               UINT   4    RGBA -s-R-BVutHW- n   {8  8  8  8 } {8  8  8  8 } uvec4      rgba8ui          
+[   0.103][d][vo/gpu-next/libplacebo]     rgb10a2u             UINT   4    RGBA -s-R-BVutHW- n   {10 10 10 2 } {10 10 10 2 } uvec4      rgb10_a2ui       
+[   0.103][d][vo/gpu-next/libplacebo]     r16i                 SINT   2    R    -s-R-BVutHW- n   {16 0  0  0 } {16 0  0  0 } int        r16i             
+[   0.103][d][vo/gpu-next/libplacebo]     r16u                 UINT   2    R    -s-R-BVutHW- n   {16 0  0  0 } {16 0  0  0 } uint       r16ui            
+[   0.103][d][vo/gpu-next/libplacebo]     rg16i                SINT   4    RG   -s-R-BVutHW- n   {16 16 0  0 } {16 16 0  0 } ivec2      rg16i            
+[   0.103][d][vo/gpu-next/libplacebo]     rg16u                UINT   4    RG   -s-R-BVutHW- n   {16 16 0  0 } {16 16 0  0 } uvec2      rg16ui           
+[   0.103][d][vo/gpu-next/libplacebo]     rgba16i              SINT   8    RGBA -s-R-BVutHW- n   {16 16 16 16} {16 16 16 16} ivec4      rgba16i          
+[   0.103][d][vo/gpu-next/libplacebo]     rgba16u              UINT   8    RGBA -s-R-BVutHW- n   {16 16 16 16} {16 16 16 16} uvec4      rgba16ui         
+[   0.103][d][vo/gpu-next/libplacebo]     r32i                 SINT   4    R    -s-R-BVutHW- n   {32 0  0  0 } {32 0  0  0 } int        r32i             
+[   0.103][d][vo/gpu-next/libplacebo]     r32u                 UINT   4    R    -s-R-BVutHW- n   {32 0  0  0 } {32 0  0  0 } uint       r32ui            
+[   0.103][d][vo/gpu-next/libplacebo]     rg32i                SINT   8    RG   -s-R-BVutHW- n   {32 32 0  0 } {32 32 0  0 } ivec2      rg32i            
+[   0.103][d][vo/gpu-next/libplacebo]     rg32u                UINT   8    RG   -s-R-BVutHW- n   {32 32 0  0 } {32 32 0  0 } uvec2      rg32ui           
+[   0.103][d][vo/gpu-next/libplacebo]     rgba32i              SINT   16   RGBA -s-R-BVutHW- n   {32 32 32 32} {32 32 32 32} ivec4      rgba32i          
+[   0.103][d][vo/gpu-next/libplacebo]     rgba32u              UINT   16   RGBA -s-R-BVutHW- n   {32 32 32 32} {32 32 32 32} uvec4      rgba32ui         
+[   0.103][d][vo/gpu-next/libplacebo]     rgb32f               FLOAT  12   RGB  S-----Vu-H-- n   {32 32 32 0 } {32 32 32 0 } vec3                        
+[   0.103][d][vo/gpu-next/libplacebo]     rgb32i               SINT   12   RGB  ------Vu-H-- n   {32 32 32 0 } {32 32 32 0 } ivec3                       
+[   0.103][d][vo/gpu-next/libplacebo]     rgb32u               UINT   12   RGB  ------Vu-H-- n   {32 32 32 0 } {32 32 32 0 } uvec3                       
+[   0.103][d][vo/gpu-next/libplacebo]     rgb8                 UNORM  3    RGB  SsLRbBVutHWG y   {8  8  8  0 } {8  8  8  0 } vec3                  BG24  
+[   0.103][d][vo/gpu-next/libplacebo]     rgb16                UNORM  6    RGB  SsLRbBVutHWG y   {16 16 16 0 } {16 16 16 0 } vec3                        
+[   0.103][d][vo/gpu-next/libplacebo]     rgb16hf              FLOAT  6    RGB  SsLRbBVutHWG y   {16 16 16 0 } {16 16 16 0 } vec3                        
+[   0.103][d][vo/gpu-next/libplacebo]     r16f                 FLOAT  4    R    SsLRbBVutHWG y   {16 0  0  0 } {32 0  0  0 } float      r16f             
+[   0.103][d][vo/gpu-next/libplacebo]     rg16f                FLOAT  8    RG   SsLRbBVutHWG y   {16 16 0  0 } {32 32 0  0 } vec2       rg16f            
+[   0.103][d][vo/gpu-next/libplacebo]     rgb16f               FLOAT  12   RGB  SsLRbBVutHWG y   {16 16 16 0 } {32 32 32 0 } vec3                        
+[   0.103][d][vo/gpu-next/libplacebo]     rgba16f              FLOAT  16   RGBA SsLRbBVutHWG y   {16 16 16 16} {32 32 32 32} vec4       rgba16f          
+[   0.103][v][vo/gpu-next/libplacebo] Using flip-model presentation
+[   0.103][v][vo/gpu-next/libplacebo] Initial swap chain configuration: format: R10G10B10A2_UNORM, color space: RGB_FULL_G22_NONE_P709.
+[   0.103][d][global] cache path: '' -> 'C:/Users/Frisk/Documents/Source_Marker_United/source-marker-united-1.2.0-alpha-r60/mpv-player/portable_config/cache'
+[   0.103][d][global] cache path: '' -> 'C:/Users/Frisk/Documents/Source_Marker_United/source-marker-united-1.2.0-alpha-r60/mpv-player/portable_config/cache'
+[   0.103][d][vo/gpu-next] Render options updated, resetting render state.
+[   0.104][v][vo/gpu-next/win32] DPI detected from the new API: 168
+[   0.104][v][vo/gpu-next/win32] display-fps: 120.000000
+[   0.105][v][vo/gpu-next/win32] color-profile: C:\Windows\system32\spool\drivers\color\sRGB Color Space Profile.icm
+[   0.105][v][vo/gpu-next] Assuming 120.000000 FPS for display sync.
+[   0.105][v][vd] Container reported FPS: 30.000000
+[   0.106][v][vd] Codec list:
+[   0.106][v][vd]     h264 - H.264 / AVC / MPEG-4 AVC / MPEG-4 part 10
+[   0.106][v][vd] Opening decoder h264
+[   0.106][v][vd] No hardware decoding requested.
+[   0.106][v][vd] Using software decoding.
+[   0.106][v][vd] Detected 16 logical cores.
+[   0.106][v][vd] Requesting 16 threads for decoding.
+[   0.111][v][vd] Selected decoder: h264 - H.264 / AVC / MPEG-4 AVC / MPEG-4 part 10
+[   0.111][v][vf] User filter list:
+[   0.111][v][vf]   (empty)
+[   0.111][v][cplayer] Starting playback...
+[   0.111][v][lavf] queuing seek to 3.000000
+[   0.111][v][lavf] execute seek (to 3.000000 flags 32)
+[   0.111][v][lavf] seek done
+[   0.111][v][cplayer] hr-seek, skipping to 3.000000
+[   0.111][v][file] stream level seek from 3554593 to 359009
+[   0.112][d][global] config path: 'fonts' -/-> 'C:/Users/Frisk/Documents/Source_Marker_United/source-marker-united-1.2.0-alpha-r60/mpv-player/portable_config/fonts'
+[   0.112][d][osd/libass] ASS library version: 0x1704000 (runtime 0x1704000)
+[   0.112][v][osd/libass] libass API version: 0x1704000
+[   0.112][v][osd/libass] libass source: meson, commit: cbb743215bad0fe202477e569fe8005545258ccd
+[   0.112][v][osd/libass] Shaper: FriBidi 1.0.16 (SIMPLE) HarfBuzz-ng 12.2.0 (COMPLEX)
+[   0.112][d][global] config path: 'subfont.ttf' -/-> 'C:/Users/Frisk/Documents/Source_Marker_United/source-marker-united-1.2.0-alpha-r60/mpv-player/portable_config/subfont.ttf'
+[   0.112][d][global] config path: 'fonts.conf' -/-> 'C:/Users/Frisk/Documents/Source_Marker_United/source-marker-united-1.2.0-alpha-r60/mpv-player/portable_config/fonts.conf'
+[   0.112][v][osd/libass] Setting up fonts...
+[   0.113][v][osd/libass] Using font provider directwrite (with GDI)
+[   0.113][v][osd/libass] Done.
+[   0.113][d][ffmpeg/video] h264: Reinit context to 1280x720, pix_fmt: yuv420p
+[   0.114][d][vd] DR parameter change to 1280x738 yuv420p align=64
+[   0.114][d][vd] Allocating new (host-cached) DR image...
+[   0.114][d][vd] ...failed..
+[   0.114][v][vd] DR failed - disabling.
+[   0.120][v][SystemMediaTransportControls] format error: %s: 0x%x - %ls
+[   0.128][v][vd] Using software decoding.
+[   0.128][v][vd] Decoder format: 1280x720 [0:1] yuv420p auto/auto/auto/auto/auto CL=mpeg2/4/h264 crop=1280x720+0+0 A=none
+[   0.128][v][vf] [in] 1280x720 yuv420p bt.709/bt.709/bt.1886/limited/display CL=mpeg2/4/h264 crop=1280x720+0+0 A=none
+[   0.128][v][vf] [userdeint] 1280x720 yuv420p bt.709/bt.709/bt.1886/limited/display CL=mpeg2/4/h264 crop=1280x720+0+0 A=none
+[   0.128][v][vf] [userdeint] (disabled)
+[   0.128][v][vf] [autovflip] 1280x720 yuv420p bt.709/bt.709/bt.1886/limited/display CL=mpeg2/4/h264 crop=1280x720+0+0 A=none
+[   0.128][v][vf] [autovflip] (disabled)
+[   0.128][v][vf] [autorotate] 1280x720 yuv420p bt.709/bt.709/bt.1886/limited/display CL=mpeg2/4/h264 crop=1280x720+0+0 A=none
+[   0.128][v][vf] [autorotate] (disabled)
+[   0.128][v][vf] [convert] 1280x720 yuv420p bt.709/bt.709/bt.1886/limited/display CL=mpeg2/4/h264 crop=1280x720+0+0 A=none
+[   0.128][v][vf] [convert] (disabled)
+[   0.129][v][vf] [out] 1280x720 yuv420p bt.709/bt.709/bt.1886/limited/display CL=mpeg2/4/h264 crop=1280x720+0+0 A=none
+[   0.129][d][global] config path: 'fonts' -/-> 'C:/Users/Frisk/Documents/Source_Marker_United/source-marker-united-1.2.0-alpha-r60/mpv-player/portable_config/fonts'
+[   0.129][d][osd/libass] ASS library version: 0x1704000 (runtime 0x1704000)
+[   0.129][v][osd/libass] libass API version: 0x1704000
+[   0.129][v][osd/libass] libass source: meson, commit: cbb743215bad0fe202477e569fe8005545258ccd
+[   0.129][v][osd/libass] Shaper: FriBidi 1.0.16 (SIMPLE) HarfBuzz-ng 12.2.0 (COMPLEX)
+[   0.129][d][global] config path: 'subfont.ttf' -/-> 'C:/Users/Frisk/Documents/Source_Marker_United/source-marker-united-1.2.0-alpha-r60/mpv-player/portable_config/subfont.ttf'
+[   0.129][d][global] config path: 'fonts.conf' -/-> 'C:/Users/Frisk/Documents/Source_Marker_United/source-marker-united-1.2.0-alpha-r60/mpv-player/portable_config/fonts.conf'
+[   0.129][v][osd/libass] Setting up fonts...
+[   0.130][v][osd/libass] Using font provider directwrite (with GDI)
+[   0.130][v][osd/libass] Done.
+[   0.130][i][source_markers] 已载入 1 个标记：C:\Users\Frisk\Documents\Source_Marker_United\reference\标尺素材-30s-30fps.mpv-autosave.json
+[   0.130][i][cplayer] VO: [gpu-next] 1280x720 yuv420p
+[   0.130][v][cplayer] VO: Description: Video output based on libplacebo
+[   0.130][v][vo/gpu-next] reconfig to 1280x720 yuv420p bt.709/bt.709/bt.1886/limited/display CL=mpeg2/4/h264 crop=1280x720+0+0 A=none
+[   0.130][d][vo/gpu-next] max content size: 2536x1466
+[   0.130][d][vo/gpu-next] monitor size: 2560x1600
+[   0.130][v][vo/gpu-next/win32] reset window bounds: 640:425:1280:720
+[   0.131][v][vo/gpu-next/win32] resize window: 1280:720
+[   0.143][v][vo/gpu-next/win32] resize window: 1280:720
+[   0.144][v][vo/gpu-next] Window size: 1280x720 (Borders: l=0 t=0 r=0 b=0)
+[   0.144][v][vo/gpu-next] Video source: 1280x720 (1:1)
+[   0.144][v][vo/gpu-next] Video display: (0, 0) 1280x720 -> (0, 0) 1280x720
+[   0.144][v][vo/gpu-next] Video scale: 1.000000/1.000000
+[   0.144][v][vo/gpu-next] OSD borders: l=0 t=0 r=0 b=0
+[   0.144][v][vo/gpu-next] Video borders: l=0 t=0 r=0 b=0
+[   0.144][v][vo/gpu-next/libplacebo] Attempting to reconfigure swap chain format: R8G8B8A8_UNORM -> R10G10B10A2_UNORM
+[   0.147][v][vo/gpu-next] Window size: 1280x720 (Borders: l=0 t=0 r=0 b=0)
+[   0.147][v][vo/gpu-next] Video source: 1280x720 (1:1)
+[   0.147][v][vo/gpu-next] Video display: (0, 0) 1280x720 -> (0, 0) 1280x720
+[   0.147][v][vo/gpu-next] Video scale: 1.000000/1.000000
+[   0.147][v][vo/gpu-next] OSD borders: l=0 t=0 r=0 b=0
+[   0.147][v][vo/gpu-next] Video borders: l=0 t=0 r=0 b=0
+[   0.147][d][vo/gpu-next/libplacebo] First frame received with non-zero PTS 3.000000
+[   0.148][d][global] config path: 'fonts' -/-> 'C:/Users/Frisk/Documents/Source_Marker_United/source-marker-united-1.2.0-alpha-r60/mpv-player/portable_config/fonts'
+[   0.148][d][osd/libass] ASS library version: 0x1704000 (runtime 0x1704000)
+[   0.148][v][osd/libass] libass API version: 0x1704000
+[   0.148][v][osd/libass] libass source: meson, commit: cbb743215bad0fe202477e569fe8005545258ccd
+[   0.148][v][osd/libass] Shaper: FriBidi 1.0.16 (SIMPLE) HarfBuzz-ng 12.2.0 (COMPLEX)
+[   0.148][d][global] config path: 'subfont.ttf' -/-> 'C:/Users/Frisk/Documents/Source_Marker_United/source-marker-united-1.2.0-alpha-r60/mpv-player/portable_config/subfont.ttf'
+[   0.148][d][global] config path: 'fonts.conf' -/-> 'C:/Users/Frisk/Documents/Source_Marker_United/source-marker-united-1.2.0-alpha-r60/mpv-player/portable_config/fonts.conf'
+[   0.148][v][osd/libass] Setting up fonts...
+[   0.150][v][osd/libass] Using font provider directwrite (with GDI)
+[   0.150][v][osd/libass] Done.
+[   0.156][v][osd/libass] fontselect: (sans-serif, 400, 0) -> ArialMT, 0, ArialMT
+[   0.156][v][osd/libass] fontselect: (mpv-osd-symbols, 400, 0) -> mpv-osd-symbols-Regular, 0, mpv-osd-symbols-Regular
+[   0.160][v][osd/libass] fontselect: (sans-serif, 400, 0) -> ArialMT, 0, ArialMT
+[   0.164][v][osd/libass] fontselect: (sans-serif, 400, 0) -> ArialMT, 0, ArialMT
+[   0.164][v][osd/libass] fontselect: (sans-serif, 700, 0) -> Arial-BoldMT, 0, Arial-BoldMT
+[   0.164][v][osd/libass] Glyph 0x53EA not found, selecting one more font for (sans-serif, 700, 0)
+[   0.167][v][osd/libass] fontselect: (sans-serif, 700, 0) -> MicrosoftYaHeiUI-Bold, 1, MicrosoftYaHeiUI-Bold
+[   0.167][d][osd] Spent 18.934 ms in osd_render (slow!)
+[   0.167][d][vo/gpu-next/libplacebo] (Re)creating 124x107x0 texture with format r8: unknown
+[   0.172][d][vo/gpu-next/libplacebo] (Re)creating 509x102x0 texture with format r8: unknown
+[   0.173][d][vo/gpu-next/libplacebo] (Re)creating 1280x720x0 texture with format r8: ../subprojects/libplacebo/src/utils/upload.c:246
+[   0.173][d][vo/gpu-next/libplacebo] (Re)creating 640x360x0 texture with format r8: ../subprojects/libplacebo/src/utils/upload.c:246
+[   0.174][d][vo/gpu-next/libplacebo] (Re)creating 640x360x0 texture with format r8: ../subprojects/libplacebo/src/utils/upload.c:246
+[   0.174][d][vo/gpu-next/libplacebo] (Re)creating 640x360x0 texture with format rg8: subprojects/libplacebo/src/renderer.c:1676
+[   0.175][d][vo/gpu-next/libplacebo] vertex shader source:
+[   0.175][d][vo/gpu-next/libplacebo] [  1] #version 450
+[   0.175][d][vo/gpu-next/libplacebo] [  2] #extension GL_ARB_texture_gather : enable
+[   0.175][d][vo/gpu-next/libplacebo] [  3] layout(binding=0) uniform  sampler2D _2;
+[   0.175][d][vo/gpu-next/libplacebo] [  4] layout(binding=1) uniform  sampler2D _8002;
+[   0.175][d][vo/gpu-next/libplacebo] [  5] layout(location=0) in vec2 _7;
+[   0.175][d][vo/gpu-next/libplacebo] [  6] layout(location=0) out vec2 _3;
+[   0.175][d][vo/gpu-next/libplacebo] [  7] layout(location=1) in vec2 _8;
+[   0.175][d][vo/gpu-next/libplacebo] [  8] layout(location=1) out vec2 _8003;
+[   0.175][d][vo/gpu-next/libplacebo] [  9] layout(location=2) in vec2 _9;
+[   0.175][d][vo/gpu-next/libplacebo] [ 10] void main() {
+[   0.175][d][vo/gpu-next/libplacebo] [ 11] _3 = _7;
+[   0.175][d][vo/gpu-next/libplacebo] [ 12] _8003 = _8;
+[   0.175][d][vo/gpu-next/libplacebo] [ 13] vec2 va_pos = _9; 
+[   0.175][d][vo/gpu-next/libplacebo] [ 14] gl_Position = vec4(va_pos, 0.0, 1.0); 
+[   0.175][d][vo/gpu-next/libplacebo] [ 15] }
+[   0.175][d][vo/gpu-next/libplacebo] fragment shader source:
+[   0.175][d][vo/gpu-next/libplacebo] [  1] #version 450
+[   0.175][d][vo/gpu-next/libplacebo] [  2] #extension GL_ARB_texture_gather : enable
+[   0.175][d][vo/gpu-next/libplacebo] [  3] layout(binding=0) uniform  sampler2D _2;
+[   0.175][d][vo/gpu-next/libplacebo] [  4] layout(binding=1) uniform  sampler2D _8002;
+[   0.175][d][vo/gpu-next/libplacebo] [  5] layout(location=0) in vec2 _3;
+[   0.175][d][vo/gpu-next/libplacebo] [  6] layout(location=1) in vec2 _8003;
+[   0.175][d][vo/gpu-next/libplacebo] [  7] layout(location=0) out vec4 out_color;
+[   0.175][d][vo/gpu-next/libplacebo] [  8] 
+[   0.175][d][vo/gpu-next/libplacebo] [  9] const float _4 = float(1); 
+[   0.175][d][vo/gpu-next/libplacebo] [ 10] const float _8004 = float(1); 
+[   0.175][d][vo/gpu-next/libplacebo] [ 11] vec4 _8001() {
+[   0.175][d][vo/gpu-next/libplacebo] [ 12] // pl_shader_sample_direct                                  
+[   0.175][d][vo/gpu-next/libplacebo] [ 13] vec4 color = vec4(_8004) * vec4(textureLod(_8002, _8003, 0.0));   
+[   0.175][d][vo/gpu-next/libplacebo] [ 14] return color;
+[   0.175][d][vo/gpu-next/libplacebo] [ 15] }
+[   0.175][d][vo/gpu-next/libplacebo] [ 16] 
+[   0.175][d][vo/gpu-next/libplacebo] [ 17] vec4 _1() {
+[   0.175][d][vo/gpu-next/libplacebo] [ 18] // pl_shader_sample_direct                                  
+[   0.175][d][vo/gpu-next/libplacebo] [ 19] vec4 color = vec4(_4) * vec4(textureLod(_2, _3, 0.0));   
+[   0.175][d][vo/gpu-next/libplacebo] [ 20] {                 
+[   0.175][d][vo/gpu-next/libplacebo] [ 21] vec4 tmp = _8001(); 
+[   0.175][d][vo/gpu-next/libplacebo] [ 22] color[1] = tmp[0]; 
+[   0.175][d][vo/gpu-next/libplacebo] [ 23] } 
+[   0.175][d][vo/gpu-next/libplacebo] [ 24] return color;
+[   0.175][d][vo/gpu-next/libplacebo] [ 25] }
+[   0.175][d][vo/gpu-next/libplacebo] [ 26] 
+[   0.175][d][vo/gpu-next/libplacebo] [ 27] void main() {
+[   0.175][d][vo/gpu-next/libplacebo] [ 28] out_color = _1();
+[   0.175][d][vo/gpu-next/libplacebo] [ 29] }
+[   0.175][d][vo/gpu-next] cache_load_obj: key(9de5397d602b699b), size(1673), load time(0.212 ms)
+[   0.175][d][vo/gpu-next/libplacebo] Using cached DXBC shaders
+[   0.175][d][vo/gpu-next] cache_save_obj: key(9de5397d602b699b), size(1673)
+[   0.176][d][vo/gpu-next/libplacebo] LUT invalidated, regenerating..
+[   0.176][d][vo/gpu-next/libplacebo] Spent 0.002 ms generating shader LUT
+[   0.177][d][vo/gpu-next/libplacebo] (Re)creating 640x720x0 texture with format rg16hf: subprojects/libplacebo/src/renderer.c:768
+[   0.177][d][vo/gpu-next/libplacebo] vertex shader source:
+[   0.177][d][vo/gpu-next/libplacebo] [  1] #version 450
+[   0.177][d][vo/gpu-next/libplacebo] [  2] #extension GL_ARB_uniform_buffer_object : enable
+[   0.177][d][vo/gpu-next/libplacebo] [  3] #extension GL_ARB_texture_gather : enable
+[   0.177][d][vo/gpu-next/libplacebo] [  4] layout(binding=0) uniform  sampler2D _2;
+[   0.177][d][vo/gpu-next/libplacebo] [  5] layout(binding=1) uniform  sampler2D _6;
+[   0.177][d][vo/gpu-next/libplacebo] [  6] layout(std140, binding=2) uniform _11 {
+[   0.177][d][vo/gpu-next/libplacebo] [  7]     layout(offset=0) vec2 _4;
+[   0.177][d][vo/gpu-next/libplacebo] [  8] };
+[   0.177][d][vo/gpu-next/libplacebo] [  9] layout(location=0) in vec2 _12;
+[   0.177][d][vo/gpu-next/libplacebo] [ 10] layout(location=0) out vec2 _3;
+[   0.177][d][vo/gpu-next/libplacebo] [ 11] layout(location=1) in vec2 _13;
+[   0.177][d][vo/gpu-next/libplacebo] [ 12] void main() {
+[   0.177][d][vo/gpu-next/libplacebo] [ 13] _3 = _12;
+[   0.177][d][vo/gpu-next/libplacebo] [ 14] vec2 va_pos = _13; 
+[   0.177][d][vo/gpu-next/libplacebo] [ 15] gl_Position = vec4(va_pos, 0.0, 1.0); 
+[   0.177][d][vo/gpu-next/libplacebo] [ 16] }
+[   0.177][d][vo/gpu-next/libplacebo] fragment shader source:
+[   0.177][d][vo/gpu-next/libplacebo] [  1] #version 450
+[   0.177][d][vo/gpu-next/libplacebo] [  2] #extension GL_ARB_uniform_buffer_object : enable
+[   0.177][d][vo/gpu-next/libplacebo] [  3] #extension GL_ARB_texture_gather : enable
+[   0.177][d][vo/gpu-next/libplacebo] [  4] layout(binding=0) uniform  sampler2D _2;
+[   0.177][d][vo/gpu-next/libplacebo] [  5] layout(binding=1) uniform  sampler2D _6;
+[   0.177][d][vo/gpu-next/libplacebo] [  6] layout(std140, binding=2) uniform _11 {
+[   0.177][d][vo/gpu-next/libplacebo] [  7]     layout(offset=0) vec2 _4;
+[   0.177][d][vo/gpu-next/libplacebo] [  8] };
+[   0.177][d][vo/gpu-next/libplacebo] [  9] layout(location=0) in vec2 _3;
+[   0.177][d][vo/gpu-next/libplacebo] [ 10] layout(location=0) out vec4 out_color;
+[   0.177][d][vo/gpu-next/libplacebo] [ 11] 
+[   0.177][d][vo/gpu-next/libplacebo] [ 12] const float _8 = float(0.25); 
+[   0.177][d][vo/gpu-next/libplacebo] [ 13] const float _9 = float(0.5); 
+[   0.177][d][vo/gpu-next/libplacebo] [ 14] #define _7(x) (_9 * (x) + _8) 
+[   0.177][d][vo/gpu-next/libplacebo] [ 15] const float _b = float(0.001953125); 
+[   0.177][d][vo/gpu-next/libplacebo] [ 16] const float _c = float(0.99609375); 
+[   0.177][d][vo/gpu-next/libplacebo] [ 17] #define _a(x) (_c * (x) + _b) 
+[   0.177][d][vo/gpu-next/libplacebo] [ 18] #define _5(pos) (textureLod(_6, vec2(\
+[   0.177][d][vo/gpu-next/libplacebo] [ 19]     _7(vec2(pos).x)\
+[   0.177][d][vo/gpu-next/libplacebo] [ 20]    ,_a(vec2(pos).y)\
+[   0.177][d][vo/gpu-next/libplacebo] [ 21]   ), 0.0).xyzw)
+[   0.177][d][vo/gpu-next/libplacebo] [ 22] const uint _d = uint(6); 
+[   0.177][d][vo/gpu-next/libplacebo] [ 23] const float _e = float(0); 
+[   0.177][d][vo/gpu-next/libplacebo] [ 24] const float _f = float(1); 
+[   0.177][d][vo/gpu-next/libplacebo] [ 25] vec4 _1() {
+[   0.177][d][vo/gpu-next/libplacebo] [ 26] /* pl_shader_sample_ortho */
+[   0.177][d][vo/gpu-next/libplacebo] [ 27] vec4 color = vec4(0.0, 0.0, 0.0, 1.0);
+[   0.177][d][vo/gpu-next/libplacebo] [ 28] {
+[   0.177][d][vo/gpu-next/libplacebo] [ 29] vec2 pos = /*pos*/_3, pt = /*pt*/_4;
+[   0.177][d][vo/gpu-next/libplacebo] [ 30] vec2 size = vec2(textureSize(/*src_tex*/_2, 0));
+[   0.177][d][vo/gpu-next/libplacebo] [ 31] vec2 dir = vec2(float(0), float(1));
+[   0.177][d][vo/gpu-next/libplacebo] [ 32] pt *= dir;
+[   0.177][d][vo/gpu-next/libplacebo] [ 33] vec2 fcoord2 = fract(pos * size - vec2(0.5));
+[   0.177][d][vo/gpu-next/libplacebo] [ 34] float fcoord = dot(fcoord2, dir);
+[   0.177][d][vo/gpu-next/libplacebo] [ 35] vec2 base = pos - fcoord * pt - pt * vec2(float(2));
+[   0.177][d][vo/gpu-next/libplacebo] [ 36] vec4 ws;
+[   0.177][d][vo/gpu-next/libplacebo] [ 37] float off;
+[   0.177][d][vo/gpu-next/libplacebo] [ 38] vec2 c, ca = vec2(0.0);
+[   0.177][d][vo/gpu-next/libplacebo] [ 39] #pragma unroll 4
+[   0.177][d][vo/gpu-next/libplacebo] [ 40] for (uint n = 0u; n < /*n*/_d; n += uint(1)) {
+[   0.177][d][vo/gpu-next/libplacebo] [ 41]     if (n % 4u == 0u)
+[   0.177][d][vo/gpu-next/libplacebo] [ 42]         ws = /*lut*/_5(vec2(float(n / 4u) / float(1), fcoord));
+[   0.177][d][vo/gpu-next/libplacebo] [ 43]     off = float(n);
+[   0.177][d][vo/gpu-next/libplacebo] [ 44]     c = textureLod(/*src_tex*/_2, base + pt * off, 0.0).rg;
+[   0.177][d][vo/gpu-next/libplacebo] [ 45]     ca += ws[n % 4u] * c;
+[   0.177][d][vo/gpu-next/libplacebo] [ 46] }
+[   0.177][d][vo/gpu-next/libplacebo] [ 47] color.rg = /*scale*/_f * ca;
+[   0.177][d][vo/gpu-next/libplacebo] [ 48] }
+[   0.177][d][vo/gpu-next/libplacebo] [ 49] return color;
+[   0.177][d][vo/gpu-next/libplacebo] [ 50] }
+[   0.177][d][vo/gpu-next/libplacebo] [ 51] 
+[   0.177][d][vo/gpu-next/libplacebo] [ 52] void main() {
+[   0.177][d][vo/gpu-next/libplacebo] [ 53] out_color = _1();
+[   0.177][d][vo/gpu-next/libplacebo] [ 54] }
+[   0.177][d][vo/gpu-next] cache_load_obj: key(840aef60297f1b27), size(2505), load time(0.137 ms)
+[   0.177][d][vo/gpu-next/libplacebo] Using cached DXBC shaders
+[   0.177][d][vo/gpu-next] cache_save_obj: key(840aef60297f1b27), size(2505)
+[   0.177][d][vo/gpu-next/libplacebo] LUT invalidated, regenerating..
+[   0.177][d][vo/gpu-next/libplacebo] Spent 0.001 ms generating shader LUT
+[   0.178][d][vo/gpu-next] cache_load_obj: key(41a2e006), size(16384), load time(0.123 ms)
+[   0.178][d][vo/gpu-next/libplacebo] Re-using cached LUT (0x41a2e006) with size 16384
+[   0.178][d][vo/gpu-next] cache_save_obj: key(41a2e006), size(16384)
+[   0.178][v][vo/gpu-next/libplacebo] Dithering to 8 bit depth
+[   0.178][d][vo/gpu-next/libplacebo] vertex shader source:
+[   0.178][d][vo/gpu-next/libplacebo] [  1] #version 450
+[   0.178][d][vo/gpu-next/libplacebo] [  2] #extension GL_ARB_uniform_buffer_object : enable
+[   0.178][d][vo/gpu-next/libplacebo] [  3] #extension GL_ARB_texture_gather : enable
+[   0.178][d][vo/gpu-next/libplacebo] [  4] layout(binding=0) uniform  sampler2D _c002;
+[   0.178][d][vo/gpu-next/libplacebo] [  5] layout(binding=1) uniform  sampler2D _2002;
+[   0.178][d][vo/gpu-next/libplacebo] [  6] layout(binding=2) uniform  sampler2D _2006;
+[   0.178][d][vo/gpu-next/libplacebo] [  7] layout(binding=3) uniform  sampler2D _4009;
+[   0.178][d][vo/gpu-next/libplacebo] [  8] layout(std140, binding=4) uniform _400f {
+[   0.178][d][vo/gpu-next/libplacebo] [  9]     layout(offset=0) vec2 _2004;
+[   0.178][d][vo/gpu-next/libplacebo] [ 10]     layout(offset=16) mat3 _4006;
+[   0.178][d][vo/gpu-next/libplacebo] [ 11]     layout(offset=64) vec3 _4007;
+[   0.178][d][vo/gpu-next/libplacebo] [ 12] };
+[   0.178][d][vo/gpu-next/libplacebo] [ 13] layout(location=0) in vec2 _4010;
+[   0.178][d][vo/gpu-next/libplacebo] [ 14] layout(location=0) out vec2 _c003;
+[   0.178][d][vo/gpu-next/libplacebo] [ 15] layout(location=1) in vec2 _4011;
+[   0.178][d][vo/gpu-next/libplacebo] [ 16] layout(location=1) out vec2 _2003;
+[   0.178][d][vo/gpu-next/libplacebo] [ 17] layout(location=2) in vec2 _4012;
+[   0.178][d][vo/gpu-next/libplacebo] [ 18] void main() {
+[   0.178][d][vo/gpu-next/libplacebo] [ 19] _c003 = _4010;
+[   0.178][d][vo/gpu-next/libplacebo] [ 20] _2003 = _4011;
+[   0.178][d][vo/gpu-next/libplacebo] [ 21] vec2 va_pos = _4012; 
+[   0.178][d][vo/gpu-next/libplacebo] [ 22] gl_Position = vec4(va_pos, 0.0, 1.0); 
+[   0.178][d][vo/gpu-next/libplacebo] [ 23] }
+[   0.178][d][vo/gpu-next/libplacebo] fragment shader source:
+[   0.178][d][vo/gpu-next/libplacebo] [  1] #version 450
+[   0.178][d][vo/gpu-next/libplacebo] [  2] #extension GL_ARB_uniform_buffer_object : enable
+[   0.178][d][vo/gpu-next/libplacebo] [  3] #extension GL_ARB_texture_gather : enable
+[   0.178][d][vo/gpu-next/libplacebo] [  4] layout(binding=0) uniform  sampler2D _c002;
+[   0.178][d][vo/gpu-next/libplacebo] [  5] layout(binding=1) uniform  sampler2D _2002;
+[   0.178][d][vo/gpu-next/libplacebo] [  6] layout(binding=2) uniform  sampler2D _2006;
+[   0.178][d][vo/gpu-next/libplacebo] [  7] layout(binding=3) uniform  sampler2D _4009;
+[   0.178][d][vo/gpu-next/libplacebo] [  8] layout(std140, binding=4) uniform _400f {
+[   0.178][d][vo/gpu-next/libplacebo] [  9]     layout(offset=0) vec2 _2004;
+[   0.178][d][vo/gpu-next/libplacebo] [ 10]     layout(offset=16) mat3 _4006;
+[   0.178][d][vo/gpu-next/libplacebo] [ 11]     layout(offset=64) vec3 _4007;
+[   0.178][d][vo/gpu-next/libplacebo] [ 12] };
+[   0.178][d][vo/gpu-next/libplacebo] [ 13] layout(location=0) in vec2 _c003;
+[   0.178][d][vo/gpu-next/libplacebo] [ 14] layout(location=1) in vec2 _2003;
+[   0.178][d][vo/gpu-next/libplacebo] [ 15] layout(location=0) out vec4 out_color;
+[   0.178][d][vo/gpu-next/libplacebo] [ 16] 
+[   0.178][d][vo/gpu-next/libplacebo] [ 17] const float _4002 = float(0.501960813999176); 
+[   0.178][d][vo/gpu-next/libplacebo] [ 18] const float _4003 = float(0.062745101749897); 
+[   0.178][d][vo/gpu-next/libplacebo] [ 19] const float _c004 = float(1); 
+[   0.178][d][vo/gpu-next/libplacebo] [ 20] vec4 _c001() {
+[   0.178][d][vo/gpu-next/libplacebo] [ 21] // pl_shader_sample_direct                                  
+[   0.178][d][vo/gpu-next/libplacebo] [ 22] vec4 color = vec4(_c004) * vec4(textureLod(_c002, _c003, 0.0));   
+[   0.178][d][vo/gpu-next/libplacebo] [ 23] return color;
+[   0.178][d][vo/gpu-next/libplacebo] [ 24] }
+[   0.178][d][vo/gpu-next/libplacebo] [ 25] 
+[   0.178][d][vo/gpu-next/libplacebo] [ 26] const float _4004 = float(1); 
+[   0.178][d][vo/gpu-next/libplacebo] [ 27] const float _2008 = float(0.25); 
+[   0.178][d][vo/gpu-next/libplacebo] [ 28] const float _2009 = float(0.5); 
+[   0.178][d][vo/gpu-next/libplacebo] [ 29] #define _2007(x) (_2009 * (x) + _2008) 
+[   0.178][d][vo/gpu-next/libplacebo] [ 30] const float _200b = float(0.001953125); 
+[   0.178][d][vo/gpu-next/libplacebo] [ 31] const float _200c = float(0.99609375); 
+[   0.178][d][vo/gpu-next/libplacebo] [ 32] #define _200a(x) (_200c * (x) + _200b) 
+[   0.178][d][vo/gpu-next/libplacebo] [ 33] #define _2005(pos) (textureLod(_2006, vec2(\
+[   0.178][d][vo/gpu-next/libplacebo] [ 34]     _2007(vec2(pos).x)\
+[   0.178][d][vo/gpu-next/libplacebo] [ 35]    ,_200a(vec2(pos).y)\
+[   0.178][d][vo/gpu-next/libplacebo] [ 36]   ), 0.0).xyzw)
+[   0.178][d][vo/gpu-next/libplacebo] [ 37] const uint _200d = uint(6); 
+[   0.178][d][vo/gpu-next/libplacebo] [ 38] const float _200e = float(0); 
+[   0.178][d][vo/gpu-next/libplacebo] [ 39] const float _200f = float(1); 
+[   0.178][d][vo/gpu-next/libplacebo] [ 40] vec4 _2001() {
+[   0.178][d][vo/gpu-next/libplacebo] [ 41] /* pl_shader_sample_ortho */
+[   0.178][d][vo/gpu-next/libplacebo] [ 42] vec4 color = vec4(0.0, 0.0, 0.0, 1.0);
+[   0.178][d][vo/gpu-next/libplacebo] [ 43] {
+[   0.178][d][vo/gpu-next/libplacebo] [ 44] vec2 pos = /*pos*/_2003, pt = /*pt*/_2004;
+[   0.178][d][vo/gpu-next/libplacebo] [ 45] vec2 size = vec2(textureSize(/*src_tex*/_2002, 0));
+[   0.178][d][vo/gpu-next/libplacebo] [ 46] vec2 dir = vec2(float(1), float(0));
+[   0.178][d][vo/gpu-next/libplacebo] [ 47] pt *= dir;
+[   0.178][d][vo/gpu-next/libplacebo] [ 48] vec2 fcoord2 = fract(pos * size - vec2(0.5));
+[   0.178][d][vo/gpu-next/libplacebo] [ 49] float fcoord = dot(fcoord2, dir);
+[   0.178][d][vo/gpu-next/libplacebo] [ 50] vec2 base = pos - fcoord * pt - pt * vec2(float(2));
+[   0.178][d][vo/gpu-next/libplacebo] [ 51] vec4 ws;
+[   0.178][d][vo/gpu-next/libplacebo] [ 52] float off;
+[   0.178][d][vo/gpu-next/libplacebo] [ 53] vec2 c, ca = vec2(0.0);
+[   0.178][d][vo/gpu-next/libplacebo] [ 54] #pragma unroll 4
+[   0.178][d][vo/gpu-next/libplacebo] [ 55] for (uint n = 0u; n < /*n*/_200d; n += uint(1)) {
+[   0.178][d][vo/gpu-next/libplacebo] [ 56]     if (n % 4u == 0u)
+[   0.178][d][vo/gpu-next/libplacebo] [ 57]         ws = /*lut*/_2005(vec2(float(n / 4u) / float(1), fcoord));
+[   0.178][d][vo/gpu-next/libplacebo] [ 58]     off = float(n);
+[   0.178][d][vo/gpu-next/libplacebo] [ 59]     c = textureLod(/*src_tex*/_2002, base + pt * off, 0.0).rg;
+[   0.178][d][vo/gpu-next/libplacebo] [ 60]     ca += ws[n % 4u] * c;
+[   0.178][d][vo/gpu-next/libplacebo] [ 61] }
+[   0.178][d][vo/gpu-next/libplacebo] [ 62] color.rg = /*scale*/_200f * ca;
+[   0.178][d][vo/gpu-next/libplacebo] [ 63] }
+[   0.178][d][vo/gpu-next/libplacebo] [ 64] return color;
+[   0.178][d][vo/gpu-next/libplacebo] [ 65] }
+[   0.178][d][vo/gpu-next/libplacebo] [ 66] 
+[   0.178][d][vo/gpu-next/libplacebo] [ 67] const float _4005 = float(1); 
+[   0.178][d][vo/gpu-next/libplacebo] [ 68] #define _4008(pos) (texelFetch(_4009, ivec2(pos), 0).x)
+[   0.178][d][vo/gpu-next/libplacebo] [ 69] const float _400a = float(64); 
+[   0.178][d][vo/gpu-next/libplacebo] [ 70] const float _400b = float(64); 
+[   0.178][d][vo/gpu-next/libplacebo] [ 71] const float _400c = float(1); 
+[   0.178][d][vo/gpu-next/libplacebo] [ 72] vec4 _4001() {
+[   0.178][d][vo/gpu-next/libplacebo] [ 73] vec4 color = vec4(_4003, vec2(_4002), 1.0);   
+[   0.178][d][vo/gpu-next/libplacebo] [ 74] // pass_read_image                        
+[   0.178][d][vo/gpu-next/libplacebo] [ 75] {                                         
+[   0.178][d][vo/gpu-next/libplacebo] [ 76] vec4 tmp;                                 
+[   0.178][d][vo/gpu-next/libplacebo] [ 77] tmp = vec4(_4004) * _c001(); 
+[   0.178][d][vo/gpu-next/libplacebo] [ 78] color[0] = tmp[0];
+[   0.178][d][vo/gpu-next/libplacebo] [ 79] tmp = vec4(_4005) * _2001(); 
+[   0.178][d][vo/gpu-next/libplacebo] [ 80] color[1] = tmp[0];
+[   0.178][d][vo/gpu-next/libplacebo] [ 81] color[2] = tmp[1];
+[   0.178][d][vo/gpu-next/libplacebo] [ 82] }
+[   0.178][d][vo/gpu-next/libplacebo] [ 83] // pl_shader_decode_color 
+[   0.178][d][vo/gpu-next/libplacebo] [ 84] { 
+[   0.178][d][vo/gpu-next/libplacebo] [ 85] color.rgb = _4006 * color.rgb + _4007; 
+[   0.178][d][vo/gpu-next/libplacebo] [ 86] }
+[   0.178][d][vo/gpu-next/libplacebo] [ 87] // pl_shader_encode_color 
+[   0.178][d][vo/gpu-next/libplacebo] [ 88] { 
+[   0.178][d][vo/gpu-next/libplacebo] [ 89] }
+[   0.178][d][vo/gpu-next/libplacebo] [ 90] // pl_shader_dither 
+[   0.178][d][vo/gpu-next/libplacebo] [ 91] {                    
+[   0.178][d][vo/gpu-next/libplacebo] [ 92] float bias;          
+[   0.178][d][vo/gpu-next/libplacebo] [ 93] vec2 pos = fract(gl_FragCoord.xy * 1.0/_400a); 
+[   0.178][d][vo/gpu-next/libplacebo] [ 94] bias = _4008(ivec2(pos * _400b));
+[   0.178][d][vo/gpu-next/libplacebo] [ 95] const float scale = 255.0; 
+[   0.178][d][vo/gpu-next/libplacebo] [ 96] color = scale * color + vec4(bias);   
+[   0.178][d][vo/gpu-next/libplacebo] [ 97] color = floor(color) * (1.0 / scale); 
+[   0.178][d][vo/gpu-next/libplacebo] [ 98] } 
+[   0.178][d][vo/gpu-next/libplacebo] [ 99] color.rgba *= vec4(1.0 / _400c); 
+[   0.178][d][vo/gpu-next/libplacebo] [100] vec4 _400d = color;                 
+[   0.178][d][vo/gpu-next/libplacebo] [101] color = vec4(0.0, 0.0, 0.0, 1.0); 
+[   0.178][d][vo/gpu-next/libplacebo] [102] color[0] = _400d[0]; 
+[   0.178][d][vo/gpu-next/libplacebo] [103] color[1] = _400d[1]; 
+[   0.178][d][vo/gpu-next/libplacebo] [104] color[2] = _400d[2]; 
+[   0.178][d][vo/gpu-next/libplacebo] [105] color[3] = _400d[3]; 
+[   0.178][d][vo/gpu-next/libplacebo] [106] return color;
+[   0.178][d][vo/gpu-next/libplacebo] [107] }
+[   0.178][d][vo/gpu-next/libplacebo] [108] 
+[   0.178][d][vo/gpu-next/libplacebo] [109] void main() {
+[   0.178][d][vo/gpu-next/libplacebo] [110] out_color = _4001();
+[   0.178][d][vo/gpu-next/libplacebo] [111] }
+[   0.178][d][vo/gpu-next] cache_load_obj: key(6bfab5c65593e348), size(3529), load time(0.103 ms)
+[   0.178][d][vo/gpu-next/libplacebo] Using cached DXBC shaders
+[   0.178][d][vo/gpu-next] cache_save_obj: key(6bfab5c65593e348), size(3529)
+[   0.178][d][vo/gpu-next/libplacebo] vertex shader source:
+[   0.178][d][vo/gpu-next/libplacebo] [  1] #version 450
+[   0.178][d][vo/gpu-next/libplacebo] [  2] #extension GL_ARB_uniform_buffer_object : enable
+[   0.178][d][vo/gpu-next/libplacebo] [  3] #extension GL_ARB_texture_gather : enable
+[   0.178][d][vo/gpu-next/libplacebo] [  4] layout(binding=0) uniform  sampler2D _2;
+[   0.178][d][vo/gpu-next/libplacebo] [  5] layout(std140, binding=1) uniform _d {
+[   0.178][d][vo/gpu-next/libplacebo] [  6]     layout(offset=0) mat3 _5;
+[   0.178][d][vo/gpu-next/libplacebo] [  7]     layout(offset=48) mat3 _6;
+[   0.178][d][vo/gpu-next/libplacebo] [  8] };
+[   0.178][d][vo/gpu-next/libplacebo] [  9] layout(location=0) in vec2 _e;
+[   0.178][d][vo/gpu-next/libplacebo] [ 10] layout(location=1) in vec2 _f;
+[   0.178][d][vo/gpu-next/libplacebo] [ 11] layout(location=1) out vec2 _b;
+[   0.178][d][vo/gpu-next/libplacebo] [ 12] layout(location=2) in vec4 _10;
+[   0.178][d][vo/gpu-next/libplacebo] [ 13] layout(location=2) out vec4 _c;
+[   0.178][d][vo/gpu-next/libplacebo] [ 14] void main() {
+[   0.178][d][vo/gpu-next/libplacebo] [ 15] vec2 va_pos = _e; 
+[   0.178][d][vo/gpu-next/libplacebo] [ 16] gl_Position = vec4(va_pos, 0.0, 1.0); 
+[   0.178][d][vo/gpu-next/libplacebo] [ 17] _b = _f;
+[   0.178][d][vo/gpu-next/libplacebo] [ 18] _c = _10;
+[   0.178][d][vo/gpu-next/libplacebo] [ 19] }
+[   0.178][d][vo/gpu-next/libplacebo] fragment shader source:
+[   0.178][d][vo/gpu-next/libplacebo] [  1] #version 450
+[   0.178][d][vo/gpu-next/libplacebo] [  2] #extension GL_ARB_uniform_buffer_object : enable
+[   0.178][d][vo/gpu-next/libplacebo] [  3] #extension GL_ARB_texture_gather : enable
+[   0.178][d][vo/gpu-next/libplacebo] [  4] layout(binding=0) uniform  sampler2D _2;
+[   0.178][d][vo/gpu-next/libplacebo] [  5] layout(std140, binding=1) uniform _d {
+[   0.178][d][vo/gpu-next/libplacebo] [  6]     layout(offset=0) mat3 _5;
+[   0.178][d][vo/gpu-next/libplacebo] [  7]     layout(offset=48) mat3 _6;
+[   0.178][d][vo/gpu-next/libplacebo] [  8] };
+[   0.178][d][vo/gpu-next/libplacebo] [  9] layout(location=1) in vec2 _b;
+[   0.178][d][vo/gpu-next/libplacebo] [ 10] layout(location=2) in vec4 _c;
+[   0.179][d][vo/gpu-next/libplacebo] [ 11] layout(location=0) out vec4 out_color;
+[   0.179][d][vo/gpu-next/libplacebo] [ 12] #define pos _a
+[   0.179][d][vo/gpu-next/libplacebo] [ 13] #define coord _b
+[   0.179][d][vo/gpu-next/libplacebo] [ 14] #define osd_color _c
+[   0.179][d][vo/gpu-next/libplacebo] [ 15] 
+[   0.179][d][vo/gpu-next/libplacebo] [ 16] const float _3 = float(0.0009999999310821295); 
+[   0.179][d][vo/gpu-next/libplacebo] [ 17] const float _4 = float(0.9990000128746033); 
+[   0.179][d][vo/gpu-next/libplacebo] [ 18] const float _7 = float(0.0595848374068737); 
+[   0.179][d][vo/gpu-next/libplacebo] [ 19] const float _8 = float(1.149015188217163); 
+[   0.179][d][vo/gpu-next/libplacebo] [ 20] vec4 _1() {
+[   0.179][d][vo/gpu-next/libplacebo] [ 21] // overlay 
+[   0.179][d][vo/gpu-next/libplacebo] [ 22] vec4 color = osd_color; 
+[   0.179][d][vo/gpu-next/libplacebo] [ 23] // pl_shader_decode_color 
+[   0.179][d][vo/gpu-next/libplacebo] [ 24] { 
+[   0.179][d][vo/gpu-next/libplacebo] [ 25] }
+[   0.179][d][vo/gpu-next/libplacebo] [ 26] // pl_shader_color_map 
+[   0.179][d][vo/gpu-next/libplacebo] [ 27] {                      
+[   0.179][d][vo/gpu-next/libplacebo] [ 28] // pl_shader_linearize           
+[   0.179][d][vo/gpu-next/libplacebo] [ 29] color.rgb = max(color.rgb, 0.0); 
+[   0.179][d][vo/gpu-next/libplacebo] [ 30] color.rgb = mix(color.rgb * vec3(1.0/12.92),               
+[   0.179][d][vo/gpu-next/libplacebo] [ 31]                 pow((color.rgb + vec3(0.055))/vec3(1.055), 
+[   0.179][d][vo/gpu-next/libplacebo] [ 32]                     vec3(2.4)),                            
+[   0.179][d][vo/gpu-next/libplacebo] [ 33]                 lessThan(vec3(0.04045), color.rgb));       
+[   0.179][d][vo/gpu-next/libplacebo] [ 34] color.rgb = _4 * color.rgb + vec3(_3); 
+[   0.179][d][vo/gpu-next/libplacebo] [ 35] // pl_shader_delinearize 
+[   0.179][d][vo/gpu-next/libplacebo] [ 36] color.rgb = max(color.rgb, 0.0); 
+[   0.179][d][vo/gpu-next/libplacebo] [ 37] color.rgb = pow(_8 * color.rgb, vec3(1.0/2.4)) - vec3(_7); 
+[   0.179][d][vo/gpu-next/libplacebo] [ 38] }
+[   0.179][d][vo/gpu-next/libplacebo] [ 39] // pl_shader_encode_color 
+[   0.179][d][vo/gpu-next/libplacebo] [ 40] { 
+[   0.179][d][vo/gpu-next/libplacebo] [ 41] color.rgb *= vec3(color.a); 
+[   0.179][d][vo/gpu-next/libplacebo] [ 42] }
+[   0.179][d][vo/gpu-next/libplacebo] [ 43] color.rgba *= textureLod(_2, coord, 0.0).r; 
+[   0.179][d][vo/gpu-next/libplacebo] [ 44] vec4 _9 = color;                 
+[   0.179][d][vo/gpu-next/libplacebo] [ 45] color = vec4(0.0, 0.0, 0.0, 1.0); 
+[   0.179][d][vo/gpu-next/libplacebo] [ 46] color[0] = _9[0]; 
+[   0.179][d][vo/gpu-next/libplacebo] [ 47] color[1] = _9[1]; 
+[   0.179][d][vo/gpu-next/libplacebo] [ 48] color[2] = _9[2]; 
+[   0.179][d][vo/gpu-next/libplacebo] [ 49] color[3] = _9[3]; 
+[   0.179][d][vo/gpu-next/libplacebo] [ 50] color.a = _9.a; 
+[   0.179][d][vo/gpu-next/libplacebo] [ 51] return color;
+[   0.179][d][vo/gpu-next/libplacebo] [ 52] }
+[   0.179][d][vo/gpu-next/libplacebo] [ 53] 
+[   0.179][d][vo/gpu-next/libplacebo] [ 54] void main() {
+[   0.179][d][vo/gpu-next/libplacebo] [ 55] out_color = _1();
+[   0.179][d][vo/gpu-next/libplacebo] [ 56] }
+[   0.179][d][vo/gpu-next] cache_load_obj: key(a9b082434f41ad9c), size(2077), load time(0.128 ms)
+[   0.179][d][vo/gpu-next/libplacebo] Using cached DXBC shaders
+[   0.179][d][vo/gpu-next] cache_save_obj: key(a9b082434f41ad9c), size(2077)
+[   0.183][v][cplayer] first video frame after restart shown
+[   0.183][d][cplayer] starting video playback
+[   0.183][v][cplayer] playback restart complete @ 3.000000, audio=eof, video=playing (paused)
+[   0.185][v][source_markers] 只读启动：已 notify「只读模式：按 F10 进入标记模式」（在已载入提示之后，停 5 s）
+[   0.185][d][global] config path: 'fonts' -/-> 'C:/Users/Frisk/Documents/Source_Marker_United/source-marker-united-1.2.0-alpha-r60/mpv-player/portable_config/fonts'
+[   0.185][d][osd/libass] ASS library version: 0x1704000 (runtime 0x1704000)
+[   0.185][v][osd/libass] libass API version: 0x1704000
+[   0.185][v][osd/libass] libass source: meson, commit: cbb743215bad0fe202477e569fe8005545258ccd
+[   0.185][v][osd/libass] Shaper: FriBidi 1.0.16 (SIMPLE) HarfBuzz-ng 12.2.0 (COMPLEX)
+[   0.185][d][global] config path: 'subfont.ttf' -/-> 'C:/Users/Frisk/Documents/Source_Marker_United/source-marker-united-1.2.0-alpha-r60/mpv-player/portable_config/subfont.ttf'
+[   0.185][d][global] config path: 'fonts.conf' -/-> 'C:/Users/Frisk/Documents/Source_Marker_United/source-marker-united-1.2.0-alpha-r60/mpv-player/portable_config/fonts.conf'
+[   0.185][v][osd/libass] Setting up fonts...
+[   0.186][v][osd/libass] Using font provider directwrite (with GDI)
+[   0.186][v][osd/libass] Done.
+[   0.186][d][cplayer] Run command: disable-section, flags=64, args=[name="sm_bar_prev_marker"]
+[   0.186][d][cplayer] Run command: disable-section, flags=64, args=[name="sm_bar_back1"]
+[   0.186][d][cplayer] Run command: disable-section, flags=64, args=[name="sm_bar_fwd1"]
+[   0.186][d][cplayer] Run command: disable-section, flags=64, args=[name="sm_bar_play"]
+[   0.186][d][cplayer] Run command: disable-section, flags=64, args=[name="sm_bar_next_marker"]
+[   0.186][d][cplayer] Run command: disable-section, flags=64, args=[name="sm_bar_shot"]
+[   0.187][d][cplayer] Run command: define-section, flags=64, args=[name="sm_bar_prev_marker", contents="mbtn_left script-binding source_markers/bar-prev-marker", flags="force"]
+[   0.187][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_bar_prev_marker", flags=""]
+[   0.187][d][cplayer] Run command: define-section, flags=64, args=[name="sm_bar_next_marker", contents="mbtn_left script-binding source_markers/bar-next-marker", flags="force"]
+[   0.187][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_bar_next_marker", flags=""]
+[   0.187][d][cplayer] Run command: define-section, flags=64, args=[name="sm_bar_back1", contents="mbtn_left script-binding source_markers/bar-back1", flags="force"]
+[   0.187][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_bar_back1", flags=""]
+[   0.187][d][cplayer] Run command: define-section, flags=64, args=[name="sm_bar_play", contents="mbtn_left script-binding source_markers/bar-play", flags="force"]
+[   0.187][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_bar_play", flags=""]
+[   0.187][d][cplayer] Run command: define-section, flags=64, args=[name="sm_bar_fwd1", contents="mbtn_left script-binding source_markers/bar-fwd1", flags="force"]
+[   0.187][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_bar_fwd1", flags=""]
+[   0.187][d][cplayer] Run command: define-section, flags=64, args=[name="sm_bar_shot", contents="mbtn_left script-binding source_markers/bar-shot", flags="force"]
+[   0.187][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_bar_shot", flags=""]
+[   0.187][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_tl_click", flags=""]
+[   0.187][v][source_markers] 时间轴：范围 0.000~30.000 ｜ 画布 x 112..1167 ｜ 行数 56 ｜ 大刻度 5.0000s×5段 ｜ 标签on 首标=00:00 ｜ 入=无 出=无 ｜ 播放头=3.000 吸帧=关 帧宽=1.2px 头x=218 ｜ 几何 tc=557,18 标签行=578 基线=621 概览=625 概览x=112,1167 码宽=108/108 概览k=1.2430 概览p=1.2430 环心距min=22
+[   0.188][v][SystemMediaTransportControls] format error: %s: 0x%x - %ls
+[   0.188][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_tl_click", flags=""]
+[   0.188][v][source_markers] 时间轴：范围 0.000~30.000 ｜ 画布 x 112..1167 ｜ 行数 56 ｜ 大刻度 5.0000s×5段 ｜ 标签on 首标=00:00 ｜ 入=无 出=无 ｜ 播放头=3.000 吸帧=关 帧宽=1.2px 头x=218 ｜ 几何 tc=549,18 标签行=570 基线=613 概览=617 概览x=112,1167 码宽=108/108 概览k=1.0592 概览p=1.0592 环心距min=39
+[   0.189][v][SystemMediaTransportControls] format error: %s: 0x%x - %ls
+[   0.234][v][osd/libass] Glyph 0x53EA not found, selecting one more font for (sans-serif, 400, 0)
+[   0.235][v][osd/libass] fontselect: (sans-serif, 400, 0) -> MicrosoftYaHeiUI, 1, MicrosoftYaHeiUI
+[   0.240][v][osd/libass] fontselect: (sans-serif, 400, 0) -> ArialMT, 0, ArialMT
+[   0.241][v][osd/libass] fontselect: (sans-serif, 700, 0) -> Arial-BoldMT, 0, Arial-BoldMT
+[   0.242][d][osd] Spent 7.646 ms in osd_render (slow!)
+[   0.242][d][vo/gpu-next/libplacebo] (Re)creating 498x107x0 texture with format r8: unknown
+[   0.242][d][vo/gpu-next/libplacebo] (Re)creating 2006x234x0 texture with format r8: unknown
+[   0.242][d][vo/gpu-next/libplacebo] (Re)creating 1280x720x0 texture with format rgba16hf: subprojects/libplacebo/src/renderer.c:3844
+[   0.243][d][vo/gpu-next/libplacebo] vertex shader source:
+[   0.243][d][vo/gpu-next/libplacebo] [  1] #version 450
+[   0.243][d][vo/gpu-next/libplacebo] [  2] #extension GL_ARB_uniform_buffer_object : enable
+[   0.243][d][vo/gpu-next/libplacebo] [  3] #extension GL_ARB_texture_gather : enable
+[   0.243][d][vo/gpu-next/libplacebo] [  4] layout(binding=0) uniform  sampler2D _c002;
+[   0.243][d][vo/gpu-next/libplacebo] [  5] layout(binding=1) uniform  sampler2D _2002;
+[   0.243][d][vo/gpu-next/libplacebo] [  6] layout(binding=2) uniform  sampler2D _2006;
+[   0.243][d][vo/gpu-next/libplacebo] [  7] layout(std140, binding=3) uniform _4009 {
+[   0.243][d][vo/gpu-next/libplacebo] [  8]     layout(offset=0) vec2 _2004;
+[   0.243][d][vo/gpu-next/libplacebo] [  9]     layout(offset=16) mat3 _4006;
+[   0.243][d][vo/gpu-next/libplacebo] [ 10]     layout(offset=64) vec3 _4007;
+[   0.243][d][vo/gpu-next/libplacebo] [ 11] };
+[   0.243][d][vo/gpu-next/libplacebo] [ 12] layout(location=0) in vec2 _400a;
+[   0.243][d][vo/gpu-next/libplacebo] [ 13] layout(location=0) out vec2 _c003;
+[   0.243][d][vo/gpu-next/libplacebo] [ 14] layout(location=1) in vec2 _400b;
+[   0.243][d][vo/gpu-next/libplacebo] [ 15] layout(location=1) out vec2 _2003;
+[   0.243][d][vo/gpu-next/libplacebo] [ 16] layout(location=2) in vec2 _400c;
+[   0.243][d][vo/gpu-next/libplacebo] [ 17] void main() {
+[   0.243][d][vo/gpu-next/libplacebo] [ 18] _c003 = _400a;
+[   0.243][d][vo/gpu-next/libplacebo] [ 19] _2003 = _400b;
+[   0.243][d][vo/gpu-next/libplacebo] [ 20] vec2 va_pos = _400c; 
+[   0.243][d][vo/gpu-next/libplacebo] [ 21] gl_Position = vec4(va_pos, 0.0, 1.0); 
+[   0.243][d][vo/gpu-next/libplacebo] [ 22] }
+[   0.243][d][vo/gpu-next/libplacebo] fragment shader source:
+[   0.243][d][vo/gpu-next/libplacebo] [  1] #version 450
+[   0.243][d][vo/gpu-next/libplacebo] [  2] #extension GL_ARB_uniform_buffer_object : enable
+[   0.243][d][vo/gpu-next/libplacebo] [  3] #extension GL_ARB_texture_gather : enable
+[   0.243][d][vo/gpu-next/libplacebo] [  4] layout(binding=0) uniform  sampler2D _c002;
+[   0.243][d][vo/gpu-next/libplacebo] [  5] layout(binding=1) uniform  sampler2D _2002;
+[   0.243][d][vo/gpu-next/libplacebo] [  6] layout(binding=2) uniform  sampler2D _2006;
+[   0.243][d][vo/gpu-next/libplacebo] [  7] layout(std140, binding=3) uniform _4009 {
+[   0.243][d][vo/gpu-next/libplacebo] [  8]     layout(offset=0) vec2 _2004;
+[   0.243][d][vo/gpu-next/libplacebo] [  9]     layout(offset=16) mat3 _4006;
+[   0.243][d][vo/gpu-next/libplacebo] [ 10]     layout(offset=64) vec3 _4007;
+[   0.243][d][vo/gpu-next/libplacebo] [ 11] };
+[   0.243][d][vo/gpu-next/libplacebo] [ 12] layout(location=0) in vec2 _c003;
+[   0.243][d][vo/gpu-next/libplacebo] [ 13] layout(location=1) in vec2 _2003;
+[   0.243][d][vo/gpu-next/libplacebo] [ 14] layout(location=0) out vec4 out_color;
+[   0.243][d][vo/gpu-next/libplacebo] [ 15] 
+[   0.243][d][vo/gpu-next/libplacebo] [ 16] const float _4002 = float(0.501960813999176); 
+[   0.243][d][vo/gpu-next/libplacebo] [ 17] const float _4003 = float(0.062745101749897); 
+[   0.243][d][vo/gpu-next/libplacebo] [ 18] const float _c004 = float(1); 
+[   0.243][d][vo/gpu-next/libplacebo] [ 19] vec4 _c001() {
+[   0.243][d][vo/gpu-next/libplacebo] [ 20] // pl_shader_sample_direct                                  
+[   0.243][d][vo/gpu-next/libplacebo] [ 21] vec4 color = vec4(_c004) * vec4(textureLod(_c002, _c003, 0.0));   
+[   0.243][d][vo/gpu-next/libplacebo] [ 22] return color;
+[   0.243][d][vo/gpu-next/libplacebo] [ 23] }
+[   0.243][d][vo/gpu-next/libplacebo] [ 24] 
+[   0.243][d][vo/gpu-next/libplacebo] [ 25] const float _4004 = float(1); 
+[   0.243][d][vo/gpu-next/libplacebo] [ 26] const float _2008 = float(0.25); 
+[   0.243][d][vo/gpu-next/libplacebo] [ 27] const float _2009 = float(0.5); 
+[   0.243][d][vo/gpu-next/libplacebo] [ 28] #define _2007(x) (_2009 * (x) + _2008) 
+[   0.243][d][vo/gpu-next/libplacebo] [ 29] const float _200b = float(0.001953125); 
+[   0.243][d][vo/gpu-next/libplacebo] [ 30] const float _200c = float(0.99609375); 
+[   0.243][d][vo/gpu-next/libplacebo] [ 31] #define _200a(x) (_200c * (x) + _200b) 
+[   0.243][d][vo/gpu-next/libplacebo] [ 32] #define _2005(pos) (textureLod(_2006, vec2(\
+[   0.243][d][vo/gpu-next/libplacebo] [ 33]     _2007(vec2(pos).x)\
+[   0.243][d][vo/gpu-next/libplacebo] [ 34]    ,_200a(vec2(pos).y)\
+[   0.243][d][vo/gpu-next/libplacebo] [ 35]   ), 0.0).xyzw)
+[   0.243][d][vo/gpu-next/libplacebo] [ 36] const uint _200d = uint(6); 
+[   0.243][d][vo/gpu-next/libplacebo] [ 37] const float _200e = float(0); 
+[   0.243][d][vo/gpu-next/libplacebo] [ 38] const float _200f = float(1); 
+[   0.243][d][vo/gpu-next/libplacebo] [ 39] vec4 _2001() {
+[   0.243][d][vo/gpu-next/libplacebo] [ 40] /* pl_shader_sample_ortho */
+[   0.243][d][vo/gpu-next/libplacebo] [ 41] vec4 color = vec4(0.0, 0.0, 0.0, 1.0);
+[   0.243][d][vo/gpu-next/libplacebo] [ 42] {
+[   0.243][d][vo/gpu-next/libplacebo] [ 43] vec2 pos = /*pos*/_2003, pt = /*pt*/_2004;
+[   0.243][d][vo/gpu-next/libplacebo] [ 44] vec2 size = vec2(textureSize(/*src_tex*/_2002, 0));
+[   0.243][d][vo/gpu-next/libplacebo] [ 45] vec2 dir = vec2(float(1), float(0));
+[   0.243][d][vo/gpu-next/libplacebo] [ 46] pt *= dir;
+[   0.243][d][vo/gpu-next/libplacebo] [ 47] vec2 fcoord2 = fract(pos * size - vec2(0.5));
+[   0.243][d][vo/gpu-next/libplacebo] [ 48] float fcoord = dot(fcoord2, dir);
+[   0.243][d][vo/gpu-next/libplacebo] [ 49] vec2 base = pos - fcoord * pt - pt * vec2(float(2));
+[   0.243][d][vo/gpu-next/libplacebo] [ 50] vec4 ws;
+[   0.243][d][vo/gpu-next/libplacebo] [ 51] float off;
+[   0.243][d][vo/gpu-next/libplacebo] [ 52] vec2 c, ca = vec2(0.0);
+[   0.243][d][vo/gpu-next/libplacebo] [ 53] #pragma unroll 4
+[   0.243][d][vo/gpu-next/libplacebo] [ 54] for (uint n = 0u; n < /*n*/_200d; n += uint(1)) {
+[   0.243][d][vo/gpu-next/libplacebo] [ 55]     if (n % 4u == 0u)
+[   0.243][d][vo/gpu-next/libplacebo] [ 56]         ws = /*lut*/_2005(vec2(float(n / 4u) / float(1), fcoord));
+[   0.243][d][vo/gpu-next/libplacebo] [ 57]     off = float(n);
+[   0.243][d][vo/gpu-next/libplacebo] [ 58]     c = textureLod(/*src_tex*/_2002, base + pt * off, 0.0).rg;
+[   0.243][d][vo/gpu-next/libplacebo] [ 59]     ca += ws[n % 4u] * c;
+[   0.243][d][vo/gpu-next/libplacebo] [ 60] }
+[   0.243][d][vo/gpu-next/libplacebo] [ 61] color.rg = /*scale*/_200f * ca;
+[   0.243][d][vo/gpu-next/libplacebo] [ 62] }
+[   0.243][d][vo/gpu-next/libplacebo] [ 63] return color;
+[   0.243][d][vo/gpu-next/libplacebo] [ 64] }
+[   0.243][d][vo/gpu-next/libplacebo] [ 65] 
+[   0.243][d][vo/gpu-next/libplacebo] [ 66] const float _4005 = float(1); 
+[   0.243][d][vo/gpu-next/libplacebo] [ 67] vec4 _4001() {
+[   0.243][d][vo/gpu-next/libplacebo] [ 68] vec4 color = vec4(_4003, vec2(_4002), 1.0);   
+[   0.243][d][vo/gpu-next/libplacebo] [ 69] // pass_read_image                        
+[   0.243][d][vo/gpu-next/libplacebo] [ 70] {                                         
+[   0.243][d][vo/gpu-next/libplacebo] [ 71] vec4 tmp;                                 
+[   0.243][d][vo/gpu-next/libplacebo] [ 72] tmp = vec4(_4004) * _c001(); 
+[   0.243][d][vo/gpu-next/libplacebo] [ 73] color[0] = tmp[0];
+[   0.243][d][vo/gpu-next/libplacebo] [ 74] tmp = vec4(_4005) * _2001(); 
+[   0.243][d][vo/gpu-next/libplacebo] [ 75] color[1] = tmp[0];
+[   0.243][d][vo/gpu-next/libplacebo] [ 76] color[2] = tmp[1];
+[   0.243][d][vo/gpu-next/libplacebo] [ 77] }
+[   0.243][d][vo/gpu-next/libplacebo] [ 78] // pl_shader_decode_color 
+[   0.243][d][vo/gpu-next/libplacebo] [ 79] { 
+[   0.243][d][vo/gpu-next/libplacebo] [ 80] color.rgb = _4006 * color.rgb + _4007; 
+[   0.243][d][vo/gpu-next/libplacebo] [ 81] }
+[   0.243][d][vo/gpu-next/libplacebo] [ 82] return color;
+[   0.243][d][vo/gpu-next/libplacebo] [ 83] }
+[   0.243][d][vo/gpu-next/libplacebo] [ 84] 
+[   0.243][d][vo/gpu-next/libplacebo] [ 85] void main() {
+[   0.243][d][vo/gpu-next/libplacebo] [ 86] out_color = _4001();
+[   0.243][d][vo/gpu-next/libplacebo] [ 87] }
+[   0.243][d][vo/gpu-next] cache_load_obj: key(7be7f800b3c13d95), size(3097), load time(0.203 ms)
+[   0.243][d][vo/gpu-next/libplacebo] Using cached DXBC shaders
+[   0.243][d][vo/gpu-next] cache_save_obj: key(7be7f800b3c13d95), size(3097)
+[   0.243][d][vo/gpu-next/libplacebo] vertex shader source:
+[   0.243][d][vo/gpu-next/libplacebo] [  1] #version 450
+[   0.243][d][vo/gpu-next/libplacebo] [  2] #extension GL_ARB_uniform_buffer_object : enable
+[   0.243][d][vo/gpu-next/libplacebo] [  3] #extension GL_ARB_texture_gather : enable
+[   0.243][d][vo/gpu-next/libplacebo] [  4] layout(binding=0) uniform  sampler2D _2;
+[   0.243][d][vo/gpu-next/libplacebo] [  5] layout(binding=1) uniform  sampler2D _6;
+[   0.243][d][vo/gpu-next/libplacebo] [  6] layout(std140, binding=2) uniform _c {
+[   0.243][d][vo/gpu-next/libplacebo] [  7]     layout(offset=0) float _4;
+[   0.243][d][vo/gpu-next/libplacebo] [  8] };
+[   0.243][d][vo/gpu-next/libplacebo] [  9] layout(location=0) in vec2 _d;
+[   0.243][d][vo/gpu-next/libplacebo] [ 10] layout(location=0) out vec2 _3;
+[   0.243][d][vo/gpu-next/libplacebo] [ 11] layout(location=1) in vec2 _e;
+[   0.243][d][vo/gpu-next/libplacebo] [ 12] void main() {
+[   0.243][d][vo/gpu-next/libplacebo] [ 13] _3 = _d;
+[   0.243][d][vo/gpu-next/libplacebo] [ 14] vec2 va_pos = _e; 
+[   0.243][d][vo/gpu-next/libplacebo] [ 15] gl_Position = vec4(va_pos, 0.0, 1.0); 
+[   0.243][d][vo/gpu-next/libplacebo] [ 16] }
+[   0.243][d][vo/gpu-next/libplacebo] fragment shader source:
+[   0.243][d][vo/gpu-next/libplacebo] [  1] #version 450
+[   0.243][d][vo/gpu-next/libplacebo] [  2] #extension GL_ARB_uniform_buffer_object : enable
+[   0.243][d][vo/gpu-next/libplacebo] [  3] #extension GL_ARB_texture_gather : enable
+[   0.243][d][vo/gpu-next/libplacebo] [  4] layout(binding=0) uniform  sampler2D _2;
+[   0.243][d][vo/gpu-next/libplacebo] [  5] layout(binding=1) uniform  sampler2D _6;
+[   0.243][d][vo/gpu-next/libplacebo] [  6] layout(std140, binding=2) uniform _c {
+[   0.243][d][vo/gpu-next/libplacebo] [  7]     layout(offset=0) float _4;
+[   0.243][d][vo/gpu-next/libplacebo] [  8] };
+[   0.243][d][vo/gpu-next/libplacebo] [  9] layout(location=0) in vec2 _3;
+[   0.243][d][vo/gpu-next/libplacebo] [ 10] layout(location=0) out vec4 out_color;
+[   0.243][d][vo/gpu-next/libplacebo] [ 11] 
+[   0.243][d][vo/gpu-next/libplacebo] [ 12] #define _5(pos) (texelFetch(_6, ivec2(pos), 0).x)
+[   0.243][d][vo/gpu-next/libplacebo] [ 13] const float _7 = float(64); 
+[   0.243][d][vo/gpu-next/libplacebo] [ 14] const float _8 = float(64); 
+[   0.243][d][vo/gpu-next/libplacebo] [ 15] const float _9 = float(1); 
+[   0.243][d][vo/gpu-next/libplacebo] [ 16] vec4 _1() {
+[   0.243][d][vo/gpu-next/libplacebo] [ 17] vec4 color;                   
+[   0.243][d][vo/gpu-next/libplacebo] [ 18] // pl_render_image_mix        
+[   0.243][d][vo/gpu-next/libplacebo] [ 19] {                             
+[   0.243][d][vo/gpu-next/libplacebo] [ 20] vec4 mix_color = vec4(0.0);   
+[   0.243][d][vo/gpu-next/libplacebo] [ 21] color = textureLod(_2, _3, 0.0); 
+[   0.243][d][vo/gpu-next/libplacebo] [ 22] mix_color += vec4(_4) * color; 
+[   0.243][d][vo/gpu-next/libplacebo] [ 23] color = mix_color; 
+[   0.243][d][vo/gpu-next/libplacebo] [ 24] }                  
+[   0.243][d][vo/gpu-next/libplacebo] [ 25] // pl_shader_encode_color 
+[   0.243][d][vo/gpu-next/libplacebo] [ 26] { 
+[   0.243][d][vo/gpu-next/libplacebo] [ 27] }
+[   0.243][d][vo/gpu-next/libplacebo] [ 28] // pl_shader_dither 
+[   0.243][d][vo/gpu-next/libplacebo] [ 29] {                    
+[   0.243][d][vo/gpu-next/libplacebo] [ 30] float bias;          
+[   0.243][d][vo/gpu-next/libplacebo] [ 31] vec2 pos = fract(gl_FragCoord.xy * 1.0/_7); 
+[   0.243][d][vo/gpu-next/libplacebo] [ 32] bias = _5(ivec2(pos * _8));
+[   0.243][d][vo/gpu-next/libplacebo] [ 33] const float scale = 255.0; 
+[   0.243][d][vo/gpu-next/libplacebo] [ 34] color = scale * color + vec4(bias);   
+[   0.243][d][vo/gpu-next/libplacebo] [ 35] color = floor(color) * (1.0 / scale); 
+[   0.243][d][vo/gpu-next/libplacebo] [ 36] } 
+[   0.243][d][vo/gpu-next/libplacebo] [ 37] color.rgba *= vec4(1.0 / _9); 
+[   0.243][d][vo/gpu-next/libplacebo] [ 38] vec4 _a = color;                 
+[   0.243][d][vo/gpu-next/libplacebo] [ 39] color = vec4(0.0, 0.0, 0.0, 1.0); 
+[   0.243][d][vo/gpu-next/libplacebo] [ 40] color[0] = _a[0]; 
+[   0.243][d][vo/gpu-next/libplacebo] [ 41] color[1] = _a[1]; 
+[   0.243][d][vo/gpu-next/libplacebo] [ 42] color[2] = _a[2]; 
+[   0.243][d][vo/gpu-next/libplacebo] [ 43] color[3] = _a[3]; 
+[   0.243][d][vo/gpu-next/libplacebo] [ 44] return color;
+[   0.243][d][vo/gpu-next/libplacebo] [ 45] }
+[   0.243][d][vo/gpu-next/libplacebo] [ 46] 
+[   0.243][d][vo/gpu-next/libplacebo] [ 47] void main() {
+[   0.243][d][vo/gpu-next/libplacebo] [ 48] out_color = _1();
+[   0.243][d][vo/gpu-next/libplacebo] [ 49] }
+[   0.243][d][vo/gpu-next] cache_load_obj: key(40642d2e778ba38c), size(1949), load time(0.133 ms)
+[   0.243][d][vo/gpu-next/libplacebo] Using cached DXBC shaders
+[   0.244][d][vo/gpu-next] cache_save_obj: key(40642d2e778ba38c), size(1949)
+[   3.184][v][ipc_0] Client connected
+[   3.222][d][cplayer] Run command: script-message, flags=64, args=[args="tl-dbg-marker", args="START"]
+[   3.614][v][ipc_0] Client disconnected
+[   3.614][d][ipc_0] Destroying client handle...
+[   3.811][v][ipc_1] Client connected
+[   3.845][d][cplayer] Run command: script-message, flags=64, args=[args="tl-dbg-marker", args="dy=8"]
+[   4.244][v][ipc_1] Client disconnected
+[   4.244][d][ipc_1] Destroying client handle...
+[   4.439][v][ipc_2] Client connected
+[   4.473][d][cplayer] Run command: script-message, flags=64, args=[args="tl-hit-ov", args="0.5", args="8"]
+[   4.473][v][source_markers] tl-hit-ov frac=0.5 -> x=639.5 y=635.0（wx0=112.0 wx1=1167.0）
+[   4.473][d][cplayer] Run command: disable-section, flags=64, args=[name="sm_tl_click"]
+[   4.473][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_tl_grab_any", flags=""]
+[   4.473][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_tl_grab_keys", flags=""]
+[   4.473][v][source_markers] 时间轴·抓起 整段（0.000 ~ 30.000，鼠标处 15.000）：移动鼠标改范围，点任意处/按任意键放下，ESC 放弃
+[   4.474][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_tl_click", flags=""]
+[   4.474][v][source_markers] 时间轴：范围 0.000~30.000 ｜ 画布 x 112..1167 ｜ 行数 52 ｜ 大刻度 5.0000s×5段 ｜ 标签on 首标=00:00 ｜ 入=无 出=无 ｜ 播放头=3.000 吸帧=关 帧宽=1.2px 头x=218 ｜ 几何 tc=549,18 标签行=570 基线=613 概览=617 概览x=112,1167 码宽=108/108 概览k=1.0592 概览p=1.0592 环心距min=39
+[   4.874][v][ipc_2] Client disconnected
+[   4.874][d][ipc_2] Destroying client handle...
+[   5.583][v][ipc_3] Client connected
+[   5.617][d][cplayer] Run command: script-message, flags=64, args=[args="tl-grab-cancel"]
+[   5.617][d][cplayer] Run command: disable-section, flags=64, args=[name="sm_tl_grab_any"]
+[   5.617][d][cplayer] Run command: disable-section, flags=64, args=[name="sm_tl_grab_keys"]
+[   5.617][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_tl_click", flags=""]
+[   5.617][d][global] user path: '~~home/source-markers-ui.json' -> 'C:/Users/Frisk/Documents/Source_Marker_United/source-marker-united-1.2.0-alpha-r60/mpv-player/portable_config/source-markers-ui.json'
+[   5.619][i][source_markers] 时间轴·放弃抓取（ESC）：范围 0.000 ~ 30.000（跨度 30.000 / 整片 30.000）
+[   5.619][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_tl_click", flags=""]
+[   5.619][v][source_markers] 时间轴：范围 0.000~30.000 ｜ 画布 x 112..1167 ｜ 行数 56 ｜ 大刻度 5.0000s×5段 ｜ 标签on 首标=00:00 ｜ 入=无 出=无 ｜ 播放头=3.000 吸帧=关 帧宽=1.2px 头x=218 ｜ 几何 tc=549,18 标签行=570 基线=613 概览=617 概览x=112,1167 码宽=108/108 概览k=1.0592 概览p=1.0592 环心距min=39
+[   6.017][v][ipc_3] Client disconnected
+[   6.017][d][ipc_3] Destroying client handle...
+[   6.473][v][ipc_4] Client connected
+[   6.510][d][cplayer] Run command: script-message, flags=64, args=[args="tl-dbg-marker", args="dy=9"]
+[   6.899][v][ipc_4] Client disconnected
+[   6.899][d][ipc_4] Destroying client handle...
+[   7.095][v][ipc_5] Client connected
+[   7.129][d][cplayer] Run command: script-message, flags=64, args=[args="tl-hit-ov", args="0.5", args="9"]
+[   7.129][v][source_markers] tl-hit-ov frac=0.5 -> x=639.5 y=636.0（wx0=112.0 wx1=1167.0）
+[   7.129][d][cplayer] Run command: disable-section, flags=64, args=[name="sm_tl_click"]
+[   7.129][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_tl_grab_any", flags=""]
+[   7.129][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_tl_grab_keys", flags=""]
+[   7.129][v][source_markers] 时间轴·抓起 整段（0.000 ~ 30.000，鼠标处 15.000）：移动鼠标改范围，点任意处/按任意键放下，ESC 放弃
+[   7.130][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_tl_click", flags=""]
+[   7.130][v][source_markers] 时间轴：范围 0.000~30.000 ｜ 画布 x 112..1167 ｜ 行数 52 ｜ 大刻度 5.0000s×5段 ｜ 标签on 首标=00:00 ｜ 入=无 出=无 ｜ 播放头=3.000 吸帧=关 帧宽=1.2px 头x=218 ｜ 几何 tc=549,18 标签行=570 基线=613 概览=617 概览x=112,1167 码宽=108/108 概览k=1.0592 概览p=1.0592 环心距min=39
+[   7.530][v][ipc_5] Client disconnected
+[   7.530][d][ipc_5] Destroying client handle...
+[   8.236][v][ipc_6] Client connected
+[   8.267][d][cplayer] Run command: script-message, flags=64, args=[args="tl-grab-cancel"]
+[   8.267][d][cplayer] Run command: disable-section, flags=64, args=[name="sm_tl_grab_any"]
+[   8.267][d][cplayer] Run command: disable-section, flags=64, args=[name="sm_tl_grab_keys"]
+[   8.267][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_tl_click", flags=""]
+[   8.267][d][global] user path: '~~home/source-markers-ui.json' -> 'C:/Users/Frisk/Documents/Source_Marker_United/source-marker-united-1.2.0-alpha-r60/mpv-player/portable_config/source-markers-ui.json'
+[   8.269][i][source_markers] 时间轴·放弃抓取（ESC）：范围 0.000 ~ 30.000（跨度 30.000 / 整片 30.000）
+[   8.270][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_tl_click", flags=""]
+[   8.270][v][source_markers] 时间轴：范围 0.000~30.000 ｜ 画布 x 112..1167 ｜ 行数 56 ｜ 大刻度 5.0000s×5段 ｜ 标签on 首标=00:00 ｜ 入=无 出=无 ｜ 播放头=3.000 吸帧=关 帧宽=1.2px 头x=218 ｜ 几何 tc=549,18 标签行=570 基线=613 概览=617 概览x=112,1167 码宽=108/108 概览k=1.0592 概览p=1.0592 环心距min=39
+[   8.658][v][ipc_6] Client disconnected
+[   8.658][d][ipc_6] Destroying client handle...
+[   9.117][v][ipc_7] Client connected
+[   9.152][d][cplayer] Run command: script-message, flags=64, args=[args="tl-dbg-marker", args="dy=10"]
+[   9.555][v][ipc_7] Client disconnected
+[   9.555][d][ipc_7] Destroying client handle...
+[   9.749][v][ipc_8] Client connected
+[   9.783][d][cplayer] Run command: script-message, flags=64, args=[args="tl-hit-ov", args="0.5", args="10"]
+[   9.783][v][source_markers] tl-hit-ov frac=0.5 -> x=639.5 y=637.0（wx0=112.0 wx1=1167.0）
+[   9.783][d][cplayer] Run command: disable-section, flags=64, args=[name="sm_tl_click"]
+[   9.783][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_tl_grab_any", flags=""]
+[   9.783][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_tl_grab_keys", flags=""]
+[   9.783][v][source_markers] 时间轴·抓起 整段（0.000 ~ 30.000，鼠标处 15.000）：移动鼠标改范围，点任意处/按任意键放下，ESC 放弃
+[   9.784][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_tl_click", flags=""]
+[   9.784][v][source_markers] 时间轴：范围 0.000~30.000 ｜ 画布 x 112..1167 ｜ 行数 52 ｜ 大刻度 5.0000s×5段 ｜ 标签on 首标=00:00 ｜ 入=无 出=无 ｜ 播放头=3.000 吸帧=关 帧宽=1.2px 头x=218 ｜ 几何 tc=549,18 标签行=570 基线=613 概览=617 概览x=112,1167 码宽=108/108 概览k=1.0592 概览p=1.0592 环心距min=39
+[  10.185][v][ipc_8] Client disconnected
+[  10.185][d][ipc_8] Destroying client handle...
+[  10.893][v][ipc_9] Client connected
+[  10.927][d][cplayer] Run command: script-message, flags=64, args=[args="tl-grab-cancel"]
+[  10.927][d][cplayer] Run command: disable-section, flags=64, args=[name="sm_tl_grab_any"]
+[  10.927][d][cplayer] Run command: disable-section, flags=64, args=[name="sm_tl_grab_keys"]
+[  10.927][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_tl_click", flags=""]
+[  10.927][d][global] user path: '~~home/source-markers-ui.json' -> 'C:/Users/Frisk/Documents/Source_Marker_United/source-marker-united-1.2.0-alpha-r60/mpv-player/portable_config/source-markers-ui.json'
+[  10.929][i][source_markers] 时间轴·放弃抓取（ESC）：范围 0.000 ~ 30.000（跨度 30.000 / 整片 30.000）
+[  10.930][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_tl_click", flags=""]
+[  10.930][v][source_markers] 时间轴：范围 0.000~30.000 ｜ 画布 x 112..1167 ｜ 行数 56 ｜ 大刻度 5.0000s×5段 ｜ 标签on 首标=00:00 ｜ 入=无 出=无 ｜ 播放头=3.000 吸帧=关 帧宽=1.2px 头x=218 ｜ 几何 tc=549,18 标签行=570 基线=613 概览=617 概览x=112,1167 码宽=108/108 概览k=1.0592 概览p=1.0592 环心距min=39
+[  11.328][v][ipc_9] Client disconnected
+[  11.328][d][ipc_9] Destroying client handle...
+[  11.786][v][ipc_10] Client connected
+[  11.819][d][cplayer] Run command: script-message, flags=64, args=[args="tl-dbg-marker", args="dy=11"]
+[  12.209][v][ipc_10] Client disconnected
+[  12.209][d][ipc_10] Destroying client handle...
+[  12.402][v][ipc_11] Client connected
+[  12.436][d][cplayer] Run command: script-message, flags=64, args=[args="tl-hit-ov", args="0.5", args="11"]
+[  12.436][v][source_markers] tl-hit-ov frac=0.5 -> x=639.5 y=638.0（wx0=112.0 wx1=1167.0）
+[  12.840][v][ipc_11] Client disconnected
+[  12.840][d][ipc_11] Destroying client handle...
+[  13.546][v][ipc_12] Client connected
+[  13.581][d][cplayer] Run command: script-message, flags=64, args=[args="tl-grab-cancel"]
+[  13.581][d][cplayer] Run command: set, flags=64, args=[name="fullscreen", value="no"]
+[  13.582][v][cplayer] Set property: fullscreen=no -> 1
+[  13.970][v][ipc_12] Client disconnected
+[  13.971][d][ipc_12] Destroying client handle...
+[  14.425][v][ipc_13] Client connected
+[  14.456][d][cplayer] Run command: script-message, flags=64, args=[args="tl-dbg-marker", args="dy=12"]
+[  14.852][v][ipc_13] Client disconnected
+[  14.853][d][ipc_13] Destroying client handle...
+[  15.052][v][ipc_14] Client connected
+[  15.086][d][cplayer] Run command: script-message, flags=64, args=[args="tl-hit-ov", args="0.5", args="12"]
+[  15.086][v][source_markers] tl-hit-ov frac=0.5 -> x=639.5 y=639.0（wx0=112.0 wx1=1167.0）
+[  15.481][v][ipc_14] Client disconnected
+[  15.481][d][ipc_14] Destroying client handle...
+[  16.177][v][ipc_15] Client connected
+[  16.211][d][cplayer] Run command: script-message, flags=64, args=[args="tl-grab-cancel"]
+[  16.211][d][cplayer] Run command: set, flags=64, args=[name="fullscreen", value="no"]
+[  16.211][v][cplayer] Set property: fullscreen=no -> 1
+[  16.614][v][ipc_15] Client disconnected
+[  16.614][d][ipc_15] Destroying client handle...
+[  17.071][v][ipc_16] Client connected
+[  17.103][d][cplayer] Run command: script-message, flags=64, args=[args="tl-dbg-marker", args="dy=-8"]
+[  17.495][v][ipc_16] Client disconnected
+[  17.495][d][ipc_16] Destroying client handle...
+[  17.691][v][ipc_17] Client connected
+[  17.724][d][cplayer] Run command: script-message, flags=64, args=[args="tl-hit-ov", args="0.5", args="-8"]
+[  17.724][v][source_markers] tl-hit-ov frac=0.5 -> x=639.5 y=619.0（wx0=112.0 wx1=1167.0）
+[  17.725][d][cplayer] Run command: disable-section, flags=64, args=[name="sm_tl_click"]
+[  17.725][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_tl_grab_any", flags=""]
+[  17.725][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_tl_grab_keys", flags=""]
+[  17.725][v][source_markers] 时间轴·抓起 整段（0.000 ~ 30.000，鼠标处 15.000）：移动鼠标改范围，点任意处/按任意键放下，ESC 放弃
+[  17.725][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_tl_click", flags=""]
+[  17.725][v][source_markers] 时间轴：范围 0.000~30.000 ｜ 画布 x 112..1167 ｜ 行数 52 ｜ 大刻度 5.0000s×5段 ｜ 标签on 首标=00:00 ｜ 入=无 出=无 ｜ 播放头=3.000 吸帧=关 帧宽=1.2px 头x=218 ｜ 几何 tc=549,18 标签行=570 基线=613 概览=617 概览x=112,1167 码宽=108/108 概览k=1.0592 概览p=1.0592 环心距min=39
+[  18.139][v][ipc_17] Client disconnected
+[  18.139][d][ipc_17] Destroying client handle...
+[  18.841][v][ipc_18] Client connected
+[  18.872][d][cplayer] Run command: script-message, flags=64, args=[args="tl-grab-cancel"]
+[  18.873][d][cplayer] Run command: disable-section, flags=64, args=[name="sm_tl_grab_any"]
+[  18.873][d][cplayer] Run command: disable-section, flags=64, args=[name="sm_tl_grab_keys"]
+[  18.873][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_tl_click", flags=""]
+[  18.873][d][global] user path: '~~home/source-markers-ui.json' -> 'C:/Users/Frisk/Documents/Source_Marker_United/source-marker-united-1.2.0-alpha-r60/mpv-player/portable_config/source-markers-ui.json'
+[  18.875][i][source_markers] 时间轴·放弃抓取（ESC）：范围 0.000 ~ 30.000（跨度 30.000 / 整片 30.000）
+[  18.875][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_tl_click", flags=""]
+[  18.875][v][source_markers] 时间轴：范围 0.000~30.000 ｜ 画布 x 112..1167 ｜ 行数 56 ｜ 大刻度 5.0000s×5段 ｜ 标签on 首标=00:00 ｜ 入=无 出=无 ｜ 播放头=3.000 吸帧=关 帧宽=1.2px 头x=218 ｜ 几何 tc=549,18 标签行=570 基线=613 概览=617 概览x=112,1167 码宽=108/108 概览k=1.0592 概览p=1.0592 环心距min=39
+[  19.278][v][ipc_18] Client disconnected
+[  19.278][d][ipc_18] Destroying client handle...
+[  19.736][v][ipc_19] Client connected
+[  19.767][d][cplayer] Run command: script-message, flags=64, args=[args="tl-dbg-marker", args="dy=-9"]
+[  20.160][v][ipc_19] Client disconnected
+[  20.160][d][ipc_19] Destroying client handle...
+[  20.353][v][ipc_20] Client connected
+[  20.387][d][cplayer] Run command: script-message, flags=64, args=[args="tl-hit-ov", args="0.5", args="-9"]
+[  20.387][v][source_markers] tl-hit-ov frac=0.5 -> x=639.5 y=618.0（wx0=112.0 wx1=1167.0）
+[  20.387][d][cplayer] Run command: disable-section, flags=64, args=[name="sm_tl_click"]
+[  20.387][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_tl_grab_any", flags=""]
+[  20.387][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_tl_grab_keys", flags=""]
+[  20.387][v][source_markers] 时间轴·抓起 整段（0.000 ~ 30.000，鼠标处 15.000）：移动鼠标改范围，点任意处/按任意键放下，ESC 放弃
+[  20.388][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_tl_click", flags=""]
+[  20.388][v][source_markers] 时间轴：范围 0.000~30.000 ｜ 画布 x 112..1167 ｜ 行数 52 ｜ 大刻度 5.0000s×5段 ｜ 标签on 首标=00:00 ｜ 入=无 出=无 ｜ 播放头=3.000 吸帧=关 帧宽=1.2px 头x=218 ｜ 几何 tc=549,18 标签行=570 基线=613 概览=617 概览x=112,1167 码宽=108/108 概览k=1.0592 概览p=1.0592 环心距min=39
+[  20.791][v][ipc_20] Client disconnected
+[  20.791][d][ipc_20] Destroying client handle...
+[  21.498][v][ipc_21] Client connected
+[  21.528][d][cplayer] Run command: script-message, flags=64, args=[args="tl-grab-cancel"]
+[  21.528][d][cplayer] Run command: disable-section, flags=64, args=[name="sm_tl_grab_any"]
+[  21.528][d][cplayer] Run command: disable-section, flags=64, args=[name="sm_tl_grab_keys"]
+[  21.528][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_tl_click", flags=""]
+[  21.528][d][global] user path: '~~home/source-markers-ui.json' -> 'C:/Users/Frisk/Documents/Source_Marker_United/source-marker-united-1.2.0-alpha-r60/mpv-player/portable_config/source-markers-ui.json'
+[  21.530][i][source_markers] 时间轴·放弃抓取（ESC）：范围 0.000 ~ 30.000（跨度 30.000 / 整片 30.000）
+[  21.530][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_tl_click", flags=""]
+[  21.530][v][source_markers] 时间轴：范围 0.000~30.000 ｜ 画布 x 112..1167 ｜ 行数 56 ｜ 大刻度 5.0000s×5段 ｜ 标签on 首标=00:00 ｜ 入=无 出=无 ｜ 播放头=3.000 吸帧=关 帧宽=1.2px 头x=218 ｜ 几何 tc=549,18 标签行=570 基线=613 概览=617 概览x=112,1167 码宽=108/108 概览k=1.0592 概览p=1.0592 环心距min=39
+[  21.921][v][ipc_21] Client disconnected
+[  21.921][d][ipc_21] Destroying client handle...
+[  22.382][v][ipc_22] Client connected
+[  22.416][d][cplayer] Run command: script-message, flags=64, args=[args="tl-dbg-marker", args="dy=-10"]
+[  22.817][v][ipc_22] Client disconnected
+[  22.817][d][ipc_22] Destroying client handle...
+[  23.008][v][ipc_23] Client connected
+[  23.043][d][cplayer] Run command: script-message, flags=64, args=[args="tl-hit-ov", args="0.5", args="-10"]
+[  23.043][v][source_markers] tl-hit-ov frac=0.5 -> x=639.5 y=617.0（wx0=112.0 wx1=1167.0）
+[  23.043][d][cplayer] Run command: disable-section, flags=64, args=[name="sm_tl_click"]
+[  23.043][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_tl_grab_any", flags=""]
+[  23.043][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_tl_grab_keys", flags=""]
+[  23.043][v][source_markers] 时间轴·抓起 整段（0.000 ~ 30.000，鼠标处 15.000）：移动鼠标改范围，点任意处/按任意键放下，ESC 放弃
+[  23.044][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_tl_click", flags=""]
+[  23.044][v][source_markers] 时间轴：范围 0.000~30.000 ｜ 画布 x 112..1167 ｜ 行数 52 ｜ 大刻度 5.0000s×5段 ｜ 标签on 首标=00:00 ｜ 入=无 出=无 ｜ 播放头=3.000 吸帧=关 帧宽=1.2px 头x=218 ｜ 几何 tc=549,18 标签行=570 基线=613 概览=617 概览x=112,1167 码宽=108/108 概览k=1.0592 概览p=1.0592 环心距min=39
+[  23.445][v][ipc_23] Client disconnected
+[  23.445][d][ipc_23] Destroying client handle...
+[  24.145][v][ipc_24] Client connected
+[  24.179][d][cplayer] Run command: script-message, flags=64, args=[args="tl-grab-cancel"]
+[  24.179][d][cplayer] Run command: disable-section, flags=64, args=[name="sm_tl_grab_any"]
+[  24.179][d][cplayer] Run command: disable-section, flags=64, args=[name="sm_tl_grab_keys"]
+[  24.179][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_tl_click", flags=""]
+[  24.179][d][global] user path: '~~home/source-markers-ui.json' -> 'C:/Users/Frisk/Documents/Source_Marker_United/source-marker-united-1.2.0-alpha-r60/mpv-player/portable_config/source-markers-ui.json'
+[  24.181][i][source_markers] 时间轴·放弃抓取（ESC）：范围 0.000 ~ 30.000（跨度 30.000 / 整片 30.000）
+[  24.181][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_tl_click", flags=""]
+[  24.181][v][source_markers] 时间轴：范围 0.000~30.000 ｜ 画布 x 112..1167 ｜ 行数 56 ｜ 大刻度 5.0000s×5段 ｜ 标签on 首标=00:00 ｜ 入=无 出=无 ｜ 播放头=3.000 吸帧=关 帧宽=1.2px 头x=218 ｜ 几何 tc=549,18 标签行=570 基线=613 概览=617 概览x=112,1167 码宽=108/108 概览k=1.0592 概览p=1.0592 环心距min=39
+[  24.575][v][ipc_24] Client disconnected
+[  24.575][d][ipc_24] Destroying client handle...
+[  25.029][v][ipc_25] Client connected
+[  25.062][d][cplayer] Run command: script-message, flags=64, args=[args="tl-dbg-marker", args="dy=-11"]
+[  25.456][v][ipc_25] Client disconnected
+[  25.456][d][ipc_25] Destroying client handle...
+[  25.653][v][ipc_26] Client connected
+[  25.685][d][cplayer] Run command: script-message, flags=64, args=[args="tl-hit-ov", args="0.5", args="-11"]
+[  25.685][v][source_markers] tl-hit-ov frac=0.5 -> x=639.5 y=616.0（wx0=112.0 wx1=1167.0）
+[  25.685][v][cplayer] Set property: time-pos=15 -> 1
+[  25.685][v][lavf] queuing seek to 15.000000
+[  25.685][v][lavf] execute seek (to 15.000000 flags 32)
+[  25.685][v][lavf] seek done
+[  25.686][v][cplayer] hr-seek, skipping to 15.000000
+[  25.686][v][file] stream level seek from 621153 to 1788063
+[  25.687][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_tl_click", flags=""]
+[  25.687][v][source_markers] 时间轴：范围 0.000~30.000 ｜ 画布 x 112..1167 ｜ 行数 56 ｜ 大刻度 5.0000s×5段 ｜ 标签on 首标=00:00 ｜ 入=无 出=无 ｜ 播放头=15.000 吸帧=关 帧宽=1.2px 头x=640 ｜ 几何 tc=549,18 标签行=570 基线=613 概览=617 概览x=112,1167 码宽=108/108 概览k=1.0592 概览p=1.0592 环心距min=39
+[  25.687][v][source_markers] 时间轴·点击刻度带 → 15.000（帧 450）｜重绘 1.0 ms
+[  25.687][d][cplayer] Run command: disable-section, flags=64, args=[name="sm_bar_prev_marker"]
+[  25.687][d][cplayer] Run command: disable-section, flags=64, args=[name="sm_bar_back1"]
+[  25.687][d][cplayer] Run command: disable-section, flags=64, args=[name="sm_bar_fwd1"]
+[  25.687][d][cplayer] Run command: disable-section, flags=64, args=[name="sm_bar_play"]
+[  25.687][d][cplayer] Run command: disable-section, flags=64, args=[name="sm_bar_next_marker"]
+[  25.687][d][cplayer] Run command: disable-section, flags=64, args=[name="sm_bar_shot"]
+[  25.687][d][cplayer] Run command: define-section, flags=64, args=[name="sm_bar_prev_marker", contents="mbtn_left script-binding source_markers/bar-prev-marker", flags="force"]
+[  25.687][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_bar_prev_marker", flags=""]
+[  25.687][d][cplayer] Run command: define-section, flags=64, args=[name="sm_bar_next_marker", contents="mbtn_left script-binding source_markers/bar-next-marker", flags="force"]
+[  25.687][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_bar_next_marker", flags=""]
+[  25.687][d][cplayer] Run command: define-section, flags=64, args=[name="sm_bar_back1", contents="mbtn_left script-binding source_markers/bar-back1", flags="force"]
+[  25.687][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_bar_back1", flags=""]
+[  25.687][d][ffmpeg/video] h264: Reinit context to 1280x720, pix_fmt: yuv420p
+[  25.691][v][vd] Decoder format: 1280x720 [0:1] yuv420p auto/auto/auto/auto/auto CL=mpeg2/4/h264 crop=1280x720+0+0 A=none
+[  25.691][d][cplayer] Run command: define-section, flags=64, args=[name="sm_bar_play", contents="mbtn_left script-binding source_markers/bar-play", flags="force"]
+[  25.692][d][vo/gpu-next/libplacebo] First frame received with non-zero PTS 15.000000
+[  25.693][d][vo/gpu-next/libplacebo] (Re)creating 1280x720x0 texture with format r8: ../subprojects/libplacebo/src/utils/upload.c:246
+[  25.694][d][vo/gpu-next/libplacebo] (Re)creating 640x360x0 texture with format r8: ../subprojects/libplacebo/src/utils/upload.c:246
+[  25.694][d][vo/gpu-next/libplacebo] (Re)creating 640x360x0 texture with format r8: ../subprojects/libplacebo/src/utils/upload.c:246
+[  25.695][v][cplayer] first video frame after restart shown
+[  25.695][d][cplayer] starting video playback
+[  25.695][v][cplayer] playback restart complete @ 15.000000, audio=eof, video=playing (paused)
+[  25.695][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_bar_play", flags=""]
+[  25.695][d][cplayer] Run command: define-section, flags=64, args=[name="sm_bar_fwd1", contents="mbtn_left script-binding source_markers/bar-fwd1", flags="force"]
+[  25.695][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_bar_fwd1", flags=""]
+[  25.695][d][cplayer] Run command: define-section, flags=64, args=[name="sm_bar_shot", contents="mbtn_left script-binding source_markers/bar-shot", flags="force"]
+[  25.695][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_bar_shot", flags=""]
+[  25.696][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_tl_click", flags=""]
+[  25.696][v][source_markers] 时间轴：范围 0.000~30.000 ｜ 画布 x 112..1167 ｜ 行数 56 ｜ 大刻度 5.0000s×5段 ｜ 标签on 首标=00:00 ｜ 入=无 出=无 ｜ 播放头=15.000 吸帧=关 帧宽=1.2px 头x=640 ｜ 几何 tc=549,18 标签行=570 基线=613 概览=617 概览x=112,1167 码宽=108/108 概览k=1.0592 概览p=1.0592 环心距min=39
+[  25.696][v][source_markers] 徽标：x=1212 y=674 bw=37 bh=28 行=1 字号=15 [只读]
+[  25.696][d][cplayer] Run command: disable-section, flags=64, args=[name="sm_badge_hit"]
+[  25.696][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_tl_click", flags=""]
+[  25.696][v][source_markers] 时间轴：范围 0.000~30.000 ｜ 画布 x 112..1167 ｜ 行数 56 ｜ 大刻度 5.0000s×5段 ｜ 标签on 首标=00:00 ｜ 入=无 出=无 ｜ 播放头=15.000 吸帧=关 帧宽=1.2px 头x=640 ｜ 几何 tc=549,18 标签行=570 基线=613 概览=617 概览x=112,1167 码宽=108/108 概览k=1.0592 概览p=1.0592 环心距min=39
+[  25.697][v][SystemMediaTransportControls] format error: %s: 0x%x - %ls
+[  25.854][d][vo/gpu-next/libplacebo] (Re)creating 1280x720x0 texture with format rgba16hf: subprojects/libplacebo/src/renderer.c:3844
+[  26.090][v][ipc_26] Client disconnected
+[  26.090][d][ipc_26] Destroying client handle...
+[  26.798][v][ipc_27] Client connected
+[  26.829][d][cplayer] Run command: script-message, flags=64, args=[args="tl-grab-cancel"]
+[  26.830][d][cplayer] Run command: set, flags=64, args=[name="fullscreen", value="no"]
+[  26.830][v][cplayer] Set property: fullscreen=no -> 1
+[  27.222][v][ipc_27] Client disconnected
+[  27.222][d][ipc_27] Destroying client handle...
+[  27.678][v][ipc_28] Client connected
+[  27.709][d][cplayer] Run command: script-message, flags=64, args=[args="tl-dbg-marker", args="dy=-12"]
+[  28.104][v][ipc_28] Client disconnected
+[  28.104][d][ipc_28] Destroying client handle...
+[  28.298][v][ipc_29] Client connected
+[  28.332][d][cplayer] Run command: script-message, flags=64, args=[args="tl-hit-ov", args="0.5", args="-12"]
+[  28.332][v][source_markers] tl-hit-ov frac=0.5 -> x=639.5 y=615.0（wx0=112.0 wx1=1167.0）
+[  28.332][v][cplayer] Set property: time-pos=15 -> 1
+[  28.332][v][lavf] queuing seek to 15.000000
+[  28.332][v][lavf] execute seek (to 15.000000 flags 32)
+[  28.332][v][lavf] seek done
+[  28.333][v][cplayer] hr-seek, skipping to 15.000000
+[  28.333][v][file] stream level seek from 2050207 to 1788063
+[  28.333][d][ffmpeg/video] h264: Reinit context to 1280x720, pix_fmt: yuv420p
+[  28.337][v][vd] Decoder format: 1280x720 [0:1] yuv420p auto/auto/auto/auto/auto CL=mpeg2/4/h264 crop=1280x720+0+0 A=none
+[  28.338][d][vo/gpu-next/libplacebo] First frame received with non-zero PTS 15.000000
+[  28.338][d][vo/gpu-next/libplacebo] (Re)creating 1280x720x0 texture with format r8: ../subprojects/libplacebo/src/utils/upload.c:246
+[  28.338][d][vo/gpu-next/libplacebo] (Re)creating 640x360x0 texture with format r8: ../subprojects/libplacebo/src/utils/upload.c:246
+[  28.338][d][vo/gpu-next/libplacebo] (Re)creating 640x360x0 texture with format r8: ../subprojects/libplacebo/src/utils/upload.c:246
+[  28.339][v][cplayer] first video frame after restart shown
+[  28.339][d][cplayer] starting video playback
+[  28.339][v][cplayer] playback restart complete @ 15.000000, audio=eof, video=playing (paused)
+[  28.339][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_tl_click", flags=""]
+[  28.339][v][source_markers] 时间轴：范围 0.000~30.000 ｜ 画布 x 112..1167 ｜ 行数 56 ｜ 大刻度 5.0000s×5段 ｜ 标签on 首标=00:00 ｜ 入=无 出=无 ｜ 播放头=15.000 吸帧=关 帧宽=1.2px 头x=640 ｜ 几何 tc=549,18 标签行=570 基线=613 概览=617 概览x=112,1167 码宽=108/108 概览k=1.0592 概览p=1.0592 环心距min=39
+[  28.340][v][source_markers] 时间轴·点击刻度带 → 15.000（帧 450）｜重绘 8.0 ms
+[  28.341][v][SystemMediaTransportControls] format error: %s: 0x%x - %ls
+[  28.501][d][vo/gpu-next/libplacebo] (Re)creating 1280x720x0 texture with format rgba16hf: subprojects/libplacebo/src/renderer.c:3844
+[  28.720][v][ipc_29] Client disconnected
+[  28.720][d][ipc_29] Destroying client handle...
+[  29.428][v][ipc_30] Client connected
+[  29.460][d][cplayer] Run command: script-message, flags=64, args=[args="tl-grab-cancel"]
+[  29.460][d][cplayer] Run command: set, flags=64, args=[name="fullscreen", value="no"]
+[  29.460][v][cplayer] Set property: fullscreen=no -> 1
+[  29.854][v][ipc_30] Client disconnected
+[  29.854][d][ipc_30] Destroying client handle...
+[  30.301][v][ipc_31] Client connected
+[  30.335][d][cplayer] Run command: script-message, flags=64, args=[args="tl-dbg-marker", args="END"]
+[  30.734][v][ipc_31] Client disconnected
+[  30.734][d][ipc_31] Destroying client handle...
+[  30.926][v][ipc_32] Client connected
+[  30.956][d][cplayer] Run command: quit, flags=64, args=[code="0"]
+[  30.956][v][cplayer] EOF code: 5  
+[  30.956][d][vd] Uninit decoder.
+[  30.961][d][cplayer] Terminating demuxers...
+[  30.961][d][cplayer] Done terminating demuxers.
+[  30.961][v][cplayer] finished playback, success (reason 3)
+[  30.961][v][cplayer] Running hook: ytdl_hook/on_after_end_file
+[  30.961][d][cplayer] Run command: del, flags=64, args=[name="user-data/mpv/ytdl/json-subprocess-result"]
+[  30.961][i][cplayer] Exiting... (Quit)
+[  30.961][d][cplayer] Run command: del, flags=64, args=[name="user-data/mpv/console"]
+[  30.961][d][ipc_32] Destroying client handle...
+[  30.961][d][cplayer] Run command: disable-section, flags=64, args=[name="sm_bar_prev_marker"]
+[  30.961][d][cplayer] Run command: disable-section, flags=64, args=[name="sm_bar_back1"]
+[  30.961][d][cplayer] Run command: disable-section, flags=64, args=[name="sm_bar_fwd1"]
+[  30.961][d][positioning] Destroying client handle...
+[  30.961][d][cplayer] Run command: disable-section, flags=64, args=[name="sm_bar_play"]
+[  30.961][d][cplayer] Run command: disable-section, flags=64, args=[name="sm_bar_next_marker"]
+[  30.961][d][cplayer] Run command: disable-section, flags=64, args=[name="sm_bar_shot"]
+[  30.961][d][ytdl_hook] Destroying client handle...
+[  30.961][d][commands] Destroying client handle...
+[  30.961][d][select] Destroying client handle...
+[  30.962][d][console] Destroying client handle...
+[  30.962][d][stats] Destroying client handle...
+[  30.962][d][cplayer] Run command: define-section, flags=64, args=[name="sm_bar_prev_marker", contents="mbtn_left script-binding source_markers/bar-prev-marker", flags="force"]
+[  30.962][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_bar_prev_marker", flags=""]
+[  30.962][d][cplayer] Run command: define-section, flags=64, args=[name="sm_bar_next_marker", contents="mbtn_left script-binding source_markers/bar-next-marker", flags="force"]
+[  30.962][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_bar_next_marker", flags=""]
+[  30.962][d][cplayer] Run command: define-section, flags=64, args=[name="sm_bar_back1", contents="mbtn_left script-binding source_markers/bar-back1", flags="force"]
+[  30.962][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_bar_back1", flags=""]
+[  30.962][d][cplayer] Run command: define-section, flags=64, args=[name="sm_bar_play", contents="mbtn_left script-binding source_markers/bar-play", flags="force"]
+[  30.962][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_bar_play", flags=""]
+[  30.962][d][cplayer] Run command: define-section, flags=64, args=[name="sm_bar_fwd1", contents="mbtn_left script-binding source_markers/bar-fwd1", flags="force"]
+[  30.962][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_bar_fwd1", flags=""]
+[  30.962][d][cplayer] Run command: define-section, flags=64, args=[name="sm_bar_shot", contents="mbtn_left script-binding source_markers/bar-shot", flags="force"]
+[  30.962][d][cplayer] Run command: enable-section, flags=64, args=[name="sm_bar_shot", flags=""]
+[  30.962][d][cplayer] Run command: disable-section, flags=64, args=[name="sm_tl_click"]
+[  30.962][v][source_markers] 徽标：x=1212 y=674 bw=37 bh=28 行=1 字号=15 [只读]
+[  30.963][d][cplayer] Run command: disable-section, flags=64, args=[name="sm_badge_hit"]
+[  30.963][d][global] user path: '~~home/source-markers-ui.json' -> 'C:/Users/Frisk/Documents/Source_Marker_United/source-marker-united-1.2.0-alpha-r60/mpv-player/portable_config/source-markers-ui.json'
+[  30.963][d][SystemMediaTransportControls] Destroying client handle...
+[  30.965][d][source_markers] Destroying client handle...
+[  30.980][v][vo/gpu-next/win32] uninit

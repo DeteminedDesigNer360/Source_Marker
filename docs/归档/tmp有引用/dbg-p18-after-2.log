@@ -1,0 +1,19 @@
+tlgrab ---- SCENE 48 t0=0.0000 t1=30.0000 ph=25.0000 kind=right ----
+tlgrab BEGIN 12:39:30  k=right dur=30.000 t0=0.000 t1=30.000 mx=1167.0 script=1
+tlgrab k=right ke=right tr=nil sym=false sr=nil blk=nil inr=true pn=0.8333 mx=1167.0 tg=1.0000 te=1.0000 l0=0.0000 r0=1.0000 mxo=nil pa=0.000 pb=30.000 n=0.000,30.000
+tlgrab EDGE_OUT k=right mx=1159.0 tg=0.9924 pa=0.000 pb=30.000 n=0.000,30.000 rw=1055.0 dur=30.000
+tlgrab END   12:39:31  reason=触边外拖
+tlgrab ---- SCENE END ----
+tlgrab ---- SCENE 49 t0=0.0000 t1=30.0000 ph=25.0000 kind=right ----
+tlgrab BEGIN 12:39:37  k=right dur=30.000 t0=0.000 t1=30.000 mx=1166.4 script=1
+tlgrab k=right ke=right tr=nil sym=false sr=nil blk=nil inr=true pn=0.8333 mx=1166.0 tg=0.9991 te=0.9991 l0=0.0000 r0=1.0000 mxo=nil pa=0.000 pb=29.977 n=0.000,29.977
+tlgrab k=right ke=left tr=true sym=false sr=nil blk=nil inr=true pn=0.8340 mx=1158.0 tg=0.9915 te=0.0000 l0=0.0000 r0=1.0000 mxo=nil pa=0.000 pb=30.000 n=0.000,30.000
+tlgrab k=right ke=left tr=true sym=false sr=nil blk=nil inr=true pn=0.8333 mx=1150.0 tg=0.9839 te=0.0076 l0=0.0000 r0=1.0000 mxo=nil pa=0.183 pb=30.000 n=0.183,30.000
+tlgrab k=right ke=left tr=true sym=false sr=nil blk=nil inr=true pn=0.8323 mx=1142.0 tg=0.9763 te=0.0152 l0=0.0000 r0=1.0000 mxo=nil pa=0.367 pb=30.000 n=0.367,30.000
+tlgrab k=right ke=left tr=true sym=false sr=nil blk=nil inr=true pn=0.8313 mx=1134.0 tg=0.9687 te=0.0227 l0=0.0000 r0=1.0000 mxo=nil pa=0.550 pb=30.000 n=0.550,30.000
+tlgrab k=right ke=left tr=true sym=false sr=nil blk=nil inr=true pn=0.8302 mx=1126.0 tg=0.9611 te=0.0303 l0=0.0000 r0=1.0000 mxo=nil pa=0.734 pb=30.000 n=0.734,30.000
+tlgrab k=right ke=left tr=true sym=false sr=nil blk=nil inr=true pn=0.8292 mx=1118.0 tg=0.9536 te=0.0379 l0=0.0000 r0=1.0000 mxo=nil pa=0.918 pb=30.000 n=0.918,30.000
+tlgrab k=right ke=left tr=true sym=false sr=nil blk=nil inr=true pn=0.8281 mx=1110.0 tg=0.9460 te=0.0455 l0=0.0000 r0=1.0000 mxo=nil pa=1.103 pb=30.000 n=1.103,30.000
+tlgrab k=right ke=left tr=true sym=false sr=nil blk=nil inr=true pn=0.8270 mx=1102.0 tg=0.9384 te=0.0531 l0=0.0000 r0=1.0000 mxo=nil pa=1.288 pb=30.000 n=1.288,30.000
+tlgrab ---- SCENE END ----
+tlgrab END   12:39:39  reason=点击/按键
