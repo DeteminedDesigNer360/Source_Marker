@@ -734,7 +734,7 @@ on('outPlus', function () { nudge('out', 1); });
 
 /* 【已删除】「← 序列入出点」「源入出点 →」两个按钮与其宿主函数一并清理：
    序列入出点是**时间线上的位置**、片段入出点是**素材内部的位置**，坐标系不同，
-   直接搬运数值一般没有意义。原因与"要恢复请先定清语义"见 改动说明 §15。 */
+   直接搬运数值一般没有意义。原因与"要恢复请先定清语义"见 docs\归档\改动说明-1.1.0「并轨」.md §15。 */
 on('btnClear', function () {
   callJSX('smClearInOut').then(function (r) {
     log((r.ok ? '已清除源入点和出点' : '失败: ' + describe(r)), r.ok ? 'ok' : 'err');
@@ -942,7 +942,7 @@ function renderMarkers() {
       applySelection();
       seekTo(m.sec);
       // 这里**不再**偷偷碰 app.sourceMonitor.play：真机实测它既不改变活动监视器，
-      // 又会把源监视器的传送按钮留在"暂停"外观上（纯粹是副作用）。见改动说明 §14.6。
+      // 又会把源监视器的传送按钮留在"暂停"外观上（纯粹是副作用）。见 docs\归档\改动说明-1.1.0「并轨」.md §14.6。
     });
     row.addEventListener('dblclick', function () { startEditMarker(m, i); });
     box.appendChild(row);
