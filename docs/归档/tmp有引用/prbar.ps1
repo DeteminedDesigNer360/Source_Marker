@@ -1,4 +1,4 @@
-param([string]$Action, [int]$X = 976, [int]$Y = 1010, [int]$GapMs = 100, [int]$HoldMs = 35, [int]$Count = 1, [int]$DX2 = 0, [string]$Out = '')
+﻿param([string]$Action, [int]$X = 976, [int]$Y = 1010, [int]$GapMs = 100, [int]$HoldMs = 35, [int]$Count = 1, [int]$DX2 = 0, [string]$Out = '')
 Add-Type -AssemblyName System.Drawing
 Add-Type @"
 using System; using System.Runtime.InteropServices;

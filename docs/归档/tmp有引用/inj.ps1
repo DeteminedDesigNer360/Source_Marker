@@ -1,4 +1,4 @@
-
+﻿
 param([int]$Pid_=15604,[string]$Action='zoom',[int]$N=5,[int]$X=694,[int]$Y=694,[int]$Delta=120,[string]$Out='')
 $ErrorActionPreference='Stop'
 Add-Type -TypeDefinition @'
