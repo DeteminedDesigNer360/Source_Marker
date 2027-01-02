@@ -216,7 +216,7 @@ Windows PowerShell 5.1 对**无 BOM** 的 `.ps1` 按 ANSI（中文系统是 CP93
 
 ## 目录
 
-**主包体（`source-marker-united-1.2.0-alpha-r62\`）2027-01-02 整理后的实际结构**：
+**主包体（`source-marker-united-1.2.0\`）2027-01-02 整理后的实际结构**：
 
 ```
 README.md / 快速上手.md / 改动说明.md / 上机测试清单-1.2.0.md

@@ -97,7 +97,7 @@ script-opts=source-markers-panel=yes,source-markers-time_format=ms,source-marker
 | 组件 | 版本 | 来源 |
 |---|---|---|
 | mpv | **0.41.0**（2025-12-21，`mpv-v0.41.0-x86_64-pc-windows-msvc`） | 官方 GitHub Release，**二进制未做任何改动** |
-| source-markers.lua | 插件 **1.2.0-alpha r62**（本包 `mpv-player/portable_config/scripts/source-markers.lua`） | 同哈希随包提供，见 `SHA256SUMS.txt` |
+| source-markers.lua | 插件 **1.2.0「交织」**（本包 `mpv-player/portable_config/scripts/source-markers.lua`） | 同哈希随包提供，见 `SHA256SUMS.txt` |
 | 标记格式 | v1（`标记文件格式-v1.md`） | — |
 
 **校验**：在包里运行 `校验.ps1`（或 `Get-FileHash -Algorithm SHA256`）对照 `SHA256SUMS.txt`。
