@@ -1684,7 +1684,11 @@ function import_pick()   -- 全局名（此处在 UI 表声明之前）
     items[#items + 1] = '浏览……'
     local function after(idx)
         if idx == nil then return end
-        if idx == #cand + 1 then manual(); return end
+        if idx == #cand + 1 then
+            -- 从 input.select 的 closed 回调里不能立刻再开 input.get（mp.input 还占着）→ 延后 80 ms 再弹输入框
+            mp.add_timeout(0.08, function() manual() end)
+            return
+        end
         import_from(dir .. '/' .. cand[idx].name)
     end
     if input and input.select then
@@ -1909,7 +1913,7 @@ UNDO.clear = function()
 end
 
 function UNDO.undo()
-    if UI.edit then msg.verbose('撤销：编辑态中禁用'); return end
+    if UI.edit then log('撤销：编辑态中禁用（先 Enter 完成 / ESC 取消编辑）'); return end
     if not UI.can_write() then UI.readonly_notify() return end
     local n = #UNDO.stack
     if n == 0 then notify('没有可撤销的'); return end
@@ -1923,7 +1927,7 @@ function UNDO.undo()
 end
 
 function UNDO.redo_op()
-    if UI.edit then msg.verbose('重做：编辑态中禁用'); return end
+    if UI.edit then log('重做：编辑态中禁用（先 Enter 完成 / ESC 取消编辑）'); return end
     if not UI.can_write() then UI.readonly_notify() return end
     local n = #UNDO.redo
     if n == 0 then notify('没有可重做的'); return end
@@ -2387,18 +2391,42 @@ UI.PANEL_HOVER_TIPS = {
     ['toggle-list']  = { '左键  标记列表', 'Alt+左键  按序跳转' },
 }
 
--- P41：面板按钮的 input section（复合操作按钮带修饰键行）
+-- P41（2027-01-02，实测修正）：面板按钮的 input section —— 只放 mbtn_left。
+--   修饰键 + 左键不再写进 section：实测 mpv 对「多个 section 都有 Alt+MBTN_LEFT」不做鼠标区域筛选，
+--   永远命中第一个定义的那条（Alt+左键点「标记列表」会被当成「导出标记」的另存迭代）。
+--   ⇒ 改成全局绑定 Alt+MBTN_LEFT / Ctrl+MBTN_LEFT + 自己按 mouse-pos 命中 PANEL_BUTTONS（见 panel_mod_click）。
 UI.panel_section_def = function(b)
-    local L = { 'mbtn_left script-binding ' .. BIND_PREFIX .. b.name }
-    if b.name == 'add' then
-        L[#L + 1] = 'Alt+MBTN_LEFT script-binding ' .. BIND_PREFIX .. 'add-prompt'
-    elseif b.name == 'export-prompt' then
-        L[#L + 1] = 'Alt+MBTN_LEFT script-binding ' .. BIND_PREFIX .. 'export-stamped'
-        L[#L + 1] = 'Ctrl+MBTN_LEFT script-binding ' .. BIND_PREFIX .. 'export-as'
-    elseif b.name == 'toggle-list' then
-        L[#L + 1] = 'Alt+MBTN_LEFT script-binding ' .. BIND_PREFIX .. 'goto-prompt'
+    return 'mbtn_left script-binding ' .. BIND_PREFIX .. b.name
+end
+
+-- P41：修饰键 + 左键（面板）—— 全局绑定后按鼠标坐标找按钮
+function panel_mod_click(mod)
+    if not UI.panel or UI.panel_drag then return end
+    local p = mp.get_property_native('mouse-pos')
+    if type(p) ~= 'table' or not p.x then return end
+    local hit
+    for _, b in ipairs(PANEL_BUTTONS) do
+        if p.x >= b.x and p.x <= b.x + b.w and p.y >= b.y and p.y <= b.y + b.h then hit = b break end
     end
-    return table.concat(L, '\n')
+    if not hit then return end
+    local target
+    if mod == 'alt' then
+        if hit.name == 'add' then target = 'add-prompt'
+        elseif hit.name == 'export-prompt' then target = 'export-stamped'
+        elseif hit.name == 'toggle-list' then target = 'goto-prompt' end
+    elseif mod == 'ctrl' then
+        if hit.name == 'export-prompt' then target = 'export-as' end
+    end
+    if target and HANDLERS[target] then HANDLERS[target]() end
+end
+mp.add_key_binding('Alt+MBTN_LEFT', 'panel-alt-click', function() panel_mod_click('alt') end)
+mp.add_key_binding('Ctrl+MBTN_LEFT', 'panel-ctrl-click', function() panel_mod_click('ctrl') end)
+
+-- P41：单字符符号（? × −）的居中画法：\an5 以按钮中心为锚（\an7 按左上角排会偏）
+UI.text_line_c = function(cx, cy, size, color, s, bold, outline_color, outline_size)
+    return string.format('{\\an5\\pos(%d,%d)\\fs%d\\bord%d\\shad0\\1c%s\\3c%s%s}%s',
+        math.floor(cx + 0.5), math.floor(cy + 0.5), size, outline_size or 2,
+        color or '&HFFFFFF&', outline_color or '&H000000&', bold and '\\b1' or '', ass_escape(s))
 end
 
 UI.panel_place = function(cfg, lines, buttons, list, y, start_x)
@@ -2436,7 +2464,11 @@ UI.panel_place = function(cfg, lines, buttons, list, y, start_x)
                 lines[#lines + 1] = UI.poly_line(ipx, y + pad - 1, icon_px / 20, fg, '00', poly)
             end
         else
-            lines[#lines + 1] = UI.text_line(x + math.floor((bw - tw) / 2), y + pad, size, fg, label, hov, oc)
+            if a.center then
+                lines[#lines + 1] = UI.text_line_c(x + bw / 2, y + bh / 2, size, fg, label, hov, oc)
+            else
+                lines[#lines + 1] = UI.text_line(x + math.floor((bw - tw) / 2), y + pad, size, fg, label, hov, oc)
+            end
         end
         x = x + bw + gap
     end
@@ -2484,7 +2516,7 @@ UI.panel_draw = function(cfg, left, top)
         buttons[#buttons + 1] = { name = 'panel-grab', label = '⠿', x = x, y = y, w = grab_w, h = bh }
         lines[#lines + 1] = UI.rect_line(x, y, grab_w, bh,
             drag and '&HFFD050&' or '&H333333&', drag and '10' or '35')
-        lines[#lines + 1] = UI.text_line(x + math.floor((grab_w - grab_tw) / 2), y + pad, size,
+        lines[#lines + 1] = UI.text_line_c(x + grab_w / 2, y + bh / 2, size,
             drag and '&HFFFFFF&' or '&HCCCCCC&', '⠿', drag, drag and '&H101418&' or nil)
         x = x + grab_w + gap
     end
@@ -2580,8 +2612,9 @@ UI.render_edit_panel = function(w, h, size, pad, bh, gap)
     local r1 = pad + math.ceil(UI.badge_text_px(seg1, size)) + math.ceil(UI.badge_text_px(seg2, size))
         + gapx + math.ceil(UI.badge_text_px(seg3, size)) + gapx + math.ceil(UI.badge_text_px(seg4, size))
         + gap + donew
+    -- P42：编辑面板的色块用 edit-c0..7（改「这条标记」的颜色），不是普通面板的 color-0..7（改默认颜色）
     local color_row = {}
-    for _, a in ipairs(ACTIONS) do if a.color then color_row[#color_row + 1] = a end end
+    for i = 0, 7 do color_row[#color_row + 1] = { name = 'edit-c' .. i, label = color_name(i), color = i } end
     local colw = UI.label_px('编辑颜色', size) + gap
     for i = 0, 7 do colw = colw + UI.label_px(color_name(i), size) + 2 * pad + 2 + gap end
     colw = colw - gap
@@ -2634,7 +2667,7 @@ UI.render_edit_panel = function(w, h, size, pad, bh, gap)
     for _, f in ipairs(frames) do fr[#fr + 1] = { name = f[1], label = f[2] } end
     UI.panel_place({ size = size, pad = pad, bh = bh, gap = fgap }, lines, buttons, fr, y, left)
     UI.panel_place({ size = size, pad = pad, bh = bh, gap = gap }, lines, buttons,
-        { { name = 'edit-delete', label = '删除', hover_fg = '&H5A5AFF&', hover_bg = '&H782828&' } },
+        { { name = 'edit-delete', label = '删除', hover_fg = '&H5A5AFF&', hover_bg = '&H282878&' } },
         y, left + W - delw)
     y = y + bh + gap
     local twe = UI.label_px('改正文', size)
@@ -2731,9 +2764,9 @@ local function render_panel()
     end
     local color_row = {}
     for _, a in ipairs(ACTIONS) do if a.color then color_row[#color_row + 1] = a end end
-    local row_title = { btn('help', { disp = '?' }), btn('undo', { icon = 'undo' }),
+    local row_title = { btn('help', { disp = '?', center = true }), btn('undo', { icon = 'undo' }),
         btn('redo', { icon = 'redo' }), btn('save', { icon = 'save' }),
-        btn('toggle-panel', { disp = '×' }), btn('panel-min') }
+        btn('toggle-panel', { disp = '×', center = true }), btn('panel-min', { disp = '−', center = true }) }
     local row_main = { btn('prev'), btn('add', { fg_dyn = 'current' }), btn('next'),
         btn('delete-nearest', { gap_before = 24 }) }
     local row_extra = { btn('toggle-list'), btn('import-prompt'), btn('export-prompt'), btn('marker-mode') }
@@ -2964,6 +2997,35 @@ end
 
 -- 图标全部是【矢量多边形】（ASS \p1 绘图指令），不依赖字体：换字体/换系统都不会变形。
 -- 坐标一律在 20×20 的方格里，渲染时按 icon/20 缩放。
+-- P41：圆弧带多边形（撤销/重做图标用）—— 角度按屏幕坐标（0=右，90=下）；返回扁平 xy 表
+function arc_band(cx, cy, r_in, r_out, a0, a1, n)
+    local t = {}
+    for i = 0, n do
+        local a = math.rad(a0 + (a1 - a0) * i / n)
+        t[#t + 1] = cx + r_out * math.cos(a)
+        t[#t + 1] = cy + r_out * math.sin(a)
+    end
+    for i = n, 0, -1 do
+        local a = math.rad(a0 + (a1 - a0) * i / n)
+        t[#t + 1] = cx + r_in * math.cos(a)
+        t[#t + 1] = cy + r_in * math.sin(a)
+    end
+    return t
+end
+function icon_mirror(polys)
+    local o = {}
+    for i, pl in ipairs(polys) do
+        local q = {}
+        for j = 1, #pl, 2 do q[j] = 20 - pl[j]; q[j + 1] = pl[j + 1] end
+        o[i] = q
+    end
+    return o
+end
+ICON_UNDO = {
+    arc_band(11.8, 12.0, 3.2, 6.0, 248, 415, 12),   -- 弧：左上 → 顶 → 右 → 右下
+    { 1.2, 6.3, 9.6, 0.8, 9.6, 11.8 },               -- 左向箭头（底边贴住弧的起点）
+}
+ICON_REDO = icon_mirror(ICON_UNDO)
 local ICONS = {
     -- 打标记：Pr 的"盾牌"（五边形、底下带尖）
     marker = { { 2, 0, 18, 0, 18, 11, 10, 20, 2, 11 } },
@@ -3015,21 +3077,12 @@ local ICONS = {
         { 6, 3, 14, 3, 14, 1, 20, 6, 14, 11, 14, 9, 6, 9 },            -- 右向箭头
         SHIELD_SMALL,
     },
-    -- P41（2027-01-02）：撤销 / 重做 / 保存（标题行右侧的 3 个新图标；先按示意形状，真机后再调）
-    undo = {
-        { 4, 8, 10, 8, 10, 5, 4, 5, 4, 8 },                         -- 弯箭头尾段
-        { 4, 5, 4, 9, 8, 9, 12, 9, 16, 12, 16, 18, 12, 19, 6, 19, 4, 17, 4, 15, 8, 16, 12, 15, 13, 13, 10, 11, 4, 11 },
-        { 1, 5, 6, 1, 6, 9 },
-    },
-    redo = {
-        { 16, 8, 10, 8, 10, 5, 16, 5, 16, 8 },
-        { 16, 5, 16, 9, 12, 9, 8, 9, 4, 12, 4, 18, 8, 19, 14, 19, 16, 17, 16, 15, 12, 16, 8, 15, 7, 13, 10, 11, 16, 11 },
-        { 19, 5, 14, 1, 14, 9 },
-    },
+    -- P41（2027-01-02，按用户反馈重画）：撤销 / 重做 = 圆弧弯箭头（粗弧带 + 三角箭头）；保存 = 向下箭头 + 托盘
+    undo = ICON_UNDO,
+    redo = ICON_REDO,
     save = {
-        { 3, 2, 17, 2, 19, 4, 19, 18, 1, 18, 1, 4 },
-        { 5, 2, 5, 7, 14, 7, 14, 2 },
-        { 5, 12, 15, 12, 15, 18, 5, 18 },
+        { 8.3, 1.2, 11.7, 1.2, 11.7, 8.6, 15.0, 8.6, 10, 15.2, 5.0, 8.6, 8.3, 8.6 },       -- 向下箭头（杆 + 三角头）
+        { 2, 13.0, 5.2, 13.0, 5.2, 16.5, 14.8, 16.5, 14.8, 13.0, 18, 13.0, 18, 19.4, 2, 19.4 }, -- 托盘（U 形）
     },
 }
 
@@ -6157,6 +6210,13 @@ HANDLERS['edit-fwd1']       = function() edit_move(1) end
 HANDLERS['edit-back10']     = function() edit_move(-10) end
 HANDLERS['edit-fwd10']      = function() edit_move(10) end
 for i = 0, 7 do HANDLERS['edit-c' .. i] = color_handler(i) end
+-- P42（2027-01-02 修）：编辑态面板按钮的 script-binding 名（无键绑定）—— 之前没注册，点了全无反应
+for _, nm in ipairs({ 'edit-commit', 'edit-delete', 'edit-text', 'edit-back10', 'edit-back1', 'edit-fwd1', 'edit-fwd10' }) do
+    mp.add_key_binding(nil, nm, function() local fn = HANDLERS[nm]; if fn then fn() end end)
+end
+for i = 0, 7 do
+    mp.add_key_binding(nil, 'edit-c' .. i, function() local fn = HANDLERS['edit-c' .. i]; if fn then fn() end end)
+end
 -- 【步骤 1 占位】Enter = 从入点播放：真正的区间播放与出入点在步骤 2/3 接入；
 -- 先只提示，用来验证键位本身（Enter 已从「改正文」腾出来交给播放）。
 HANDLERS['in-set']      = function() if not UI.can_write() then UI.readonly_notify() return end set_in_point() end
@@ -6368,12 +6428,26 @@ UI.goto_keys = {
     { key = 'ESC',    name = 'goto-list-cancel' },
     { key = 'WHEEL_UP',   name = 'goto-list-wheelup' },
     { key = 'WHEEL_DOWN', name = 'goto-list-wheeldown' },
+    { key = '/',    name = 'goto-list-search' },
 }
 
 UI.goto_page = function()
     local _, h = osd_size()
     local size = math.max(14, math.floor(ui_font() * 0.85))
     return math.max(4, math.min(12, math.floor((h * 0.6) / (size * 1.5))))
+end
+
+-- P44（2027-01-02 反馈修）：检索 —— 老 input.select 可以打字过滤；自绘列表按 / 弹一个输入框，
+--   输入序号 / 正文片段 / 时间码片段过滤（空 = 不过滤）
+UI.goto_match = function(i, ftxt)
+    if ftxt == nil or ftxt == '' then return true end
+    local m = S.markers[i]
+    if tostring(i) == ftxt then return true end
+    local c = tostring(m.comment or ''):lower()
+    if c:find(ftxt, 1, true) then return true end
+    local tc = to_timecode(m.t, get_fps() or 25):lower()
+    if tc:find(ftxt, 1, true) then return true end
+    return false
 end
 
 UI.goto_render = function()
@@ -6385,26 +6459,38 @@ UI.goto_render = function()
     local lh = math.floor(size * 1.45)
     local pad = math.max(8, math.floor(size * 0.5))
     local rpp = UI.goto_page()
+    local ftxt = tostring(UI.goto_list.filter or ''):lower()
+    local view = {}
+    for i = 1, n do
+        if UI.goto_match(i, ftxt) then view[#view + 1] = i end
+    end
+    local vn = #view
     local sel, top = UI.goto_list.sel, UI.goto_list.top
     if sel < 1 then sel = 1 end
-    if sel > n then sel = n end
+    if sel > vn then sel = vn end
+    if sel < 1 then sel = 1 end
     if sel < top then top = sel end
     if sel > top + rpp - 1 then top = sel - rpp + 1 end
     if top < 1 then top = 1 end
-    if top > math.max(1, n - rpp + 1) then top = math.max(1, n - rpp + 1) end
+    if top > math.max(1, vn - rpp + 1) then top = math.max(1, vn - rpp + 1) end
     UI.goto_list.sel, UI.goto_list.top = sel, top
     local fps = get_fps() or 25
     local rows = {}
     local maxw = 0
-    for i = top, math.min(n, top + rpp - 1) do
+    local idxw = 0
+    for j = top, math.min(vn, top + rpp - 1) do
+        local i = view[j]
         local m = S.markers[i]
         local idx_s = tostring(i)
-        local rest = '  ' .. to_timecode(m.t, fps) .. '  ' .. tostring(m.comment or '')
-        local wpx = UI.label_px(idx_s, size) + UI.label_px(rest, size)
+        local rest = to_timecode(m.t, fps) .. '   ' .. tostring(m.comment or '')
+        local iw = math.ceil(UI.badge_text_px(idx_s, size))
+        if iw > idxw then idxw = iw end
+        local wpx = iw + 8 + UI.label_px(rest, size)
         if wpx > maxw then maxw = wpx end
-        rows[#rows + 1] = { i = i, idx = idx_s, rest = rest }
+        rows[#rows + 1] = { i = i, idx = idx_s, rest = rest, iw = iw }
     end
-    local head = '跳到哪个标记？  ' .. top .. '-' .. math.min(n, top + rpp - 1) .. ' / ' .. n
+    local head = '跳到哪个标记？  ' .. top .. '-' .. math.min(vn, top + rpp - 1) .. ' / ' .. vn
+    if ftxt ~= '' then head = head .. '   搜索：' .. tostring(UI.goto_list.filter) .. '  （/ 改 · / 清空）' end
     local hw = UI.label_px(head, size)
     if hw > maxw then maxw = hw end
     local bw = math.min(w - 40, maxw + pad * 2 + 8)
@@ -6420,11 +6506,17 @@ UI.goto_render = function()
             lines[#lines + 1] = rect_line(x0 + 4, yy - 1, bw - 8, lh, '&H4A4A4A&', '30')
         end
         local m = S.markers[r.i]
-        lines[#lines + 1] = text_line(x0 + pad, yy, size, ass_color(m.color or 0), r.idx, true)
-        lines[#lines + 1] = text_line(x0 + pad + UI.label_px(r.idx, size), yy, size, '&HFFFFFF&', r.rest, false)
+        local ix = x0 + pad
+        lines[#lines + 1] = text_line(ix, yy, size, ass_color(m.color or 0), r.idx, true)
+        local rx = ix + idxw + 8
+        lines[#lines + 1] = text_line(rx, yy, size, '&HFFFFFF&', r.rest, false)
         hits[#hits + 1] = { y0 = yy, y1 = yy + lh, i = r.i }
         yy = yy + lh
     end
+    if #rows == 0 then
+        lines[#lines + 1] = text_line(x0 + pad, yy, size, '&H9A9A9A&', '（无匹配；按 / 改搜索词，ESC 关闭）', false)
+    end
+    UI.goto_list.view = view
     UI.goto_list.hits = hits
     set_overlay(UI.goto_overlay, lines, w, h)
     mp.commandv('define-section', 'sm_goto_list', 'mbtn_left script-binding ' .. BIND_PREFIX .. 'goto-list-click', 'force')
@@ -6447,19 +6539,48 @@ end
 
 UI.goto_move = function(d)
     if not UI.goto_list then return end
-    local n = #S.markers
+    local vn = #(UI.goto_list.view or {})
     local s = UI.goto_list.sel + d
     if s < 1 then s = 1 end
-    if s > n then s = n end
+    if s > vn then s = vn end
+    if s < 1 then s = 1 end
     UI.goto_list.sel = s
     UI.goto_render()
 end
 
 UI.goto_ok = function()
     if not UI.goto_list then return end
-    local idx = UI.goto_list.sel
+    local view = UI.goto_list.view or {}
+    local idx = view[UI.goto_list.sel]
     UI.goto_close()
-    goto_marker(idx)
+    if idx then goto_marker(idx) end
+end
+
+UI.goto_search = function()
+    if not UI.goto_list then return end
+    for _, k in ipairs(UI.goto_keys) do pcall(mp.remove_key_binding, k.name) end
+    local cur = UI.goto_list.filter or ''
+    local done = false
+    local function fin(text)
+        if done then return end
+        done = true
+        if UI_INPUT_HIDDEN then UI_INPUT_HIDDEN = false; input_osc_restore() end
+        if not UI.goto_list then return end
+        if text ~= nil then UI.goto_list.filter = text end
+        UI.goto_list.sel, UI.goto_list.top = 1, 1
+        for _, k in ipairs(UI.goto_keys) do
+            pcall(mp.add_key_binding, k.key, k.name, UI.goto_key_handler(k.name))
+        end
+        UI.goto_render()
+    end
+    UI_INPUT_HIDDEN = true
+    input_osc_hide()
+    input.get({
+        prompt = '搜索标记（序号 / 正文 / 时间码；空 = 不过滤）',
+        default_text = cur,
+        submit = function(text) fin(text) end,
+        closed = function() fin(nil) end,
+    })
 end
 
 UI.goto_key_handler = function(name)
@@ -6473,6 +6594,7 @@ UI.goto_key_handler = function(name)
         elseif name == 'goto-list-cancel' then UI.goto_close()
         elseif name == 'goto-list-wheelup' then UI.goto_move(-1)
         elseif name == 'goto-list-wheeldown' then UI.goto_move(1)
+        elseif name == 'goto-list-search' then UI.goto_search()
         end
     end
 end
@@ -6480,7 +6602,7 @@ end
 UI.open_goto_list = function()
     if UI.edit then notify('正在编辑：先 Enter 完成 / ESC 取消'); return end
     if #S.markers == 0 then notify('还没有标记'); return end
-    UI.goto_list = { sel = 1, top = 1 }
+    UI.goto_list = { sel = 1, top = 1, filter = '' }
     for _, k in ipairs(UI.goto_keys) do
         pcall(mp.add_key_binding, k.key, k.name, UI.goto_key_handler(k.name))
     end
@@ -6647,18 +6769,22 @@ end
 -- 需要自己选路径时才用 Ctrl+Alt+E（保留原来的输入框）。
 register({ key = 'Ctrl+e', name = 'export-prompt', label = '导出标记',
     help = '直接导出（覆盖同名文件，不再弹框）' }, function()
+    if UI.edit then notify('正在编辑：先 Enter 完成 / ESC 取消'); return end
     export_to(default_export_path(false))
 end)
 register({ key = 'Ctrl+Shift+e', name = 'export-stamped', label = '导出标记（另存为迭代）',
     help = '直接导出并带时间戳（不覆盖，保留每一次的版本）' }, function()
+    if UI.edit then notify('正在编辑：先 Enter 完成 / ESC 取消'); return end
     export_to(default_export_path(true))
 end)
 register({ key = 'Ctrl+Alt+e', name = 'export-as', label = '导出标记（指定路径）',
     help = '弹出输入框，自己指定导出到哪个文件' }, function()
+    if UI.edit then notify('正在编辑：先 Enter 完成 / ESC 取消'); return end
     export_prompt(false)
 end)
 register({ key = 'Ctrl+i', name = 'import-prompt', label = '导入标记',
     help = '导入标记：先列同目录同名 CSV（含另存迭代的时间戳文件）选一个；末行「浏览……」手输路径' }, function()
+    if UI.edit then notify('正在编辑：先 Enter 完成 / ESC 取消'); return end
     import_pick()
 end)
 register({ key = 'F1', name = 'help', label = '帮助',
