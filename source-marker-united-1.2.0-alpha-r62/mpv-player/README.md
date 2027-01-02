@@ -62,7 +62,7 @@ mpv-player/
 - 导出：`Ctrl+e` 写出 `.csv`（给 Pr / Excel）+ `.json`（无损，带 fps 与源文件信息）。
 - 导入：`Ctrl+i` 支持 CSV / TSV / JSON / SRT。
 
-标记文件格式规范（v1）见仓库里的 `docs/marker-format.md`；本包产出的文件已用**真机测试通过的
+标记文件格式规范（v1）见本包 `标记文件格式-v1.md`（仓库 `docs/marker-format-面板侧.md`）；本包产出的文件已用**真机测试通过的
 Pr 面板 v1.0.0** 的真实解析器与导入循环逐条验证过（`added = 标记数`、`failed = 0`）。
 
 ---
@@ -97,8 +97,8 @@ script-opts=source-markers-panel=yes,source-markers-time_format=ms,source-marker
 | 组件 | 版本 | 来源 |
 |---|---|---|
 | mpv | **0.41.0**（2025-12-21，`mpv-v0.41.0-x86_64-pc-windows-msvc`） | 官方 GitHub Release，**二进制未做任何改动** |
-| source-markers.lua | 插件 1.0.1-alpha（本仓库 `player-plugin/source-markers.lua`） | 同哈希随包提供，见 `SHA256SUMS.txt` |
-| 标记格式 | v1（`docs/marker-format.md`） | — |
+| source-markers.lua | 插件 **1.2.0-alpha r62**（本包 `mpv-player/portable_config/scripts/source-markers.lua`） | 同哈希随包提供，见 `SHA256SUMS.txt` |
+| 标记格式 | v1（`标记文件格式-v1.md`） | — |
 
 **校验**：在包里运行 `校验.ps1`（或 `Get-FileHash -Algorithm SHA256`）对照 `SHA256SUMS.txt`。
 
