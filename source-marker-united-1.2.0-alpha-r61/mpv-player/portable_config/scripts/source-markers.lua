@@ -26,7 +26,7 @@
   标记模式（F10）键位：M 打标记 · Shift+M 下一个 · Ctrl+Shift+M 上一个 · Del 删除最近 · Enter 从入点播放
       I / O 设入点 / 出点 · Shift+I / Shift+O 转到入点 / 出点 · Ctrl+Shift+I / Ctrl+Shift+O 清除入点 / 出点
       Ctrl+Shift+X 清除入点+出点 · Ctrl+Alt+M 清除所选标记 · 方向键 = mpv 默认跳转
-  编辑态：, . / ←→ 挪 ±1 帧 · [ ] / Shift+←→ 挪 ±10 帧 · 0–7 改色 · T 改正文 · Del 删这条 · ESC 完成
+  编辑态：, . / ←→ 挪 ±1 帧 · [ ] / Shift+←→ 挪 ±10 帧 · 0–7 改色 · T 改正文 · Del 删这条 · Enter 完成 · ESC 取消（回滚）
 
   关于 name 列：列按格式 v1 保留在表头里，但内容留空。
   Pr 面板的标记名只取「备注/comment 列」，name 列整列忽略，所以本插件不再生成 M01/M02 之类的
@@ -1092,10 +1092,28 @@ end
 -- 前向声明：下面这两件事定义在文件后段（Lua 的 local 必须先声明后使用）
 local save_ui_state = nil        -- 界面状态持久化（定义在文件末尾附近）
 local redraw_ui      = nil        -- 面板 / 帮助浮窗重绘（定义在按钮面板那一段之后）
+UNDO                 = nil        -- P40：撤销栈（全局名；主 chunk 的 local 名额已满 200）
 -- P5-1：输入框打开期间临时隐藏控制栏与时间轴。mpv 的 mp.input 输入框画在屏幕底部，
 -- 正好被 Pr 风格控制栏压住（用户报「下方的操作栏会把 console 挡住」）。
 -- 只在这个开关上做判断，不动 UI.bar —— 用户对 OSD 的设置不能因为我们弹一次输入框就被改掉。
 local UI_INPUT_HIDDEN = false
+
+-- P45（2027-01-02）：输入框/列表打开期间，连同 mpv 自带 OSC 一起藏掉（只有面板样式下 osc=yes）。
+-- 实测：osc-visibility 属性不存在；osc=no/yes 切换是即时（同毫秒）卸载/重载 @osc.lua，开销可忽略。
+INPUT_OSC_SAVED = nil
+function input_osc_hide()
+    if INPUT_OSC_SAVED == nil then
+        local v = mp.get_property('osc')
+        INPUT_OSC_SAVED = v or 'no'
+        if v == 'yes' then mp.set_property('osc', 'no') end
+    end
+end
+function input_osc_restore()
+    if INPUT_OSC_SAVED == nil then return end
+    local v = INPUT_OSC_SAVED
+    INPUT_OSC_SAVED = nil
+    if mp.get_property('osc') ~= v then mp.set_property('osc', v) end
+end
 
 local function toggle_list()
     S.show_list = not S.show_list
@@ -1141,6 +1159,7 @@ end
 local function set_in_point()
     local t = head_time()
     if not t then notify('没有正在播放的文件') return end
+    if UNDO then UNDO.push('设入点') end
     IN_FRAME = frame_of(t)
     local cleared = ''
     if OUT_FRAME and OUT_FRAME <= IN_FRAME then OUT_FRAME = nil; cleared = '（原出点已清）' end
@@ -1153,6 +1172,7 @@ end
 local function set_out_point()
     local t = head_time()
     if not t then notify('没有正在播放的文件') return end
+    if UNDO then UNDO.push('设出点') end
     OUT_FRAME = frame_of(t)
     local cleared = ''
     if IN_FRAME and OUT_FRAME <= IN_FRAME then IN_FRAME = nil; cleared = '（原入点已清）' end
@@ -1165,6 +1185,7 @@ end
 local RANGE_ARMED = false
 
 local function clear_inout()
+    if (IN_FRAME or OUT_FRAME) and UNDO then UNDO.push('清除出入点') end
     IN_FRAME, OUT_FRAME = nil, nil
     notify('已清除出入点')
     log('已清除出入点')
@@ -1192,6 +1213,7 @@ local function add_marker(comment)
     if dup then
         local text = comment and trim(comment) or ''
         if text ~= '' then
+            if UNDO then UNDO.push('改正文') end
             S.markers[dup].comment = text
             save_sidecar()
             if S.show_list then update_overlay() end
@@ -1211,6 +1233,7 @@ local function add_marker(comment)
         comment = comment and trim(comment) or '',
         color = tonumber(S.color) or 0,
     }
+    if UNDO then UNDO.push('打标记') end
     S.markers[#S.markers + 1] = m
     sort_markers()
     save_sidecar()
@@ -1359,6 +1382,7 @@ local function delete_nearest()
         notify(string.format('附近 %g 秒内没有标记（当前共 %d 条）', NEAREST_WINDOW, #S.markers))
         return
     end
+    if UNDO then UNDO.push('删除标记') end
     local m = table.remove(S.markers, idx)
     save_sidecar()
     update_overlay()
@@ -1369,6 +1393,7 @@ end
 
 local function clear_markers()
     local n = #S.markers
+    if n > 0 and UNDO then UNDO.push('清空标记') end
     S.markers = {}
     save_sidecar()
     update_overlay()
@@ -1383,6 +1408,7 @@ local function edit_nearest(text)
         return
     end
     local m = S.markers[idx]
+    if UNDO then UNDO.push('改正文') end
     m.comment = trim(text or '')          -- 只改正文；name 列留空
     save_sidecar()
     update_overlay()
@@ -1460,12 +1486,14 @@ local function ask_text(prompt, default, callback)
         answered = true
         if UI_INPUT_HIDDEN then
             UI_INPUT_HIDDEN = false
+            input_osc_restore()                      -- P45：mpv 自带 OSC 也恢复
             if redraw_ui then redraw_ui() end        -- 答完立刻把控制栏画回来
         end
         callback(text)
     end
     if input then
         UI_INPUT_HIDDEN = true                       -- P5-1：让开底部，输入框才看得见
+        input_osc_hide()                             -- P45：mpv 自带 OSC 一并藏掉
         if SM_TIP_RESET then SM_TIP_RESET() end      -- P37：输入框打开时 tooltip 也收掉（ask_text 在 UI 局部声明之前 ⇒ 走全局钩子）
         if redraw_ui then redraw_ui() end
         input.get({
@@ -1481,6 +1509,9 @@ local function ask_text(prompt, default, callback)
         notify('无法弹出输入框：' .. (o.python or 'python') .. ' 或 TEMP 不可用（可先按 F10 进标记模式、M 打标记，再手工编辑 sidecar/CSV）')
         return false
     end
+    UI_INPUT_HIDDEN = true
+    input_osc_hide()
+    if redraw_ui then redraw_ui() end
     local args = { o.python or 'python', helper, prompt or '', default or '' }
     mp.command_native_async({
         name = 'subprocess',
@@ -1594,6 +1625,7 @@ local function import_from(path)
         notify('没有解析出标记，检查时间列/格式')
         return
     end
+    if UNDO then UNDO.push('导入') end
     if o.import_mode == 'append' then
         for _, m in ipairs(markers) do S.markers[#S.markers + 1] = m end
     else
@@ -1606,6 +1638,80 @@ local function import_from(path)
     log('已导入 %d 个标记自 %s', #markers, path)
 end
 
+-- P41（2027-01-02，用户 m26302）：导入标记 —— 先列同目录「同名 CSV」候选（含另存为迭代的时间戳文件）
+--   匹配：文件名以素材名开头、.csv 结尾（大小写不敏感）；<base>_markers.csv 置顶，其余 mtime 新→旧
+--   末行「浏览……」→ 手输路径；无候选 / 目录不可读 → 直接落回输入框
+function import_pick()   -- 全局名（此处在 UI 表声明之前）
+    local path = mp.get_property('path') or ''
+    local dir = dir_of(path)
+    local base = base_of(path)
+    local function manual()
+        ask_text('从哪个文件导入？（CSV/TSV/JSON/SRT）', S.last_export or S.sidecar or '', function(text)
+            if text == nil then return end
+            import_from(text)
+        end)
+    end
+    if not dir or not base or base == '' then manual(); return end
+    local files = utils.readdir and utils.readdir(dir, 'files') or nil
+    if type(files) ~= 'table' then
+        notify('读不到素材目录：' .. tostring(dir))
+        manual()
+        return
+    end
+    local bl = base:lower()
+    local cand = {}
+    for _, name in ipairs(files) do
+        local nl = name:lower()
+        if nl:sub(1, #bl) == bl and nl:match('%.csv$') then
+            local fi = utils.file_info and utils.file_info(dir .. '/' .. name) or nil
+            cand[#cand + 1] = { name = name, mtime = (fi and fi.mtime) or 0 }
+        end
+    end
+    if #cand == 0 then
+        notify(string.format('同目录没找到 %s*.csv', base))
+        manual()
+        return
+    end
+    local top = bl .. '_markers.csv'
+    table.sort(cand, function(a, b)
+        local at, bt = (a.name:lower() == top), (b.name:lower() == top)
+        if at ~= bt then return at end
+        if a.mtime ~= b.mtime then return a.mtime > b.mtime end
+        return a.name:lower() < b.name:lower()
+    end)
+    local items = {}
+    for _, c in ipairs(cand) do items[#items + 1] = c.name end
+    items[#items + 1] = '浏览……'
+    local function after(idx)
+        if idx == nil then return end
+        if idx == #cand + 1 then manual(); return end
+        import_from(dir .. '/' .. cand[idx].name)
+    end
+    if input and input.select then
+        UI_INPUT_HIDDEN = true
+        input_osc_hide()
+        if redraw_ui then redraw_ui() end
+        local done = false
+        local function pick(id)
+            if done then return end
+            done = true
+            if UI_INPUT_HIDDEN then
+                UI_INPUT_HIDDEN = false
+                input_osc_restore()
+                if redraw_ui then redraw_ui() end
+            end
+            after(id)
+        end
+        input.select({
+            prompt = '从哪个文件导入？（同目录同名 CSV）',
+            items = items,
+            submit = function(id) pick(id) end,
+            closed = function() pick(nil) end,
+        })
+        return
+    end
+    manual()
+end
 ----------------------------------------------------------------------
 -- 界面：帮助浮窗 + 可点击的按钮面板
 --
@@ -1748,6 +1854,104 @@ UI.can_write = function() return UI.mode == true or UI.edit ~= nil end
 UI.readonly_notify = function()
     notify('只读：按 F10 进入标记模式后才能编辑标记')
     msg.verbose('只读拦截：提示（写动作/进编辑被拦）')
+    if UI.flash_mode_button then UI.flash_mode_button() end   -- P41：标记模式按钮闪一下
+end
+
+----------------------------------------------------------------------
+-- P40（2027-01-02）：撤销 / 重做 / 保存（Ctrl+Z / Ctrl+Shift+Z / Ctrl+S）
+--   快照式：每步 = S.markers 深拷贝 + 入/出点；最多 50 步（超出丢最旧）。
+--   可撤 = 打标记 / 删 / 改色 / 改正文 / 挪帧 / 出入点 / 导入 / 清空 / 清除所选
+--   不可撤 = 播放头位置 / 可见范围（时间轴缩放平移）
+--   撤销 / 重做：只读态拦并提示；编辑态禁用（无效）。
+----------------------------------------------------------------------
+UNDO = { stack = {}, redo = {}, max = 50 }
+
+function UNDO.snapshot()
+    local copy = {}
+    for i, m in ipairs(S.markers) do
+        copy[i] = { t = m.t, name = m.name, comment = m.comment, color = m.color }
+    end
+    return { markers = copy, inf = IN_FRAME, outf = OUT_FRAME }
+end
+
+function UNDO.has(mk)
+    for _, x in ipairs(S.markers) do if x == mk then return true end end
+    return false
+end
+
+function UNDO.apply(snap)
+    S.markers = {}
+    for i, m in ipairs(snap.markers) do
+        S.markers[i] = { t = m.t, name = m.name, comment = m.comment, color = m.color }
+    end
+    IN_FRAME, OUT_FRAME = snap.inf, snap.outf
+    sort_markers()
+    if UI.edit and not UNDO.has(UI.edit) then UI.edit = nil end
+    if UI.tl_sel and not UNDO.has(UI.tl_sel) then UI.tl_sel = nil end
+    save_sidecar()
+    if S.show_list then update_overlay() end
+    if redraw_ui then redraw_ui() end
+end
+
+UNDO.push = function(label)
+    local snap = UNDO.snapshot()
+    snap.label = label or '修改'
+    UNDO.stack[#UNDO.stack + 1] = snap
+    while #UNDO.stack > UNDO.max do table.remove(UNDO.stack, 1) end
+    UNDO.redo = {}
+    msg.verbose(string.format('撤销栈：入栈 %s（%d/%d）', snap.label, #UNDO.stack, UNDO.max))
+end
+
+UNDO.clear = function()
+    UNDO.stack = {}
+    UNDO.redo = {}
+    msg.verbose('撤销栈：已清空')
+end
+
+function UNDO.undo()
+    if UI.edit then msg.verbose('撤销：编辑态中禁用'); return end
+    if not UI.can_write() then UI.readonly_notify() return end
+    local n = #UNDO.stack
+    if n == 0 then notify('没有可撤销的'); return end
+    local snap = UNDO.stack[n]
+    table.remove(UNDO.stack, n)
+    local cur = UNDO.snapshot(); cur.label = snap.label
+    UNDO.redo[#UNDO.redo + 1] = cur
+    UNDO.apply(snap)
+    notify(string.format('已撤销：%s（%d/%d）', snap.label, #UNDO.stack, UNDO.max))
+    log('撤销：%s（剩 %d 步 / redo %d）', snap.label, #UNDO.stack, #UNDO.redo)
+end
+
+function UNDO.redo_op()
+    if UI.edit then msg.verbose('重做：编辑态中禁用'); return end
+    if not UI.can_write() then UI.readonly_notify() return end
+    local n = #UNDO.redo
+    if n == 0 then notify('没有可重做的'); return end
+    local snap = UNDO.redo[n]
+    table.remove(UNDO.redo, n)
+    local cur = UNDO.snapshot(); cur.label = snap.label
+    UNDO.stack[#UNDO.stack + 1] = cur
+    while #UNDO.stack > UNDO.max do table.remove(UNDO.stack, 1) end
+    UNDO.apply(snap)
+    notify(string.format('已重做：%s（%d/%d）', snap.label, #UNDO.stack, UNDO.max))
+    log('重做：%s（stack %d / redo %d）', snap.label, #UNDO.stack, #UNDO.redo)
+end
+
+function UNDO.save()
+    save_sidecar()
+    notify('已保存 sidecar')
+    log('保存：%s', sidecar_path() or '?')
+end
+
+-- P41（2027-01-02）：只读态点了置灰按钮 → 标记模式按钮闪一下（0.5 s 亮蓝）
+UI.mode_flash_until = 0
+UI.flash_mode_button = function()
+    UI.mode_flash_until = mp.get_time() + 0.5
+    if redraw_ui then redraw_ui() end
+    mp.add_timeout(0.55, function()
+        UI.mode_flash_until = 0
+        if redraw_ui then redraw_ui() end
+    end)
 end
 -- 第 9 条 r48：上次渲染出的面板几何 {x,y,w,h} 存在 UI.panel_geom 里 —— 主 chunk 的局部变量已到
 -- Lua 5.1 的 200 个上限（:4472 报 "main function has more than 200 local variables"），新东西不能再开 local
@@ -1956,6 +2160,7 @@ UI.help_build = function()
     local G = {}
     G[#G + 1] = { title = '只读默认（F10 关）', rows = {
         r('toggle-list'), r('next'), r('prev'), r('goto-prompt'),
+        r('undo'), r('redo'), r('save'),
         k(ck, string.format('选择标记颜色（当前 %d %s）；0 绿 1 红 2 紫 3 橙 4 黄 5 白 6 蓝 7 青（只读下拦截）', S.color, color_name(S.color))),
         s('只读：可浏览 / 导入导出；新增、修改、删除与编辑态都要先按 F10 进标记模式'),
         s('打标记 M · 改正文 · 删除 → 见下面「标记模式 / 编辑态」组'),
@@ -1995,7 +2200,9 @@ UI.help_build = function()
         k('0 – 7', '编辑态：改【这条】的颜色（0 绿 … 7 青）'),
         k('T', '编辑态：改正文'),
         k('Del', '编辑态：删除这条'),
-        k('ESC', '编辑态：完成（退出编辑态）'),
+        k('Enter', '编辑态：完成（保留改动退出）'),
+        k('ESC', '编辑态：取消（回滚到进入编辑态时的样子）'),
+        s('开始播放会自动完成并退出编辑态；编辑态中撤销/重做禁用'),
     } }
     G[#G + 1] = { title = '界面 / OSD', rows = {
         r('help'), r('toggle-panel'), r('switch-osd'), r('panel-min'), r('panel-grab'),
@@ -2173,43 +2380,94 @@ UI.ass_color, UI.swatch_colors = ass_color, swatch_colors
 -- 嵌套函数要用的外层 local 必须先在 render_panel 里中继成 upvalue，累积后直接超限
 -- （报错原文 "function at line 1953 has more than 60 upvalues"）。抽到顶层后它们直接引用
 -- main chunk 的 local，把额度还给 render_panel 自己，后续加功能也不会再撞这堵墙。
+-- P41（2027-01-02）：hover 小框只给 3 个「复合操作」按钮（每个操作一行，不带键盘快捷键）
+UI.PANEL_HOVER_TIPS = {
+    add =            { '左键  打标记', 'Alt+左键  打标记 + 正文' },
+    ['export-prompt'] = { '左键  覆盖同名导出', 'Alt+左键  另存为迭代（带时间戳）', 'Ctrl+左键  指定路径' },
+    ['toggle-list']  = { '左键  标记列表', 'Alt+左键  按序跳转' },
+}
+
+-- P41：面板按钮的 input section（复合操作按钮带修饰键行）
+UI.panel_section_def = function(b)
+    local L = { 'mbtn_left script-binding ' .. BIND_PREFIX .. b.name }
+    if b.name == 'add' then
+        L[#L + 1] = 'Alt+MBTN_LEFT script-binding ' .. BIND_PREFIX .. 'add-prompt'
+    elseif b.name == 'export-prompt' then
+        L[#L + 1] = 'Alt+MBTN_LEFT script-binding ' .. BIND_PREFIX .. 'export-stamped'
+        L[#L + 1] = 'Ctrl+MBTN_LEFT script-binding ' .. BIND_PREFIX .. 'export-as'
+    elseif b.name == 'toggle-list' then
+        L[#L + 1] = 'Alt+MBTN_LEFT script-binding ' .. BIND_PREFIX .. 'goto-prompt'
+    end
+    return table.concat(L, '\n')
+end
+
 UI.panel_place = function(cfg, lines, buttons, list, y, start_x)
     local size, pad, bh, gap = cfg.size, cfg.pad, cfg.bh, cfg.gap
     local x = start_x or cfg.left
+    local WRITE_DIS = { add = true, ['add-prompt'] = true, ['edit-nearest'] = true,
+        ['delete-nearest'] = true, undo = true, redo = true }
     for _, a in ipairs(list) do
-        -- 第 9 条 r48：宽度 = 实测字宽 + 左右各 pad（+2 是抗四舍五入的余量），文字按 (bw-tw)/2 居中
-        local tw = UI.label_px(a.label, size)
-        local bw = tw + 2 * pad + 2
+        if a.gap_before then x = x + a.gap_before end
+        local label = a.disp or a.label
+        local tw = UI.label_px(label, size)
+        local bw = a.icon and bh or (tw + 2 * pad + 2)
         local hovered = (UI.hover == a.name)
-        -- 第 9 条 r48：拖动中其它按钮的命中区已整体关掉，视觉上也要跟上（灰字 + 淡底），
-        -- 否则用户会以为还能点，点下去却没反应
-        -- P39：只读下写按钮置灰（不重绘裁剪、不变布局；不注册点击 section）
-        local write_dis = (not UI.can_write()) and (a.name == 'add' or a.name == 'add-prompt'
-            or a.name == 'edit-nearest' or a.name == 'delete-nearest')
+        local write_dis = (not UI.can_write()) and (WRITE_DIS[a.name] == true)
         local dis = (UI.panel_drag and a.name ~= 'panel-grab') or write_dis
-        buttons[#buttons + 1] = { name = a.name, label = a.label, x = x, y = y, w = bw, h = bh, disabled = write_dis, write = write_dis }
+        buttons[#buttons + 1] = { name = a.name, label = a.label, x = x, y = y, w = bw, h = bh,
+            disabled = write_dis, write = write_dis }
         local hov = hovered and not dis
         local bg, alpha = '&H333333&', '35'
-        if a.color then
-            -- 色块：保持它自己的颜色；拖动中只降饱和度，不涂灰（涂灰会被读成"颜色变了"）
-            bg = UI.ass_color(a.color)
-            if dis then bg = UI.dim_ass(bg, 0.22) end
-            alpha = hov and '10' or '35'
-        elseif hov then
-            -- 悬停色维持原来的土黄（用户 m06925：亮蓝只留给"抓手已激活"，悬停不必另开一套颜色）
-            bg, alpha = '&H3C6E9E&', '10'
-        elseif dis then
-            bg, alpha = '&H333333&', '12'
-        end
+        if hov then bg, alpha = (a.hover_bg or '&H3C6E9E&'), '10'
+        elseif dis then bg, alpha = '&H333333&', '12' end
         lines[#lines + 1] = UI.rect_line(x, y, bw, bh, bg, alpha)
         local fg, oc = '&HFFFFFF&', '&H000000&'
-        if a.color then fg, oc = UI.swatch_colors(a.color) end
+        if a.fg_dyn == 'current' and not dis then fg = UI.ass_color(S.color) end
+        if a.name == 'marker-mode' and not dis then
+            local fl = UI.mode_flash_until and mp.get_time() < UI.mode_flash_until
+            if UI.mode or fl then fg = '&HFFD050&' end
+        end
+        if hov and a.hover_fg then fg = a.hover_fg end
         if dis then fg, oc = '&H8A8A8A&', '&H000000&' end
-
-        lines[#lines + 1] = UI.text_line(x + math.floor((bw - tw) / 2), y + pad, size, fg, a.label, hov, oc)
+        if a.icon then
+            local icon_px = bh - 2 * pad + 2
+            local ipx = math.floor(x + (bw - icon_px) / 2)
+            for _, poly in ipairs((UI.icons and UI.icons[a.icon]) or {}) do
+                lines[#lines + 1] = UI.poly_line(ipx, y + pad - 1, icon_px / 20, fg, '00', poly)
+            end
+        else
+            lines[#lines + 1] = UI.text_line(x + math.floor((bw - tw) / 2), y + pad, size, fg, label, hov, oc)
+        end
         x = x + bw + gap
     end
     return y + bh + gap
+end
+
+-- P41：颜色行（前缀 + 8 色块；无数字；块宽 = 字宽 + 2pad + 2；文字居中）
+UI.panel_color_row = function(cfg, lines, buttons, left, y, prefix, sel, dis)
+    local size, pad, bh, gap = cfg.size, cfg.pad, cfg.bh, cfg.gap
+    local cx = left
+    local ptw = UI.label_px(prefix, size)
+    lines[#lines + 1] = UI.text_line(cx, y + pad, size, '&HFFFFFF&', prefix, false)
+    cx = cx + ptw + gap
+    for _, a in ipairs(cfg.color_row) do
+        local tw = UI.label_px(a.label, size)
+        local bw = tw + 2 * pad + 2
+        local chosen = (a.color == sel)
+        buttons[#buttons + 1] = { name = a.name, label = a.label, x = cx, y = y, w = bw, h = bh, disabled = dis, write = true }
+        if chosen then
+            lines[#lines + 1] = UI.rect_line(cx - 3, y - 3, bw + 6, bh + 6,
+                dis and '&H9A9A9A&' or '&HFFFFFF&', '0')
+        end
+        local swbg = UI.ass_color(a.color)
+        if dis then swbg = UI.dim_ass(swbg, 0.28) end
+        lines[#lines + 1] = UI.rect_line(cx, y, bw, bh, swbg, chosen and '0' or '40')
+        local fg, oc = UI.swatch_colors(a.color)
+        if dis then fg, oc = '&H8E8E8E&', '&H000000&' end
+        lines[#lines + 1] = UI.text_line(cx + math.floor((bw - tw) / 2), y + pad, size, fg, a.label, chosen and not dis, oc)
+        cx = cx + bw + gap
+    end
+    return cx - gap
 end
 
 UI.panel_draw = function(cfg, left, top)
@@ -2217,62 +2475,206 @@ UI.panel_draw = function(cfg, left, top)
     local size, pad, bh, gap = cfg.size, cfg.pad, cfg.bh, cfg.gap
     local lines, buttons = {}, {}
     local y = top + 4
-    -- 第 9 条 r48：标题行最左是拖动抓手 ⠿。拖动中它变高亮、标题改成"怎么放下"的提示，
-    -- 位置随抓手右移（标题宽度按当前文案重算，所以不用外面传 title_w 进来）。
     local drag = UI.panel_drag
-    local grab_tw = UI.label_px('⠿', size)
-    local grab_w = grab_tw + 2 * pad + 2
-    buttons[#buttons + 1] = { name = 'panel-grab', label = '⠿', x = left + pad, y = y, w = grab_w, h = bh }
-    -- 抓手是唯一用亮蓝表示"已激活"的按钮（用户 m06925 指定）；普通按钮悬停仍是土黄
-    lines[#lines + 1] = UI.rect_line(left + pad, y, grab_w, bh,
-        drag and '&HFFD050&' or '&H333333&', drag and '10' or '35')
-    lines[#lines + 1] = UI.text_line(left + pad + math.floor((grab_w - grab_tw) / 2), y + pad, size,
-        drag and '&HFFFFFF&' or '&HCCCCCC&', '⠿', drag, drag and '&H101418&' or nil)
-    local title_txt = drag and '移动中 · 点 ⠿ 或停 0.6s 放下 · ESC 取消' or cfg.title
-    local title_w = UI.label_px(title_txt, size) + 2 * pad
-    lines[#lines + 1] = UI.text_line(left + pad + grab_w + gap, y + pad, size,
-        drag and '&HFFD050&' or '&H4DE0FF&', title_txt, true)
-    UI.panel_place(cfg, lines, buttons, cfg.row_title, y, left + pad + grab_w + gap + title_w)   -- 标题行右侧：帮助 / 关闭
-    y = y + bh + gap
-
-    -- 颜色行：8 个色块（数字即 Pr 的颜色索引）；选中项用白色外圈 + 加粗标出
-    local cx = left
-    -- 第 9 条 r48：色块**不走 place()**，所以拖动中的"降饱和度"要在这里单独做 ——
-    -- 涂成灰底会被读成"颜色索引变了"，只把饱和度压下去才是对的
-    local sw_dis = UI.panel_drag or (not UI.can_write())   -- P39：只读下色块置灰（随 Ctrl+0..7 一起）
-    for _, a in ipairs(cfg.color_row) do
-        local bw = math.floor(size * 2.9)
-        local chosen = (a.color == S.color)
-        buttons[#buttons + 1] = { name = a.name, label = a.label, x = cx, y = y, w = bw, h = bh, disabled = sw_dis, write = true }
-        if chosen then
-            lines[#lines + 1] = UI.rect_line(cx - 3, y - 3, bw + 6, bh + 6,
-                sw_dis and '&H9A9A9A&' or '&HFFFFFF&', '0')
-        end
-        local swbg = UI.ass_color(a.color)
-        if sw_dis then swbg = UI.dim_ass(swbg, 0.28) end
-        lines[#lines + 1] = UI.rect_line(cx, y, bw, bh, swbg, chosen and '0' or '40')
-        local fg, oc = UI.swatch_colors(a.color)
-        if sw_dis then fg, oc = '&H8E8E8E&', '&H000000&' end
-        lines[#lines + 1] = UI.text_line(cx + pad, y + pad, size, fg,
-            string.format('%d %s', a.color, a.label), chosen and not sw_dis, oc)
-        cx = cx + bw + gap
+    local x = left + pad
+    -- P41：品牌期（首次显示起 3 秒）不画 ⠿，标题只写 Source Markers；之后 ⠿ + 「N 个标记」
+    if not cfg.brand then
+        local grab_tw = UI.label_px('⠿', size)
+        local grab_w = grab_tw + 2 * pad + 2
+        buttons[#buttons + 1] = { name = 'panel-grab', label = '⠿', x = x, y = y, w = grab_w, h = bh }
+        lines[#lines + 1] = UI.rect_line(x, y, grab_w, bh,
+            drag and '&HFFD050&' or '&H333333&', drag and '10' or '35')
+        lines[#lines + 1] = UI.text_line(x + math.floor((grab_w - grab_tw) / 2), y + pad, size,
+            drag and '&HFFFFFF&' or '&HCCCCCC&', '⠿', drag, drag and '&H101418&' or nil)
+        x = x + grab_w + gap
     end
+    local title_txt = drag and '移动中 · 点 ⠿ 或停 0.6s 放下 · ESC 取消' or cfg.title
+    local title_w = math.ceil(UI.badge_text_px(title_txt, size)) + 2 * pad
+    lines[#lines + 1] = UI.text_line(x, y + pad, size,
+        drag and '&HFFD050&' or '&H4DE0FF&', title_txt, true)
+    x = x + title_w + gap
+    UI.panel_place(cfg, lines, buttons, cfg.row_title, y, x)   -- 标题行右侧：? ↶ ↷ 💾 × −
     y = y + bh + gap
 
-    y = UI.panel_place(cfg, lines, buttons, cfg.row_main, y)
-    y = UI.panel_place(cfg, lines, buttons, cfg.row_extra, y)
+    local sw_dis = UI.panel_drag or (not UI.can_write())
+    UI.panel_color_row(cfg, lines, buttons, left, y, '默认颜色', S.color, sw_dis)
+    y = y + bh + gap
+
+    y = UI.panel_place(cfg, lines, buttons, cfg.row3, y)
+    local y4 = y
+    local ny = UI.panel_place(cfg, lines, buttons, cfg.row4, y4)
+    if cfg.readonly_hint then
+        local lastb = buttons[#buttons]
+        local hx = lastb and (lastb.x + lastb.w + gap) or left
+        local tw = UI.label_px('只读', size)
+        lines[#lines + 1] = UI.text_line(hx, y4 + pad, size, '&H9A9A9A&', '只读', false)
+        buttons[#buttons + 1] = { name = '__ro_hint', label = '只读', x = hx, y = y4, w = tw, h = bh }
+    end
+    y = ny
+
+    -- P41 hover 小框（只给复合操作按钮；每个操作一行）
+    do
+        local tips = cfg.hover_tips and cfg.hover_tips[UI.hover or '']
+        if tips and #tips > 0 then
+            local hb
+            for _, b in ipairs(buttons) do if b.name == UI.hover then hb = b break end end
+            if hb then
+                local ts = math.max(13, math.floor(size * 0.75))
+                local lh2 = math.floor(ts * 1.35)
+                local tw2 = 0
+                for _, ln in ipairs(tips) do
+                    local wln = UI.label_px(ln, ts)
+                    if wln > tw2 then tw2 = wln end
+                end
+                local bw2 = tw2 + 14
+                local bh2 = lh2 * #tips + 8
+                local tx = hb.x + math.floor(hb.w / 2 - bw2 / 2)
+                if tx < 4 then tx = 4 end
+                local maxx = (cfg.osd_w or 1280) - 4
+                if tx + bw2 > maxx then tx = maxx - bw2 end
+                local ty = hb.y - bh2 - 5
+                if ty < 4 then ty = hb.y + hb.h + 5 end
+                lines[#lines + 1] = UI.round_rect_line(tx, ty, bw2, bh2, 4, '&H141414&', '12')
+                for i, ln in ipairs(tips) do
+                    lines[#lines + 1] = UI.text_line(tx + 7, ty + 4 + (i - 1) * lh2, ts, '&HFFFFFF&', ln, false)
+                end
+            end
+        end
+    end
     return lines, buttons
 end
 
 -- 首遍（left/top 取 0）：只量内容宽高
 UI.panel_measure = function(cfg)
     local _, bs = UI.panel_draw(cfg, 0, 0)
-    local pw, ph = 0, cfg.total_h
+    local pw, ph = 0, 0
     for _, b in ipairs(bs) do
         if b.x + b.w > pw then pw = b.x + b.w end
         if b.y + b.h > ph then ph = b.y + b.h end
     end
     return pw + cfg.pad, ph + 4
+end
+
+----------------------------------------------------------------------
+-- P42（2027-01-02）：编辑态面板（4 行，行高不变）
+--   行1: 正在编辑：n/n 时间码 颜色名      [完成]（贴右）
+--   行2: 编辑颜色 [8 色块]（高亮 = 这条标记的颜色）
+--   行3: −10帧 −1帧 +1帧 +10帧（gap 10）  [删除]（贴右）
+--   行4: [改正文] 正文：<comment 截断…>
+----------------------------------------------------------------------
+-- P42：编辑态面板配色（直接写字面量，避免占用顶层 local 名额）
+
+UI.render_edit_panel = function(w, h, size, pad, bh, gap)
+    local m = UI.edit
+    if not m then return end
+    local total = #S.markers
+    local idx = 1
+    for i, x in ipairs(S.markers) do if x == m then idx = i break end end
+    local seg1 = '正在编辑：'
+    local seg2 = string.format('%d/%d', idx, total)
+    local seg3 = UI.edit_tc and UI.edit_tc(m.t) or tostring(m.t)
+    local seg4 = color_name(m.color or 0)
+    local gapx = math.floor(size * 0.6)
+    local donew = UI.label_px('完成', size) + 2 * pad + 2
+    local delw = UI.label_px('删除', size) + 2 * pad + 2
+    local r1 = pad + math.ceil(UI.badge_text_px(seg1, size)) + math.ceil(UI.badge_text_px(seg2, size))
+        + gapx + math.ceil(UI.badge_text_px(seg3, size)) + gapx + math.ceil(UI.badge_text_px(seg4, size))
+        + gap + donew
+    local color_row = {}
+    for _, a in ipairs(ACTIONS) do if a.color then color_row[#color_row + 1] = a end end
+    local colw = UI.label_px('编辑颜色', size) + gap
+    for i = 0, 7 do colw = colw + UI.label_px(color_name(i), size) + 2 * pad + 2 + gap end
+    colw = colw - gap
+    local fgap = 10
+    local frames = { { 'edit-back10', '−10帧' }, { 'edit-back1', '−1帧' }, { 'edit-fwd1', '+1帧' }, { 'edit-fwd10', '+10帧' } }
+    local r3 = 0
+    for i, f in ipairs(frames) do
+        r3 = r3 + UI.label_px(f[2], size) + 2 * pad + 2
+        if i < #frames then r3 = r3 + fgap end
+    end
+    r3 = r3 + gap + delw
+    local W = math.max(colw, r1, r3, 120)
+
+    local total_h = bh * 4 + gap * 3 + 8
+    local x0 = math.max(SIDE_PADDING, tonumber(o.panel_x) or 40)
+    local bottom_opt = tonumber(o.panel_bottom) or 0
+    local margin = (bottom_opt > 0) and bottom_opt or math.max(90, math.floor(h * 0.20))
+    local anchor = tostring(o.panel_anchor or 'bottom-left')
+    local top, left
+    local pp = UI.panel_pos
+    if type(pp) == 'table' and tonumber(pp[1]) and tonumber(pp[2]) then
+        left, top = tonumber(pp[1]), tonumber(pp[2])
+    elseif anchor == 'top-left' or anchor == 'top-right' then
+        top = math.max(SIDE_PADDING, math.floor(h * 0.06))
+        left = (anchor == 'top-right') and math.max(SIDE_PADDING, w - x0 - W) or x0
+    else
+        top = h - margin - total_h
+        left = (anchor == 'bottom-right') and math.max(SIDE_PADDING, w - x0 - W) or x0
+    end
+    left, top = UI.panel_clamp(left, top, w, h, W, total_h)
+
+    local lines, buttons = {}, {}
+    local y = top + 4
+    local x = left + pad
+    lines[#lines + 1] = UI.text_line(x, y + pad, size, '&H7CFF7C&', seg1, true)
+    x = x + math.ceil(UI.badge_text_px(seg1, size))
+    lines[#lines + 1] = UI.text_line(x, y + pad, size, '&H7CFF7C&', seg2, true)
+    x = x + math.ceil(UI.badge_text_px(seg2, size)) + gapx
+    lines[#lines + 1] = UI.text_line(x, y + pad, size, '&H7CFF7C&', seg3, true)
+    x = x + math.ceil(UI.badge_text_px(seg3, size)) + gapx
+    lines[#lines + 1] = UI.text_line(x, y + pad, size, UI.ass_color(m.color or 0), seg4, true)
+    UI.panel_place({ size = size, pad = pad, bh = bh, gap = gap }, lines, buttons,
+        { { name = 'edit-commit', label = '完成', hover_fg = '&H7CFF7C&', hover_bg = '&H285A28&' } },
+        y, left + W - donew)
+    y = y + bh + gap
+    UI.panel_color_row({ size = size, pad = pad, bh = bh, gap = gap, color_row = color_row },
+        lines, buttons, left, y, '编辑颜色', m.color or 0, false)
+    y = y + bh + gap
+    local fr = {}
+    for _, f in ipairs(frames) do fr[#fr + 1] = { name = f[1], label = f[2] } end
+    UI.panel_place({ size = size, pad = pad, bh = bh, gap = fgap }, lines, buttons, fr, y, left)
+    UI.panel_place({ size = size, pad = pad, bh = bh, gap = gap }, lines, buttons,
+        { { name = 'edit-delete', label = '删除', hover_fg = '&H5A5AFF&', hover_bg = '&H782828&' } },
+        y, left + W - delw)
+    y = y + bh + gap
+    local twe = UI.label_px('改正文', size)
+    local bwe = twe + 2 * pad + 2
+    UI.panel_place({ size = size, pad = pad, bh = bh, gap = gap }, lines, buttons,
+        { { name = 'edit-text', label = '改正文' } }, y, left)
+    local tx = left + bwe + gap
+    local base = '正文：'
+    local bw_base = UI.label_px(base, size)
+    lines[#lines + 1] = UI.text_line(tx, y + pad, size, '&HFFFFFF&', base, false)
+    local avail = (left + W) - (tx + bw_base)
+    local comment = tostring(m.comment or '')
+    if comment == '' then comment = '（无正文）' end
+    local ellw = UI.label_px('…', size)
+    local shown, i = '', 1
+    while i <= #comment do
+        local b = comment:byte(i)
+        local len = 1
+        if b >= 0xF0 then len = 4 elseif b >= 0xE0 then len = 3 elseif b >= 0xC0 then len = 2 end
+        local ch = comment:sub(i, i + len - 1)
+        if UI.label_px(shown .. ch, size) + ellw > avail then break end
+        shown = shown .. ch
+        i = i + len
+    end
+    local trunc = (i <= #comment) and (shown .. '…') or shown
+    lines[#lines + 1] = UI.text_line(tx + bw_base, y + pad, size, '&HFFFFFF&', trunc, false)
+
+    table.insert(lines, 1, UI.rect_line(left - 12, top - 10, W + 24, total_h + 16, '&H141414&', '25'))
+    set_overlay(overlay_panel, lines, w, h)
+    UI.panel_geom = { x = left, y = top, w = W, h = total_h, min = false, edit = true, osd_w = w, osd_h = h }
+    UI.panel_geom_key = nil
+    UI.panel_sections_off()
+    PANEL_BUTTONS = buttons
+    for _, b in ipairs(buttons) do
+        b.section = 'sm_panel_' .. b.name:gsub('[^%w]', '_')
+        mp.commandv('define-section', b.section,
+            'mbtn_left script-binding ' .. BIND_PREFIX .. b.name, 'force')
+        mp.commandv('enable-section', b.section)
+        mp.set_mouse_area(b.x, b.y, b.x + b.w, b.y + b.h, b.section)
+    end
 end
 
 local function render_panel()
@@ -2311,23 +2713,40 @@ local function render_panel()
         mp.set_mouse_area(b.x, b.y, b.x + b.w, b.y + b.h, b.section)
         return
     end
-    local x0 = math.max(SIDE_PADDING, tonumber(o.panel_x) or 40)
-    -- 排列：标题行（含 帮助/关闭）→ 颜色行 → 两行功能按钮。
-    -- 颜色行放在最上面：即使窗口很矮、面板贴近底部，颜色也最不容易被进度条挡住。
-    local row_main, row_extra, color_row, row_title = {}, {}, {}, {}
-    for _, a in ipairs(ACTIONS) do
-        if a.color then color_row[#color_row + 1] = a
-        elseif a.name == 'panel-grab' then
-            -- 抓手单独画在标题行最左，不进 row_title（见 panel_draw 里的标题行部分）
-        elseif a.name == 'help' or a.name == 'toggle-panel' or a.name == 'panel-min' then
-            row_title[#row_title + 1] = a
-        elseif #row_main < 5 then row_main[#row_main + 1] = a
-        else row_extra[#row_extra + 1] = a end
+    -- P42：编辑态 → 专用 4 行面板（状态行 / 编辑颜色 / 挪帧+删除 / 改正文+正文）
+    if UI.edit then
+        return UI.render_edit_panel(w, h, size, pad, bh, gap)
     end
+    local x0 = math.max(SIDE_PADDING, tonumber(o.panel_x) or 40)
+    -- P41（2027-01-02）新布局：显式行表（不再从 ACTIONS 顺序自动切分）
+    local byname = {}
+    for _, a in ipairs(ACTIONS) do byname[a.name] = a end
+    local function btn(name, extra)
+        local a = byname[name]
+        if not a then return nil end
+        local t = {}
+        for k, v in pairs(a) do t[k] = v end
+        if extra then for k, v in pairs(extra) do t[k] = v end end
+        return t
+    end
+    local color_row = {}
+    for _, a in ipairs(ACTIONS) do if a.color then color_row[#color_row + 1] = a end end
+    local row_title = { btn('help', { disp = '?' }), btn('undo', { icon = 'undo' }),
+        btn('redo', { icon = 'redo' }), btn('save', { icon = 'save' }),
+        btn('toggle-panel', { disp = '×' }), btn('panel-min') }
+    local row_main = { btn('prev'), btn('add', { fg_dyn = 'current' }), btn('next'),
+        btn('delete-nearest', { gap_before = 24 }) }
+    local row_extra = { btn('toggle-list'), btn('import-prompt'), btn('export-prompt'), btn('marker-mode') }
 
-    local title = string.format('Source Markers ｜ 颜色 %d %s ｜ %d 个标记',
-        S.color, color_name(S.color), #S.markers)
-    -- 标题宽度不在这里算：拖动时标题文案会变（"移动中…"），宽度由 panel_draw 按当前文案算
+    -- P41：首次显示起 3 秒为品牌期（无 ⠿、标题只写 Source Markers），之后「N 个标记」
+    if not UI.brand_at then
+        UI.brand_at = mp.get_time()
+        mp.add_timeout(3.05, function()
+            if UI.panel and not UI.edit then render_panel() end
+        end)
+    end
+    local brand = (mp.get_time() - (UI.brand_at or 0)) < 3.0
+    local title = brand and 'Source Markers' or string.format('%d 个标记', #S.markers)
 
     -- 竖向位置：默认自动抬到 mpv 进度条（OSC）上方；行高按 4 行算，正式值在量完内容后修正
     local total_h = bh * 4 + gap * 5 + 8
@@ -2337,7 +2756,9 @@ local function render_panel()
     -- 先空跑一遍量宽 → 按真实宽度定位并夹紧 → 再正式画一遍。
     local cfg = { size = size, pad = pad, bh = bh, gap = gap, title = title,
         row_main = row_main, row_extra = row_extra, color_row = color_row, row_title = row_title,
-        total_h = total_h }
+        total_h = total_h, brand = brand, osd_w = w, osd_h = h,
+        row3 = row_main, row4 = row_extra,
+        readonly_hint = (not UI.mode and not UI.edit), hover_tips = UI.PANEL_HOVER_TIPS }
     local panel_w, content_h = UI.panel_measure(cfg)
     -- 第 9 条 r48：面板比窗口还宽时按比例缩字号（按钮矩形由字号算出，所以宽随字号线性缩）。
     -- 缩到 12 px 仍溢出就只能让它溢出（再挤会看不清字），此时夹紧退化为贴左。
@@ -2379,7 +2800,8 @@ local function render_panel()
         grab = { x = left + pad, y = top + 4, w = UI.label_px('⠿', size) + 2 * pad + 2, h = bh } }
 
     local lines, buttons = UI.panel_draw(cfg, left, top)
-    table.insert(lines, 1, UI.rect_line(left - 12, top - 10, panel_w + 24, total_h + 16, '&H141414&', '25'))
+    -- P41：底框左右各 12 px 对称（panel_w 含尾部 pad → 内容右边界 = left + panel_w − pad）
+    table.insert(lines, 1, UI.rect_line(left - 12, top - 10, (panel_w - pad) + 24, total_h + 16, '&H141414&', '25'))
 
     set_overlay(overlay_panel, lines, w, h)
 
@@ -2399,13 +2821,14 @@ local function render_panel()
     UI.panel_sections_off()
     PANEL_BUTTONS = buttons
     for _, b in ipairs(buttons) do
-        b.section = 'sm_panel_' .. b.name:gsub('[^%w]', '_')
-        mp.commandv('define-section', b.section,
-            'mbtn_left script-binding ' .. BIND_PREFIX .. b.name, 'force')
-        -- 拖动中只留抓手可点：否则拖到一半点到「打标记」会直接打上标记
-        if ((not UI.panel_drag) or b.name == 'panel-grab') and not b.disabled then   -- P39：只读下置灰的写按钮不注册点击
-            mp.commandv('enable-section', b.section)
-            mp.set_mouse_area(b.x, b.y, b.x + b.w, b.y + b.h, b.section)
+        if b.name ~= '__ro_hint' then
+            b.section = 'sm_panel_' .. b.name:gsub('[^%w]', '_')
+            mp.commandv('define-section', b.section, UI.panel_section_def(b), 'force')
+            -- 拖动中只留抓手可点；P41：只读置灰按钮也注册（点了 → 只读提示 + 标记模式按钮闪一下）
+            if (not UI.panel_drag) or b.name == 'panel-grab' then
+                mp.commandv('enable-section', b.section)
+                mp.set_mouse_area(b.x, b.y, b.x + b.w, b.y + b.h, b.section)
+            end
         end
     end
 end
@@ -2592,6 +3015,22 @@ local ICONS = {
         { 6, 3, 14, 3, 14, 1, 20, 6, 14, 11, 14, 9, 6, 9 },            -- 右向箭头
         SHIELD_SMALL,
     },
+    -- P41（2027-01-02）：撤销 / 重做 / 保存（标题行右侧的 3 个新图标；先按示意形状，真机后再调）
+    undo = {
+        { 4, 8, 10, 8, 10, 5, 4, 5, 4, 8 },                         -- 弯箭头尾段
+        { 4, 5, 4, 9, 8, 9, 12, 9, 16, 12, 16, 18, 12, 19, 6, 19, 4, 17, 4, 15, 8, 16, 12, 15, 13, 13, 10, 11, 4, 11 },
+        { 1, 5, 6, 1, 6, 9 },
+    },
+    redo = {
+        { 16, 8, 10, 8, 10, 5, 16, 5, 16, 8 },
+        { 16, 5, 16, 9, 12, 9, 8, 9, 4, 12, 4, 18, 8, 19, 14, 19, 16, 17, 16, 15, 12, 16, 8, 15, 7, 13, 10, 11, 16, 11 },
+        { 19, 5, 14, 1, 14, 9 },
+    },
+    save = {
+        { 3, 2, 17, 2, 19, 4, 19, 18, 1, 18, 1, 4 },
+        { 5, 2, 5, 7, 14, 7, 14, 2 },
+        { 5, 12, 15, 12, 15, 18, 5, 18 },
+    },
 }
 
 -- 左→右：与 Pr 源监视器底部栏一致（Pr 里"插入/覆盖/切换代理"在 mpv 无意义，不画也不留位）
@@ -2651,6 +3090,11 @@ local function round_rect_line(x, y, w, h, r, rgb, alpha)
     return string.format('{\\an7\\pos(%d,%d)\\p1\\bord0\\shad0\\1c%s\\alpha&H%s&}%s{\\p0}',
         x, y, rgb or '&H2B2B2B&', alpha or '28', p)
 end
+
+-- P41（2027-01-02）：面板代码在这几样之前声明 → 先挂到 UI 表上（面板运行时才取，晚绑定）
+UI.poly_line = poly_line
+UI.round_rect_line = round_rect_line
+UI.icons = ICONS
 
 local function prbar_metrics()
     local w, h = osd_size()
@@ -5196,6 +5640,7 @@ local function switch_osd_style()
     render_panel()
     render_prbar()
     render_timeline()
+    if UI.render_mode_badge then UI.render_mode_badge() end   -- P42：编辑态在 panel 样式下徽标要隐藏（切样式后清掉上次的）
     -- 状态机必须把"切到哪"打进日志（否则"没反应"和"切错了"分不清）
     log('OSD 样式切换 → %s（panel=%s bar=%s）', UI.style, tostring(UI.panel), tostring(UI.bar))
     if save_ui_state then save_ui_state() end
@@ -5290,6 +5735,12 @@ local function mode_dispatch(name)
     local editing = UI.edit ~= nil
 
     if editing then
+        if name == 'play-in' then
+            -- P42（2027-01-02）：编辑态下 Enter = 完成（保留改动退出），不触发「从入点播放」
+            msg.verbose('编辑态按键 → ENTER = 完成编辑')
+            if HANDLERS['edit-commit'] then HANDLERS['edit-commit']() end
+            return
+        end
         if EDIT_ACTION[name] then
             msg.verbose('编辑态按键 → ' .. tostring(name))
             fn()
@@ -5350,6 +5801,7 @@ local function edit_tc(t)
     if fr >= math.max(1, math.floor(fps)) then fr = 0 whole = whole + 1 end
     return string.format('%s:%02d', os.date('!%H:%M:%S', whole), fr)
 end
+UI.edit_tc = edit_tc   -- P42：render_edit_panel 在它之前声明 → 经 UI 表晚绑定
 -- ── P35（2026-12-27，用户调参定稿）：徽标「参数表」 ─────────────────────────────
 -- 数值来自调参器 docs\提示框调参-标记模式与编辑态.html 的导出 JSON：
 --   mode    = 1920×1080 那份（标记模式 1 行：贴右下角，tpl = '标记模式'）
@@ -5382,7 +5834,7 @@ UI.badge_profiles = {
         anchor = 'left', marginR = 0, marginB = 0, sidePad = 0, collide = false,
         tpl = {
             '       编辑标记 {time} · 颜色 {color} · 正文「{body}」',
-            '移动：{mv1} ±1帧 · {mv10} ±10帧 · 改颜色：{col} (0=绿 … 7=青)\n      {txt} 改正文 · {del} 删除 · {esc} 完成',
+            '移动：{mv1} ±1帧 · {mv10} ±10帧 · 改颜色：{col} (0=绿 … 7=青)\n      {txt} 改正文 · {del} 删除 · ENTER 完成 · {esc} 取消(回滚)',
         },
     },
 }
@@ -5423,6 +5875,14 @@ local function render_mode_badge()
     -- P39（2027-01-01）：三种徽标 —— 编辑态（左下，无锁） / 标记模式（右下，可点=切换启动默认，有锁标） /
     --   只读（右下，不可点，和「标记模式」同款样式：复用 badge_profiles.mode）
     local readonly = (not UI.mode and not UI.edit)
+    -- P42：面板样式下编辑态由 4 行编辑面板接管（状态行 / 编辑颜色 / 挪帧+删除 / 改正文），旧的文字编辑徽标隐藏
+    if UI.edit and UI.panel then
+        set_overlay(overlay_mode, nil, w, h)
+        mp.set_mouse_area(0, 0, 0, 0, 'sm_badge_hit')
+        mp.commandv('disable-section', 'sm_badge_hit')
+        UI.badge_geom = nil
+        return
+    end
     if not w or not h or UI_INPUT_HIDDEN then
         set_overlay(overlay_mode, nil, w, h)
         mp.set_mouse_area(0, 0, 0, 0, 'sm_badge_hit')
@@ -5537,6 +5997,7 @@ end
 
 -- P39（2027-01-01）：点右下角「标记模式」徽标 → 切换启动默认 start_marker_mode（与当次 F10 开关互相独立）
 --   开：下次启动直接进标记模式（徽标文字左边多一个矢量锁标）；关：下次启动只读。
+UI.render_mode_badge = render_mode_badge   -- P42：switch_osd_style 在它之前声明 → 经 UI 表调用
 UI.badge_click = function()
     if not (UI.mode and not UI.edit) then return end
     UI.start_marker_mode = not UI.start_marker_mode
@@ -5577,21 +6038,53 @@ local function edit_follow()
 end
 
 
+-- P42（2027-01-02）：Enter = 完成（保留改动退出）；ESC = 取消（回滚到进入时，不入撤销栈）
 local function edit_exit(quiet)
     if not UI.edit then return end
     UI.edit = nil                        -- 键位不动，回到模式路由
+    UI.edit_snap = nil
+    UI.edit_undo_depth = nil
     render_mode_badge()
     if not quiet then notify(UI.mode and '已退出编辑态（仍在标记模式）' or '已退出编辑态') end
+    if redraw_ui then redraw_ui() end
+end
+
+UI.edit_cancel = function()
+    local m = UI.edit
+    if not m then return end
+    local s = UI.edit_snap
+    if s then
+        m.t = s.t
+        m.color = s.color
+        m.comment = s.comment
+    end
+    -- ESC 回滚 = 不留痕迹：把编辑态期间进撤销栈的条目全部丢掉（不入撤销栈）
+    if UNDO and UI.edit_undo_depth then
+        while #UNDO.stack > UI.edit_undo_depth do table.remove(UNDO.stack) end
+    end
+    UI.edit, UI.edit_snap, UI.edit_undo_depth = nil, nil, nil
+    sort_markers()
+    save_sidecar()
+    if redraw_ui then redraw_ui() else render_mode_badge() end
+    notify('已取消编辑（回滚到进入时）')
+    log('取消编辑（回滚）：t=%.3f color=%s comment=%s', m.t, tostring(m.color), tostring(m.comment))
 end
 
 -- P39（2027-01-01）：edit_enter() 已删（Shift+Enter 键位移除；进编辑只剩双击盾形 / 同帧 M 两条路 → edit_enter_marker）
 -- 打开"指定那一条"的编辑态（edit_enter 找的是播放头附近那条；这里要精确到某一帧的那条）
 local function edit_enter_marker(m)
+    if UI.edit and UI.edit ~= m then
+        notify('正在编辑另一条：先 Enter 完成 / ESC 取消')
+        return
+    end
     UI.edit = m
+    UI.edit_snap = { t = m.t, color = m.color, comment = m.comment }
+    UI.edit_undo_depth = UNDO and #UNDO.stack or 0
     edit_follow()
     render_mode_badge()
+    if redraw_ui then redraw_ui() end      -- P42：编辑态面板立刻刷出来
     log('进入编辑态（同帧已有标记）：t=%.3f color=%s comment=%s', m.t, tostring(m.color), tostring(m.comment))
-    notify(string.format('这一帧已有标记 → 直接编辑它 %s · 0-7 改色 · T 改正文 · ,/. 挪帧 · ESC 完成',
+    notify(string.format('这一帧已有标记 → 直接编辑它 %s · Enter 完成 · ESC 取消 · 0-7 改色 · T 改正文 · ,/. 挪帧',
         edit_tc(m.t)))
 end
 
@@ -5606,6 +6099,7 @@ local function edit_move(frames)
         notify('那一帧已经有标记了（同一帧只能有一条）—— 没动')
         return
     end
+    if UNDO then UNDO.push('挪帧') end
     m.t = nt
     m.tc = edit_tc(nt)
     sort_markers()
@@ -5619,6 +6113,7 @@ end
 local function edit_set_color(i)
     local m = UI.edit
     if not m then return end
+    if UNDO then UNDO.push('改颜色') end
     m.color = i
     save_sidecar()
     if redraw_ui then redraw_ui() else render_mode_badge() end
@@ -5631,6 +6126,7 @@ local function edit_text()
     ask_text('这条标记的正文', m.comment or '', function(text)
         if text == nil then return end
         if UI.edit ~= m then return end
+        if UNDO then UNDO.push('改正文') end
         m.comment = trim(text)
         save_sidecar()
         if redraw_ui then redraw_ui() else render_mode_badge() end
@@ -5641,6 +6137,7 @@ end
 local function edit_delete()
     local m = UI.edit
     if not m then return end
+    if UNDO then UNDO.push('删除这条') end
     for i, x in ipairs(S.markers) do
         if x == m then table.remove(S.markers, i) break end
     end
@@ -5651,7 +6148,10 @@ local function edit_delete()
 end
 
 local function color_handler(i) return function() edit_set_color(i) end end
-HANDLERS['edit-exit']       = function() edit_exit(false) end
+HANDLERS['edit-exit']       = function() UI.edit_cancel() end     -- P42：ESC = 取消（回滚到进入时）
+HANDLERS['edit-commit']     = function() edit_exit(false) end -- P42：Enter / 面板「完成」= 保留改动退出
+HANDLERS['edit-delete']     = function() edit_delete() end    -- P42 编辑态面板「删除」
+HANDLERS['edit-text']       = function() edit_text() end      -- P42 编辑态面板「改正文」
 HANDLERS['edit-back1']      = function() edit_move(-1) end
 HANDLERS['edit-fwd1']       = function() edit_move(1) end
 HANDLERS['edit-back10']     = function() edit_move(-10) end
@@ -5674,6 +6174,7 @@ end
 -- P39（2027-01-01）：Ctrl+Shift+I / Ctrl+Shift+O 清除单端；Ctrl+Alt+M 清除所选标记（Pr 键表）
 HANDLERS['clear-in'] = function()
     if not IN_FRAME then notify('还没有入点（按 I 设入点）'); return end
+    if UNDO then UNDO.push('清除入点') end
     IN_FRAME = nil
     notify('已清除入点')
     log('已清除入点')
@@ -5681,6 +6182,7 @@ HANDLERS['clear-in'] = function()
 end
 HANDLERS['clear-out'] = function()
     if not OUT_FRAME then notify('还没有出点（按 O 设出点）'); return end
+    if UNDO then UNDO.push('清除出点') end
     OUT_FRAME = nil
     notify('已清除出点')
     log('已清除出点')
@@ -5689,10 +6191,11 @@ end
 HANDLERS['clear-selected'] = function()
     local mk = UI.tl_sel
     if not mk then notify('没有选中的标记（先在时间轴上点一个盾形）'); return end
+    if UNDO then UNDO.push('清除所选标记') end
     for i, x in ipairs(S.markers) do
         if x == mk then table.remove(S.markers, i) break end
     end
-    if UI.edit == mk then UI.edit = nil end
+    if UI.edit == mk then UI.edit, UI.edit_snap, UI.edit_undo_depth = nil, nil, nil end
     UI.tl_sel = nil
     save_sidecar()
     update_overlay()
@@ -5714,11 +6217,13 @@ end
 
 -- 「转到入/出点」「前后一帧」「播放/暂停」在标记模式里才有键位，而控制栏是常显的 ⇒ 补等价动作
 HANDLERS['goto-in'] = function()
+    if UI.edit then notify('正在编辑：先 Enter 完成 / ESC 取消'); return end
     if not IN_FRAME then notify('还没有入点（按 I 设入点）'); return end
     seek_to(frame_seconds(IN_FRAME))
     log('转到入点：帧 %d t=%.3f', IN_FRAME, frame_seconds(IN_FRAME))
 end
 HANDLERS['goto-out'] = function()
+    if UI.edit then notify('正在编辑：先 Enter 完成 / ESC 取消'); return end
     if not OUT_FRAME then notify('还没有出点（按 O 设出点）'); return end
     seek_to(frame_seconds(OUT_FRAME))
     log('转到出点：帧 %d t=%.3f', OUT_FRAME, frame_seconds(OUT_FRAME))
@@ -5808,7 +6313,7 @@ local function add_or_edit()
     end
     local m = S.markers[idx]
     if UI.edit == m then
-        notify('已经在编辑这一条：ESC 完成')
+        notify('已经在编辑这一条：Enter 完成 / ESC 取消')
         return
     end
     edit_enter_marker(m)
@@ -5829,7 +6334,7 @@ end
 UI.tl_marker_dbl = function(mk)
     UI.tl_sel = mk
     if UI.edit == mk then
-        notify('已经在编辑这一条：ESC 完成')
+        notify('已经在编辑这一条：Enter 完成 / ESC 取消')
         return
     end
     if not UI.mode then
@@ -5845,9 +6350,168 @@ end
 
 
 
+----------------------------------------------------------------------
+-- P44（2027-01-02）：按序跳转 —— 自绘 OSD 列表（替代 mp.input.select）
+--   外观与老列表一致（`序号  时间码  正文`），唯一区别：序号列的颜色 = 该标记的颜色。
+--   键：↑↓ 移动 / PgUp PgDn 翻页 / Enter 跳转 / ESC 关闭；滚轮滚动；鼠标点行。
+----------------------------------------------------------------------
+UI.goto_overlay = new_overlay()
+UI.goto_overlay.z = 120
+UI.goto_list = nil
+
+UI.goto_keys = {
+    { key = 'UP',     name = 'goto-list-up' },
+    { key = 'DOWN',   name = 'goto-list-down' },
+    { key = 'PGUP',   name = 'goto-list-pgup' },
+    { key = 'PGDWN',  name = 'goto-list-pgdwn' },
+    { key = 'ENTER',  name = 'goto-list-ok' },
+    { key = 'ESC',    name = 'goto-list-cancel' },
+    { key = 'WHEEL_UP',   name = 'goto-list-wheelup' },
+    { key = 'WHEEL_DOWN', name = 'goto-list-wheeldown' },
+}
+
+UI.goto_page = function()
+    local _, h = osd_size()
+    local size = math.max(14, math.floor(ui_font() * 0.85))
+    return math.max(4, math.min(12, math.floor((h * 0.6) / (size * 1.5))))
+end
+
+UI.goto_render = function()
+    if not UI.goto_list then return end
+    local w, h = osd_size()
+    if not w or not h then return end
+    local n = #S.markers
+    local size = math.max(14, math.floor(ui_font() * 0.85))
+    local lh = math.floor(size * 1.45)
+    local pad = math.max(8, math.floor(size * 0.5))
+    local rpp = UI.goto_page()
+    local sel, top = UI.goto_list.sel, UI.goto_list.top
+    if sel < 1 then sel = 1 end
+    if sel > n then sel = n end
+    if sel < top then top = sel end
+    if sel > top + rpp - 1 then top = sel - rpp + 1 end
+    if top < 1 then top = 1 end
+    if top > math.max(1, n - rpp + 1) then top = math.max(1, n - rpp + 1) end
+    UI.goto_list.sel, UI.goto_list.top = sel, top
+    local fps = get_fps() or 25
+    local rows = {}
+    local maxw = 0
+    for i = top, math.min(n, top + rpp - 1) do
+        local m = S.markers[i]
+        local idx_s = tostring(i)
+        local rest = '  ' .. to_timecode(m.t, fps) .. '  ' .. tostring(m.comment or '')
+        local wpx = UI.label_px(idx_s, size) + UI.label_px(rest, size)
+        if wpx > maxw then maxw = wpx end
+        rows[#rows + 1] = { i = i, idx = idx_s, rest = rest }
+    end
+    local head = '跳到哪个标记？  ' .. top .. '-' .. math.min(n, top + rpp - 1) .. ' / ' .. n
+    local hw = UI.label_px(head, size)
+    if hw > maxw then maxw = hw end
+    local bw = math.min(w - 40, maxw + pad * 2 + 8)
+    local bh = pad * 2 + lh * (#rows + 1)
+    local x0 = math.floor((w - bw) / 2)
+    local y0 = math.floor((h - bh) / 2)
+    local lines = { round_rect_line(x0, y0, bw, bh, 6, '&H141414&', '10') }
+    lines[#lines + 1] = text_line(x0 + pad, y0 + pad, size, '&H7FB8FF&', head, true)
+    local hits = {}
+    local yy = y0 + pad + lh
+    for _, r in ipairs(rows) do
+        if r.i == sel then
+            lines[#lines + 1] = rect_line(x0 + 4, yy - 1, bw - 8, lh, '&H4A4A4A&', '30')
+        end
+        local m = S.markers[r.i]
+        lines[#lines + 1] = text_line(x0 + pad, yy, size, ass_color(m.color or 0), r.idx, true)
+        lines[#lines + 1] = text_line(x0 + pad + UI.label_px(r.idx, size), yy, size, '&HFFFFFF&', r.rest, false)
+        hits[#hits + 1] = { y0 = yy, y1 = yy + lh, i = r.i }
+        yy = yy + lh
+    end
+    UI.goto_list.hits = hits
+    set_overlay(UI.goto_overlay, lines, w, h)
+    mp.commandv('define-section', 'sm_goto_list', 'mbtn_left script-binding ' .. BIND_PREFIX .. 'goto-list-click', 'force')
+    mp.commandv('enable-section', 'sm_goto_list')
+    mp.set_mouse_area(x0, y0, x0 + bw, y0 + bh, 'sm_goto_list')
+end
+
+UI.goto_close = function()
+    if not UI.goto_list then return end
+    UI.goto_list = nil
+    if type(mp.remove_key_binding) == 'function' then
+        for _, k in ipairs(UI.goto_keys) do pcall(mp.remove_key_binding, k.name) end
+    end
+    mp.commandv('disable-section', 'sm_goto_list')
+    mp.set_mouse_area(0, 0, 0, 0, 'sm_goto_list')
+    local w, h = osd_size()
+    set_overlay(UI.goto_overlay, nil, w, h)
+    msg.verbose('按序跳转：列表关闭')
+end
+
+UI.goto_move = function(d)
+    if not UI.goto_list then return end
+    local n = #S.markers
+    local s = UI.goto_list.sel + d
+    if s < 1 then s = 1 end
+    if s > n then s = n end
+    UI.goto_list.sel = s
+    UI.goto_render()
+end
+
+UI.goto_ok = function()
+    if not UI.goto_list then return end
+    local idx = UI.goto_list.sel
+    UI.goto_close()
+    goto_marker(idx)
+end
+
+UI.goto_key_handler = function(name)
+    return function()
+        if not UI.goto_list then return end
+        if name == 'goto-list-up' then UI.goto_move(-1)
+        elseif name == 'goto-list-down' then UI.goto_move(1)
+        elseif name == 'goto-list-pgup' then UI.goto_move(-UI.goto_page())
+        elseif name == 'goto-list-pgdwn' then UI.goto_move(UI.goto_page())
+        elseif name == 'goto-list-ok' then UI.goto_ok()
+        elseif name == 'goto-list-cancel' then UI.goto_close()
+        elseif name == 'goto-list-wheelup' then UI.goto_move(-1)
+        elseif name == 'goto-list-wheeldown' then UI.goto_move(1)
+        end
+    end
+end
+
+UI.open_goto_list = function()
+    if UI.edit then notify('正在编辑：先 Enter 完成 / ESC 取消'); return end
+    if #S.markers == 0 then notify('还没有标记'); return end
+    UI.goto_list = { sel = 1, top = 1 }
+    for _, k in ipairs(UI.goto_keys) do
+        pcall(mp.add_key_binding, k.key, k.name, UI.goto_key_handler(k.name))
+    end
+    UI.goto_render()
+    msg.verbose(string.format('按序跳转：自绘列表已打开（%d 条）', #S.markers))
+end
+
+mp.add_key_binding(nil, 'goto-list-click', function()
+    if not UI.goto_list or not UI.goto_list.hits then return end
+    local p = mp.get_property_native('mouse-pos')
+    if not p or not p.y then return end
+    for _, hh in ipairs(UI.goto_list.hits) do
+        if p.y >= hh.y0 and p.y <= hh.y1 then
+            local idx = hh.i
+            UI.goto_close()
+            goto_marker(idx)
+            return
+        end
+    end
+end)
+
+mp.register_script_message('goto-list-pick', function(idx)
+    if not UI.goto_list then return end
+    local i = tonumber(idx) or UI.goto_list.sel
+    UI.goto_close()
+    goto_marker(i)
+end)
+
 -- 面板 / 帮助 / 标记模式徽标的重绘入口：给「改了状态但没经过鼠标事件」的路径用（例如切换颜色）
 redraw_ui = function()
-    if UI.panel then render_panel() end
+    render_panel()      -- P42：不显示时自清 overlay；编辑态时即使 UI.panel 关也要画编辑面板
     if UI.bar then render_prbar() end
     render_timeline()
     if UI.help then show_help(true) end
@@ -5943,26 +6607,18 @@ end
 register({ key = 'Ctrl+l', name = 'toggle-list', label = '标记列表',
     help = '显示 / 隐藏标记列表' }, toggle_list)
 register({ key = 'Alt+n', name = 'next', label = '下一个标记',
-    help = '跳到下一个标记（帧精确）' }, function() step_marker(1) end)
+    help = '跳到下一个标记（帧精确）' }, function()
+    if UI.edit then notify('正在编辑：先 Enter 完成 / ESC 取消'); return end
+    step_marker(1)
+end)
 register({ key = 'Alt+p', name = 'prev', label = '上一个标记',
-    help = '跳到上一个标记' }, function() step_marker(-1) end)
+    help = '跳到上一个标记' }, function()
+    if UI.edit then notify('正在编辑：先 Enter 完成 / ESC 取消'); return end
+    step_marker(-1)
+end)
 register({ key = 'Alt+g', name = 'goto-prompt', label = '按序跳转',
-    help = '按序号跳到某个标记' }, function()
-    if #S.markers == 0 then notify('还没有标记') return end
-    if input and input.select then
-        local items = {}
-        for i, m in ipairs(S.markers) do
-            items[#items + 1] = string.format('%d  %s  %s', i, to_timecode(m.t, get_fps() or 25),
-                m.comment)
-        end
-        input.select({ prompt = '跳到哪个标记？', items = items, submit = function(id)
-            if id then goto_marker(id) end
-        end })
-    else
-        ask_text('跳到第几个标记？（1-' .. tostring(#S.markers) .. '）', '', function(text)
-            if text then goto_marker(tonumber(trim(text))) end
-        end)
-    end
+    help = '按序号跳到某个标记（自绘列表：↑↓ 选 / PgUp PgDn 翻页 / Enter 跳转 / ESC 关闭）' }, function()
+    UI.open_goto_list()   -- P44：自绘 OSD 列表（序号列颜色 = 该标记颜色）
 end)
 register({ name = 'edit-nearest', label = '改正文', mode_only = true,   -- P39：默认键位清掉（写）
     help = '编辑离播放头最近的标记的正文（默认 ±1 秒内）' }, function()
@@ -6002,11 +6658,8 @@ register({ key = 'Ctrl+Alt+e', name = 'export-as', label = '导出标记（指�
     export_prompt(false)
 end)
 register({ key = 'Ctrl+i', name = 'import-prompt', label = '导入标记',
-    help = '从文件导入标记（CSV / TSV / JSON / SRT）' }, function()
-    ask_text('从哪个文件导入？（CSV/TSV/JSON/SRT）', S.last_export or S.sidecar or '', function(text)
-        if text == nil then return end
-        import_from(text)
-    end)
+    help = '导入标记：先列同目录同名 CSV（含另存迭代的时间戳文件）选一个；末行「浏览……」手输路径' }, function()
+    import_pick()
 end)
 register({ key = 'F1', name = 'help', label = '帮助',
     help = '显示 / 隐藏这份帮助' }, function() toggle_help() end)
@@ -6031,6 +6684,14 @@ register({ key = 'F10', name = 'marker-mode', label = '标记模式',
     help = '开关标记模式（默认只读；开启后可写）：M 打标记 / Shift+M 下一个 /\nCtrl+Shift+M 上一个 / Del 删除 / Enter 从入点播放 / I·O 设入出点（右下角有小标）' }, function()
     set_marker_mode()
 end)
+
+-- P40（2027-01-02）：撤销 / 重做 / 保存（Ctrl+Z / Ctrl+Shift+Z / Ctrl+S；Ctrl+S 覆盖 mpv 内置截图）
+register({ key = 'Ctrl+z', name = 'undo', label = '撤销',
+    help = '撤销上一步（最多 50 步；只读下拦截；编辑态中禁用）' }, function() UNDO.undo() end)
+register({ key = 'Ctrl+Shift+z', name = 'redo', label = '重做',
+    help = '重做（只读下拦截；编辑态中禁用）' }, function() UNDO.redo_op() end)
+register({ key = 'Ctrl+s', name = 'save', label = '保存',
+    help = '立刻把当前标记保存到 sidecar（只读也能用）' }, function() UNDO.save() end)
 
 for _, a in ipairs(ACTIONS) do
     local fn = HANDLERS[a.name]
@@ -6066,7 +6727,12 @@ mp.observe_property('mouse-pos', 'native', on_mouse_pos)
 
 -- 第 8 条：暂停 / 播放切换时立刻重绘 —— 暂停后 time-pos 不再变化，
 -- 否则控制栏的 ▶ / ⏸ 要等下一次事件（例如按 Space 恢复）才跟着变（用户实测反馈）
-mp.observe_property('pause', 'native', function()
+mp.observe_property('pause', 'native', function(_, p)
+    -- P42（2027-01-02）：编辑态下开始播放 → 自动退出编辑态（保留改动）
+    if UI.edit and p == false then
+        log('编辑态：开始播放 → 自动完成编辑')
+        if HANDLERS['edit-commit'] then HANDLERS['edit-commit']() end
+    end
     if redraw_ui then redraw_ui() end
 end)
 
@@ -6076,7 +6742,7 @@ mp.observe_property('osd-dimensions', 'native', function(_, d)
     local w, h = osd_size()
     if last_osd and last_osd[1] == w and last_osd[2] == h then return end
     last_osd = { w, h }
-    if UI.panel then render_panel() end
+    render_panel()
     if UI.bar then render_prbar() end
     render_timeline()
     if UI.help then show_help(true) end
