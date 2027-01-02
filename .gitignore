@@ -1,0 +1,24 @@
+# 运行时状态：mpv 每次运行都会重写它（不是源码），不入库
+source-markers-ui.json
+source-markers-dbg.log
+source-markers-dbg_*.log
+_tmp/
+_tmp*
+
+# mpv 运行时会在这里写 shader 缓存 —— 属运行时状态，不入库
+**/portable_config/cache/
+
+# 由插件首次运行自动生成的键位模板（属运行时状态）
+**/script-opts/source-markers-keys.conf
+
+# 运行时状态：mpv 每次运行都会重写 script-opts 下的配置
+**/script-opts/source-markers.conf
+
+# 系统与编辑器噪声
+Thumbs.db
+desktop.ini
+.DS_Store
+*.tmp
+__pycache__/
+*.pyc
+~$*

@@ -95,7 +95,9 @@ function readTextFile(path) {
 }
 
 /* ------------- 素材目录里的同名标记文件 -------------
- * 约定：mpv 插件把标记导出到**素材同目录**，文件名 `<素材名>_markers_<时间戳>.csv`。
+ * 约定：mpv 插件把标记导出到**素材同目录**。自 1.2.0-r8 起默认是**无戳**的
+ * `<素材名>_markers.csv`（Ctrl+E 覆盖）；Ctrl+Shift+E 另存为迭代时才带 `<时间戳>`。
+ * 面板侧自己的导出仍带时间戳（稍后统一）。
  * 面板早就从 smGetState 拿到了素材完整路径（item.getMediaPath），所以不需要新增约定，
  * 把这条路径用起来即可。
  * 目录列举用 CEP 自带的 fs.readdir（面板层），读文件仍走原来的 smReadTextFile（引擎）——
@@ -124,15 +126,24 @@ function findMarkerCandidates() {
     return Promise.resolve({ err: '读取目录失败（err=' + (r && r.err) + '）: ' + dir });
   }
   var names = (r.data && r.data.length) ? r.data : [];
-  var prefix = stem + '_markers_';
+  /* 候选匹配：<stem>_markers.csv/.json（默认导出，无戳）与 <stem>_markers_<戳>.csv/.json（另存为迭代）。
+     注意结尾不再要求下划线 —— 否则 mpv 侧改用"无戳默认名"后会静默找不到。 */
+  var base = stem + '_markers';
+  var exactCsv = stem + '_markers.csv', exactJson = stem + '_markers.json';
   var hits = names.map(function (n) { return String(n); })
-    .filter(function (n) { return n.indexOf(prefix) === 0 && /\.(csv|json)$/i.test(n); })
+    .filter(function (n) { return n.indexOf(base) === 0 && /\.(csv|json)$/i.test(n); })
     .map(function (n) {
       // readdir 可能只给文件名、也可能给完整路径，两种都兜住
       var full = /^([a-zA-Z]:[\\\/]|[\\\/])/.test(n) ? n : dir + '\\' + n;
       return { name: n.replace(/^.*[\\\/]/, ''), full: full };
     })
-    .sort(function (a, b) { return a.name < b.name ? 1 : (a.name > b.name ? -1 : 0); });
+    .sort(function (a, b) {
+      // 无戳的那份优先（它就是最近一次"覆盖式"导出）；其余按名字倒序（时间戳的词典序 = 时间序）
+      var ra = (a.name === exactCsv || a.name === exactJson) ? 0 : 1;
+      var rb = (b.name === exactCsv || b.name === exactJson) ? 0 : 1;
+      if (ra !== rb) return ra - rb;
+      return a.name < b.name ? 1 : (a.name > b.name ? -1 : 0);
+    });
   var csv = hits.filter(function (h) { return /\.csv$/i.test(h.name); });
   return Promise.resolve({ dir: dir, stem: stem, total: hits.length, list: csv.length ? csv : hits });
 }
@@ -186,7 +197,7 @@ function saveSettings() {
     SET.srcMs = parseInt(document.getElementById('srcMs').value, 10) || 2000;
     SET.mkMs = parseInt(document.getElementById('mkMs').value, 10) || 5000;
     SET.autoMk = document.getElementById('autoMk').checked;
-    SET.followNudge = document.getElementById('followNudge').checked;
+    SET.followNudge = document.getElementById('followNudge').checked; SET.iterStamp = document.getElementById('iterStamp').checked;
     window.localStorage.setItem(SETTINGS_KEY, JSON.stringify(SET));
   } catch (e) { log('设置保存失败: ' + e.message, 'err'); }
 }
@@ -198,7 +209,7 @@ function applySettings() {
   document.getElementById('srcMs').value = SET.srcMs || 2000;
   document.getElementById('mkMs').value = SET.mkMs || 5000;
   document.getElementById('autoMk').checked = SET.autoMk !== false;
-  document.getElementById('followNudge').checked = SET.followNudge !== false;
+  document.getElementById('followNudge').checked = SET.followNudge !== false; document.getElementById('iterStamp').checked = SET.iterStamp === true;
 }
 
 /* ------------------------------ 输出路径拼装 ------------------------------ */
@@ -280,7 +291,7 @@ function parseCSV(text) {
 
 var KEY_TIME = /^(time|tc|timecode|start|in|timestamp|时间|时间码|时间戳|起始)$/i;
 var KEY_NAME = /^(name|title|label|名称|标题|标签)$/i;
-var KEY_DESC = /^(comment|comments|desc|description|content|text|note|notes|内容|备注|描述|说明)$/i;
+var KEY_DESC = /^(comment|comments|desc|description|content|text|note|notes|内容|备注|描述|正文|说明)$/i;
 var KEY_COLOR = /^(color|colour|颜色)$/i;
 
 function mapColumns(header) {
@@ -311,7 +322,7 @@ function rowsToMarkers(rows, fps) {
       sec: sec,
       name: map.name >= 0 ? String(r[map.name] || '').trim() : '',
       desc: map.desc >= 0 ? String(r[map.desc] || '').trim() : '',
-      color: map.color >= 0 ? String(r[map.color] || '').trim() : ''
+      color: map.color >= 0 ? (r[map.color] === null || r[map.color] === undefined ? '' : String(r[map.color]).trim()) : ''
     });
   });
   return out;
@@ -343,7 +354,12 @@ function parseJSONMarkers(text, fps) {
       sec: parseTimeToSeconds(t, fps),
       name: String(o.name || o.title || o.label || ''),
       desc: String(o.comment || o.comments || o.desc || o.description || o.text || o.note || ''),
-      color: String(o.color || o.colour || '')
+      color: (function (c, d) {
+            if (c === null || c === undefined || c === '') c = d;      // 主字段真没给，才看备用字段
+            // ★ falsy-0：契约里 color 是整数 0..7，JSON 里 0 是合法值（绿，默认色）。
+            //   原来写 String(o.color || o.colour || '') 会把 0 吞成空串 ⇒ 绿标记导进来丢颜色。
+            return (c === null || c === undefined || c === '') ? '' : String(c);
+        })(o.color, o.colour)
     };
   }).filter(function (m) { return !isNaN(m.sec); });
 }
@@ -355,6 +371,24 @@ function parseMarkerFile(text, fps) {
   }
   if (/^\d+\s*\r?\n\s*\d{1,2}:\d{2}:\d{2}[,.]\d{1,3}\s*-->/.test(t)) return parseSRT(t);
   return rowsToMarkers(parseCSV(t), fps);
+}
+
+/* 从标记文件里读【出入点】—— 1.2.0 第 7 条新增的可选顶层字段 inout。
+   契约要求读取方忽略未知字段；这里同样容忍三种情形：字段缺失 / 只给一个端点 / 端点为 null。
+   返回 {in, out, file, duration}；没有任何端点时返回 null（表示"没有区间"）。
+   只认 JSON：CSV 里没有这个信息（契约禁止写入方给 v1 加列）。 */
+function parseInout(text) {
+  var t = String(text == null ? '' : text).trim();
+  if (!t || t.charAt(0) !== '{') return null;
+  var d = null;
+  try { d = JSON.parse(t); } catch (e) { return null; }
+  var io = d && d.inout;
+  if (!io || typeof io !== 'object') return null;
+  function num(v) { return (typeof v === 'number' && isFinite(v)) ? v : null; }
+  var i = num(io['in']), o = num(io.out);
+  if (i === null && o === null) return null;
+  var src = (d.source && typeof d.source === 'object') ? d.source : {};
+  return { 'in': i, out: o, file: String(src.file || ''), duration: num(src.durationSec) };
 }
 
 /* 把标记数组编成宿主 payload。
@@ -459,6 +493,12 @@ function restartAuto() {
   document.getElementById('mkMs').value = b;
   AUTO.srcTimer = setInterval(autoSrcTick, a);
   AUTO.mkTimer = setInterval(autoMkTick, b);
+  // 第 7 条：出入点自动同步（默认关；勾选框里开）。固定 2.5 秒，内部自己判断"没变就不写"。
+  if (INOUT.timer) { clearInterval(INOUT.timer); INOUT.timer = null; }
+  INOUT.timer = setInterval(function () {
+    var cb = document.getElementById('inoutAuto');
+    if (cb && cb.checked) syncInoutFromMpv(true);
+  }, 2500);
   return { src: a, mk: b };
 }
 
@@ -467,7 +507,7 @@ function refresh() {
     if (!res.ok) {
       document.getElementById('clipName').textContent = '（源监视器为空）';
       document.getElementById('clipPath').textContent = '';
-      document.getElementById('tcLine').textContent = 'in — / out —';
+      document.getElementById('tcLine').textContent = '入点 — / 出点 —';
       STATE.markers = [];
       return;
     }
@@ -578,11 +618,59 @@ document.getElementById('mkEditText').addEventListener('blur', function () { fin
 on('btnApply', function () {
   var i = parseTimeToSeconds(document.getElementById('InTc').value, STATE.fps);
   var o = parseTimeToSeconds(document.getElementById('OutTc').value, STATE.fps);
-  if (isNaN(i) || isNaN(o)) { log('入/出点时间格式无法解析', 'err'); return; }
+  if (isNaN(i) || isNaN(o)) { log('入点/出点时间格式无法解析', 'err'); return; }
   callJSX('smSetInOut', i, o).then(function (r) {
-    log((r.ok ? '入出点已设置: ' : '失败: ') + describe(r), r.ok ? 'ok' : 'err');
+    log((r.ok ? '入点和出点已设置: ' : '失败: ') + describe(r), r.ok ? 'ok' : 'err');
     refresh();
   });
+});
+
+/* 第 7 条：把 mpv 侧写进同名 markers.json 的【可选字段 inout】一键写进 Pr 源监视器。
+   写之前必须核对素材：源监视器里若不是同一个文件，写进去就是错的 ⇒ 明确拒绝（不静默）。
+   只设了一个端点时：出点用 json 里 source.durationSec（素材末尾）补全。 */
+var INOUT = { last: '', timer: null };
+
+function syncInoutFromMpv(quiet) {
+  var clip = STATE.clipPath || '';
+  if (!clip) { if (!quiet) log('源监视器为空：先把片段载入源监视器', 'warn'); return; }
+  if (!window.cep || !window.cep.fs || typeof window.cep.fs.readFile !== 'function') {
+    if (!quiet) log('此 CEP 不支持读文件，无法读取 mpv 的出入点', 'warn'); return;
+  }
+  var jsonPath = clip.replace(/\.[^.\/\\]+$/, '') + '_markers.json';
+  var r = window.cep.fs.readFile(jsonPath, window.cep.fs.UTF8);
+  if (!r || r.err !== 0 || !r.data) {
+    if (!quiet) log('读不到 ' + jsonPath + '（err=' + (r ? r.err : 'null') + '）—— 先在 mpv 里按 Ctrl+e 导出一次？', 'warn');
+    return;
+  }
+  var io = parseInout(r.data);
+  if (!io) { if (!quiet) log('该 json 里没有出入点（mpv 侧 Shift+I 设入点 / Shift+O 设出点后再导出）', 'warn'); return; }
+  var i = (io['in'] == null) ? 0 : io['in'];
+  var o = (io.out == null) ? io.duration : io.out;      // 只设了入点：出点取素材末尾
+  if (o == null) { if (!quiet) log('只设了入点、json 里也没有时长，无法补出点', 'warn'); return; }
+  if (!(o > i)) { if (!quiet) log('出入点无效（出点不大于入点）', 'err'); return; }
+  var key = i.toFixed(3) + '/' + o.toFixed(3);
+  if (key === INOUT.last) { if (quiet) return; }         // 没变化就不重复写 Pr
+  function base(p) { return String(p || '').replace(/\\/g, '/').split('/').pop(); }
+  callJSX('smGetState').then(function (st) {
+    if (!st.ok) { log('取不到源监视器状态：' + describe(st), 'err'); return; }
+    var clipPath = st.fields[1] || '';
+    if (io.file && base(clipPath) !== base(io.file)) {
+      log('素材不一致：源监视器是「' + base(clipPath) + '」，json 记的是「' + base(io.file) + '」—— 已拒绝写入', 'err');
+      return;
+    }
+    callJSX('smSetInOut', i, o).then(function (rr) {
+      log((rr.ok ? '已把 mpv 的出入点写入 Pr ' : '写入 Pr 失败 ') + describe(rr), rr.ok ? 'ok' : 'err');
+      if (rr.ok) INOUT.last = key;
+      refresh();
+    });
+  });
+}
+
+on('btnInoutFromMpv', function () { syncInoutFromMpv(false); });
+document.getElementById('inoutAuto').addEventListener('change', function () {
+  SET.inoutAuto = document.getElementById('inoutAuto').checked;
+  saveSettings();
+  log('自动同步出入点：' + (SET.inoutAuto ? '开（每 2.5 秒看一次同名 json）' : '关'), 'info');
 });
 
 /* 微调之后让播放头跟过去。**必须节流** —— r21 真机踩过：
@@ -649,7 +737,7 @@ function nudgePump() {
       /* 引擎的 ok=true 只代表"调用没报错"，**不代表值真的动对了** ——
          判定写在字段里（VERIFIED / MISMATCH-CHECK）。所以按判定上色，
          否则 MISMATCH 会被刷成绿色的 OK，又是一次"制造虚假把握"。 */
-      log('微调 ' + (which === 'out' ? 'Out' : 'In') + ' ' + (frames > 0 ? '+' : '') + frames +
+      log('微调 ' + (which === 'out' ? '出点' : '入点') + ' ' + (frames > 0 ? '+' : '') + frames +
           ' 帧 → ' + d, (d.indexOf('VERIFIED') >= 0) ? 'ok' : 'warn');
       refresh();
       var sec = parseFloat(r.fields[0]);
@@ -665,10 +753,10 @@ on('outPlus', function () { nudge('out', 1); });
 
 /* 【已删除】「读取时间线的入出点」「写到时间线」两个按钮与其宿主函数一并清理：
    序列入出点是**时间线上的位置**、片段入出点是**素材内部的位置**，坐标系不同，
-   直接搬运数值一般没有意义。原因与"要恢复请先定清语义"见 改动说明 §15。 */
+   直接搬运数值一般没有意义。原因与"要恢复请先定清语义"见 docs\归档\改动说明-1.1.0「并轨」.md §15。 */
 on('btnClear', function () {
   callJSX('smClearInOut').then(function (r) {
-    log((r.ok ? '入出点已清除' : '失败: ' + describe(r)), r.ok ? 'ok' : 'err');
+    log((r.ok ? '已清除源入点和出点' : '失败: ' + describe(r)), r.ok ? 'ok' : 'err');
     refresh();
   });
 });
@@ -680,7 +768,36 @@ var FILE_MARKERS = [];
 
 /* 标记颜色：参考色值取自格式文档 §4（只用于界面展示，不参与交换）。
    索引读不到（-1）时返回空串，回到默认文字色。 */
-var MARKER_COLORS = ['#1FA84C', '#E5484D', '#9B51E0', '#F2994A', '#F2C94C', '#F2F2F2', '#2F80ED', '#56CCF2'];
+var MARKER_COLORS = ['#718637', '#D22C36', '#AF8BB1', '#E96F24', '#D0A12B', '#FFFFFF', '#428DFC', '#19F4D6'];
+/* ①共享颜色表（1.2.0「交织」）：上面这份是**回退**，启动时会尝试从扩展目录读
+   marker-colors.json（安装器从包内 mpv-player\portable_config\ 拷进来）。
+   只有整表合法（8 条、索引 0..7、hex 合法）才采用，否则保留回退并在日志里说明原因。 */
+var COLOR_TABLE_STATE = '内置回退表';
+function loadSharedColors() {
+  try {
+    if (!window.cep || !window.cep.fs || typeof window.cep.fs.readFile !== 'function') {
+      COLOR_TABLE_STATE = '内置回退表（CEP 不支持读文件）'; return;
+    }
+    var dir = (typeof SystemPath !== 'undefined' && cs && typeof cs.getSystemPath === 'function')
+      ? cs.getSystemPath(SystemPath.EXTENSION) : '';
+    if (!dir) { COLOR_TABLE_STATE = '内置回退表（取不到扩展目录）'; return; }
+    var p = dir + '/marker-colors.json';
+    var r = window.cep.fs.readFile(p, window.cep.fs.UTF8);
+    if (!r || r.err !== 0 || !r.data) { COLOR_TABLE_STATE = '内置回退表（共享表读不出，err=' + (r ? r.err : 'null') + '）'; return; }
+    var d = JSON.parse(r.data);
+    var list = d && d.colors;
+    if (!list || list.length !== 8) { COLOR_TABLE_STATE = '内置回退表（共享表不是 8 条）'; return; }
+    var fresh = [];
+    for (var i = 0; i < list.length; i++) {
+      var n = Number(list[i].index), h = String(list[i].hex || '');
+      if (!(n >= 0 && n <= 7) || !/^[0-9A-Fa-f]{6}$/.test(h)) { COLOR_TABLE_STATE = '内置回退表（有条目不合法）'; return; }
+      fresh[n] = '#' + h.toUpperCase();
+    }
+    for (var k = 0; k < 8; k++) { if (!fresh[k]) { COLOR_TABLE_STATE = '内置回退表（共享表缺索引 ' + k + '）'; return; } }
+    MARKER_COLORS = fresh;
+    COLOR_TABLE_STATE = '共享表 ' + p;
+  } catch (e) { COLOR_TABLE_STATE = '内置回退表（' + e.message + '）'; }
+}
 function markerColorCss(idx) {
   var n = Number(idx);
   if (isNaN(n) || n < 0 || n > 7) return '';
@@ -832,7 +949,7 @@ function renderMarkers() {
       applySelection();
       seekTo(m.sec);
       // 这里**不再**偷偷碰 app.sourceMonitor.play：真机实测它既不改变活动监视器，
-      // 又会把源监视器的传送按钮留在"暂停"外观上（纯粹是副作用）。见改动说明 §14.6。
+      // 又会把源监视器的传送按钮留在"暂停"外观上（纯粹是副作用）。见 docs\归档\改动说明-1.1.0「并轨」.md §14.6。
     });
     row.addEventListener('dblclick', function () { startEditMarker(m, i); });
     box.appendChild(row);
@@ -1001,7 +1118,10 @@ function exportStamp() {
    真机实测：Pr 的 CEP **没有** window.cep.fs.showSaveDialog（日志原文：
    「此 CEP 版本没有 showSaveDialog」），所以不做存盘对话框 —— 直接、明确。 */
 function exportTargets() {
-  var name = safeFileName(stemOfPath(STATE.clipPath) || 'markers') + '_markers_' + exportStamp();
+  // 与 mpv 侧看齐：默认【无戳覆盖】同名文件；勾上「另存为迭代」才带时间戳（6plus）
+  var iterEl = document.getElementById('iterStamp');
+  var useStamp = !!(iterEl && iterEl.checked);
+  var name = safeFileName(stemOfPath(STATE.clipPath) || 'markers') + '_markers' + (useStamp ? '_' + exportStamp() : '');
   var list = [];
   var d1 = dirOfPath(STATE.clipPath);
   if (d1) list.push({ dir: d1, tag: '素材同目录' });
@@ -1010,7 +1130,19 @@ function exportTargets() {
   return { name: name, list: list };
 }
 
+function cepDeleteQuiet(path) {
+  try {
+    if (window.cep && window.cep.fs && typeof window.cep.fs.deleteFile === 'function') {
+      window.cep.fs.deleteFile(path);
+    }
+    return true;
+  } catch (e) { return false; }
+}
 function cepWriteFile(path, data) {
+  /* 先删掉同名旧文件再写：真机踩到过 —— 目标 json 若是 mpv 侧留下的【隐藏】文件，
+     CEP 的 writeFile 会直接失败（日志原文：同名 JSON 写入失败: writeFile err=6）。
+     删除对隐藏文件是有效的，所以「先删后写」比直接覆盖稳。 */
+  cepDeleteQuiet(path);
   try {
     if (!window.cep || !window.cep.fs || typeof window.cep.fs.writeFile !== 'function') return 'CEP 不支持写文件';
     var enc = window.cep.fs.UTF8;
@@ -1062,6 +1194,90 @@ function exportMarkers() {
       log('已导出 ' + n + ' 条 → ' + t.list[i].tag + '：' + csvPath, 'ok');
       var e2 = cepWriteFile(base + '.json', jsonBody);
       log(e2 ? ('同名 JSON 写入失败: ' + e2) : ('已写入同名 JSON：' + base + '.json'), e2 ? 'err' : 'ok');
+      if (!e2) {
+        /* 默认把同名 json 设为隐藏（与 mpv 侧一致：减少目录里的视觉重复）。
+           真机实测：Pr 的 ExtendScript 里没有 system.callSystem，所以走 CEP 自己的 createProcess
+           去跑 attrib —— 这条通路「用播放器打开」已经在本机验证过可用。
+           仍然先检能力、再按 createProcess 的约定检查 err（r21 踩过"返回 err=3 其实没起来"）。 */
+        var jp = base + '.json';
+        /* 默认把同名 json 设为隐藏（与 mpv 侧一致，减少目录里的视觉重复）。
+           真机结论链：
+             ✗ CEP createProcess(cmd, '/c', 'attrib', '+H', '"路径"')  —— 多参数分开传，
+               CEP 自行拼引号后撞上 cmd /c 的引号规则，attrib 拿到废参数 → err=0 但没生效。
+             ✗ manifest 开 --enable-nodejs + --mixed-context（已确认装对、装完也重启了 Pr）
+               → 本机 Pr 24 / CEP 11 仍不提供 window.cep_node（该代已不带 Node 层）。
+             ✓ mpv 侧 hide_file 用的是 os.execute('attrib +h "路径" 2>nul')，
+               即 cmd /c <【一整个】命令字符串> —— 这条在本机对中文路径已验证可行。
+           所以这里照抄【整串传】的做法，并把 attrib 的输出重定向到临时文件再读回来，
+           成没成、错在哪，日志里一眼可见（每个导出只多一次进程，跑完即删临时文件）。 */
+        (function () {
+          var dir = jp.replace(/[\\/][^\\/]*$/, '');
+          /* 日志文件名只在这里定义一次 —— r24 的教训：bat 写的是 %~dp0sm-hide.log，
+             而面板读的是 <json>.hidetmp，两处各写各的名字 ⇒ 功能其实成功了，
+             日志却说"未确认隐藏"（用户去资源管理器一看，文件早就隐藏了）。
+             现在 bat 的写入路径、面板的读取路径、清理路径三者共用这一个常量。 */
+          var LOG_NAME = 'sm-hide.log';
+          var logFile = dir + '\\' + LOG_NAME;
+          function finish(ok, detail) {
+            log((ok ? '隐藏结果：成功（属性里有 H）' : '隐藏结果：未确认隐藏 ') + '｜ ' + detail, ok ? 'ok' : 'warn');
+            try { window.cep.fs.deleteFile(logFile); } catch (e) {}
+          }
+          function readback(tag) {
+            var raw = null;
+            try { raw = window.cep.fs.readFile(logFile); }
+            catch (e) { finish(false, tag + ' ｜ 读日志抛异常：' + e.message); return; }
+            // 区分"文件不存在（命令压根没跑）"与"文件是空的（跑了但没输出）" —— 上一轮
+            // 我把两者混成一个"（空）"，白丢了一次关键信息。
+            if (!raw || (typeof raw.err !== 'undefined' && raw.err !== 0)) {
+              finish(false, tag + ' ｜ 日志文件不存在 ⇒ 命令没执行（CEP 参数拼接问题）raw=' + JSON.stringify(raw));
+              return;
+            }
+            var txt = String(raw.data || '').replace(/[\r\n\s]+$/, '');
+            finish(/(^|[ \t])H([ \t]|$)/.test(txt), tag + ' ｜ attrib 输出：' + (txt || '（文件是空的）'));
+          }
+          if (!window.cep || !window.cep.process || typeof window.cep.process.createProcess !== 'function') {
+            log('同名 JSON 未能隐藏（此 CEP 版本没有 process.createProcess）—— 不影响使用', 'warn');
+            return;
+          }
+          var cmdExe = 'C:\\Windows\\System32\\cmd.exe';
+          // 【第三次换法，也是最后一种】把命令写进 .bat 文件，只把 bat 的路径交给 createProcess。
+          //   实测：CEP 的 createProcess 跑"带引号/重定向/&的复合命令"根本执行不了
+          //   （r22：/c 塞在命令串里 → 进程起来但什么都没做；r23：/c 独立成参数 → 日志文件
+          //    压根没生成，readFile 返回 err=3）⇒ 命令内容必须彻底离开参数区。
+          //   bat 里【一个中文字符都不需要】：用 %~n0（bat 自己的文件名）来指认目标 json，
+          //   bat 与目标 json 同名（<stem>.bat ↔ <stem>.json）放在同一目录，路径靠 %~dp0 自寻址。
+          //   这样对中文名/空格目录/长路径全都免疫。
+          var stem = jp.replace(/^.*[\\/]/, '').replace(/\.json$/i, '');
+          var bat = dir + '\\' + stem + '.bat';
+          var content = [
+            '@echo off',
+            // 目标必须写【绝对】路径：%~dp0 是 bat 自身所在目录（结尾自带反斜杠）。
+            // 实测教训（Node 忠实复现面板拼串时抓到）：只写 "%~n0.json" 是相对路径，
+            // 而 createProcess 起的 cmd 的当前目录【不是】bat 所在目录 → attrib 报
+            // "File not found - 1_markers.json"。改成 "%~dp0%~n0.json" 后既绝对定位，
+            // 又不会踩"结尾反斜杠 + 引号被当成转义"那个坑。
+            // attrib 的输出是【控制台 OEM 码页】（中文 Windows 上是 GBK），重定向进文件后用
+            // cep.fs.readFile（UTF-8）读回来必然乱码（中文路径会变成 ????）。所以这里
+            // 只把 attrib 输出的【前两个 token】—— 即属性字段 "A   H"，本来就是纯 ASCII ——
+            // 写进日志，路径压根不进日志 ⇒ 彻底没有乱码，判定（找 H）也不受影响。
+            // 失败时 attrib 输出 "File not found - <路径>"，前两个 token 就是 "File not"，
+            // 日志同样可读，面板会把这一行原样显示出来。
+            'attrib +h "%~dp0%~n0.json" >nul 2>&1',
+            'for /f "tokens=1,2" %%a in (\'attrib "%~dp0%~n0.json"\') do echo ATTR=%%a %%b> "%~dp0' + LOG_NAME + '"',
+            'if not exist "%~dp0' + LOG_NAME + '" echo ATTR=unknown> "%~dp0' + LOG_NAME + '"'
+          ].join('\r\n') + '\r\n';
+          var w = null;
+          try { w = window.cep.fs.writeFile(bat, content); } catch (e) { w = null; }
+          if (!w || w.err !== 0) { log('隐藏：写 bat 失败 err=' + JSON.stringify(w) + ' → ' + bat, 'warn'); return; }
+          var r = null;
+          try {
+            r = window.cep.process.createProcess(cmdExe, '/c', bat);
+            log('隐藏尝试：bat 路线（只传 bat 路径）→ ' + bat + ' → 返回 ' + JSON.stringify(r));
+          } catch (e) { log('隐藏异常（bat 路线）：' + e.message, 'warn'); }
+          if (r && r.err === 0) { setTimeout(function () { readback('bat 路线'); try { window.cep.fs.deleteFile(bat); } catch (e) {} }, 900); }
+          else { try { window.cep.fs.deleteFile(bat); } catch (e) {} log('同名 JSON 未能隐藏（进程都没起来）—— 不影响使用', 'warn'); }
+        })();
+      }
       var v1 = verifyExport(csvPath, n, false);
       log('回读校验 CSV → ' + v1, v1 === 'OK' ? 'ok' : 'err');
       if (!e2) {
@@ -1074,6 +1290,10 @@ function exportMarkers() {
   });
 }
 on('btnExportMarkers', exportMarkers);
+on('iterStamp', function () {
+  saveSettings();
+  log('导出命名：' + (document.getElementById('iterStamp').checked ? '另存为迭代（带时间戳）' : '覆盖同名文件（默认）'));
+});
 
 function seekTo(sec) {
   callJSX('smSeekSeconds', sec).then(function (r) {
@@ -1333,7 +1553,40 @@ on('btnImport', function () {
 /* ------------------------------ 启动 ------------------------------ */
 
 applySettings();
-log('Source Marker 1.1.0「并轨」已就绪。');
+loadSharedColors();
+log('颜色表来源：' + COLOR_TABLE_STATE);
+log('Source Marker 1.2.0「交织」已就绪。');
 refresh().then(function () { return refreshExtAndPreview(); }).then(loadMarkers).then(function () {
   restartAuto();
 });
+
+/* ── 诊断：CEP / Node 环境一次性转储（r22；排查 window.cep_node 为何不存在）──
+   目的：不再靠猜 —— 把 CEP 的 API 版本、CEF 的 UA、Node 相关全局、宿主信息、
+   以及"本面板是从哪个路径加载的"一次性打进面板日志。 */
+(function cepEnvDump() {
+  function go() {
+    var lines = [];
+    function t(name, getter) {
+      try { lines.push(name + '=' + getter()); } catch (e) { lines.push(name + '=(取不到:' + e.message + ')'); }
+    }
+    t('cep_node', function () { return typeof window.cep_node; });
+    t('bare_cep_node', function () { return typeof cep_node; });
+    t('require', function () { return typeof require; });
+    t('process', function () { return typeof process; });
+    t('module', function () { return typeof module; });
+    t('__adobe_cep__', function () { return typeof window.__adobe_cep__; });
+    t('cep_api_version', function () { return window.__adobe_cep__.getCurrentApiVersion(); });
+    t('ua', function () { return navigator.userAgent; });
+    t('host', function () {
+      var he = (window.cep && window.cep.getHostEnvironment) ? window.cep.getHostEnvironment() : null;
+      return he ? (he.appName + ' ' + he.appVersion + ' / CEP ' + he.CEPVersion) : 'n/a';
+    });
+    t('page', function () { return location.href; });
+    try { log('诊断(CEP/Node)：' + lines.join(' ｜ ')); } catch (e) {}
+    try { console.log('诊断(CEP/Node)：' + lines.join(' ｜ ')); } catch (e) {}
+  }
+  try {
+    if (document.readyState === 'complete' || document.readyState === 'interactive') { setTimeout(go, 800); }
+    else { document.addEventListener('DOMContentLoaded', function () { setTimeout(go, 800); }); }
+  } catch (e) { try { log('诊断装载失败：' + e.message, 'warn'); } catch (e2) {} }
+})();

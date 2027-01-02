@@ -94,7 +94,7 @@
 
 ## 配套：播放器端标记插件（mpv）
 
-在播放器里边看边打标记，再导入到 Pr —— 见 [`player-plugin/README.md`](player-plugin/README.md)。
+在播放器里边看边打标记，再导入到 Pr —— 见 [`mpv-player/README.md`](../../mpv-player/README.md)。
 
 - 宿主选型结论：**mpv**（唯一有用户级插件 API 的候选；PotPlayer 闭源无插件接口，
   MPC-BE/MPC-HC 无插件 SDK 只能做外部伴随程序）。完整取证见
@@ -151,8 +151,8 @@ Windows PowerShell 5.1 对**无 BOM** 的 `.ps1` 按 ANSI（中文系统是 CP93
 
 ## 标记文件格式
 
-**格式已冻结为 v1，规范见 [`docs/marker-format.md`](docs/marker-format.md)**（含 JSON Schema
-[`docs/marker-format.schema.json`](docs/marker-format.schema.json)）。要点：
+**格式已冻结为 v1，规范见 [`docs/marker-format-面板侧.md`](../../docs/marker-format-面板侧.md)**（含 JSON Schema
+[`docs/marker-format.schema.json`](../../docs/marker-format.schema.json)）。要点：
 
 - **CSV（规范、Pr 面板直接导入）**：UTF-8（写入方带 BOM，读取方必须容忍）+ CRLF，表头固定四列
   `time,name,comment,color`；时间默认写**毫秒** `HH:MM:SS.mmm`（与帧率无关，跨机器不会偏移），
@@ -216,41 +216,32 @@ Windows PowerShell 5.1 对**无 BOM** 的 `.ps1` 按 ANSI（中文系统是 CP93
 
 ## 目录
 
+**主包体（`source-marker-united-1.2.0\`）2027-01-02 整理后的实际结构**：
+
 ```
-extension/
-  CSXS/manifest.xml        CEP 清单（PPRO 13.0+ / CSXS 7.0+）
-  client/index.html        面板 UI
-  client/main.js           面板逻辑：桥接、时间码、CSV/JSON/SRT 解析、设置持久化、路径模板
-  client/CSInterface.js    Adobe 官方 CEP 接口库
-  host/hostscript.jsx      ExtendScript 宿主，17 个函数（ES3 安全）
-  .debug                   远程调试端口配置
-install.ps1                安装 / 卸载（CEP 面板；文件须保持 UTF-8 BOM）
-run-all-tests.ps1          一把跑完全部离线测试
+README.md / 快速上手.md / 改动说明.md / 上机测试清单-1.2.0.md
+安装.cmd / 卸载.cmd / install-united.ps1
+pr-extension/
+  完整版/                    ← 本目录（extension/ + install.ps1 / install.cmd + README + 快速上手）
+  新手版/                    面向日常使用的精简版（同一扩展 ID，两个版本只能装一个）
+mpv-player/                 mpv 便携版 + 插件
+  mpv.exe / mpv.com / vulkan-1.dll / licenses/
+  portable_config/
+    mpv.conf / input.conf.example / marker-colors.json
+    scripts/source-markers.lua    插件本体（单文件）
+    script-opts/                  首次运行自动生成 source-markers-keys.conf 模板
+  README.md / 快速上手.md / 标记文件格式-v1.md / 打开视频.cmd
+  SHA256SUMS.txt / 校验.ps1
 docs/
-  marker-format.md         标记交换格式 v1 规范（播放器侧与面板侧的共同契约）
-  marker-format.schema.json 该格式 JSON 载体的 JSON Schema
-player-plugin/             播放器端标记插件（mpv + Lua，单文件）
-  source-markers.lua       插件本体
-  install.ps1              安装到 mpv（便携目录或 %APPDATA%\mpv）
-  input.conf.example       改键位样板
-  open-with-mpv.cmd        拖拽文件即可用 mpv 打开
-  test/driver.lua          端到端测试驱动器（ms/ff 两种模式）
-  test/driver-ntsc.lua     29.97fps 漂移回归驱动器
-  test/driver-robust.lua   坏 JSON / 坏 sidecar 健壮性驱动器
-  test/run-test.ps1        写入方一致性测试
-  test/run-ntsc-test.ps1   帧率漂移回归
-  test/run-robust-test.ps1 健壮性回归
-  docs/osd-list.png        标记列表实拍
-tools/
-  pr-parser.js             加载 Pr 扩展「真实的」标记解析函数（供测试复用）
-  verify-import.js         读取方契约测试（21 项）
-  verify-plugin.js         插件产物一致性测试（ms/ff 各 24 项）
-  verify-ntsc.js           29.97fps 时间码往返回归
-  ensure-ps1-bom.ps1       给所有 .ps1 补 UTF-8 BOM（PS 5.1 中文脚本必需）
-  fetch-mpv.py             下载官方 mpv 便携版
-research/                  调研证据与结论
-verify/                    独立对抗式验证的脚本与报告（REPORT.md）
+  marker-format-面板侧.md        标记交换格式 v1 规范（面板侧）
+  marker-format.schema.json      JSON Schema
+  示例标记.csv / 示例标记.json
+  新手-按钮面板.png / 新手-帮助浮窗.png
 ```
+
+> 开发仓库里另有 `tools/`（离线测试与测量脚本，53 个）、`docs/`（交接 / 任务定义 / 术语标准 / 归档）、
+> `reference/`（测量素材）。旧文档提过的 `player-plugin/`、`tools/verify-plugin.js`、`docs/osd-list.png`
+> 已经不存在或改名（2027-01-02 整理）。
 
 ## 实机验证结果（Premiere Pro 24.0.0 / Windows）
 
